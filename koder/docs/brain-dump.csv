@@ -1,0 +1,51 @@
+Onesource - functionality roadmap,,,,,
+,,,,,
+Sequence,What,Dependency,Priority,,Description
+0,Taxanomy / parcing for fund raising purpose,,,,
+1.00,Dealflow engine,,,,
+1.10,General dealflow engine,,,,"Not only for Investigate VC, but 'all' types of investors (VCs first target)"
+1.11,Fixed Qs and pitch deck upload,,,,We need to define the Qs that are common for all investors
+1.12,VC self defined Qs,,,,
+1.20,Dealflow engine for Antler companies,,High,,1.1 but with a different process - we neeed to determine if an Antler startup actually is a NE startup then Antler partner should verify this.
+1.30,Taxonomy - classification of dealflow,,High,ASAP,"(""Lens"" will be an intermediary step here, only for Investigate VC)"
+1.31,AI taxonomy,,,,Automation of the taxonomy
+1.32,Taxonomy defined by startups,,,,Feedback loop
+1.40,Benchmarking and insights,,,,
+1.41,Skill mapping of key organisation,,,,Mapping strengths and gaps
+1.42,Pitch deck benchmarking,,,,"E.g. is it checking all the boxes w/r to content (market size, projections, competitors, etc.). Suggestions for how to make a slide addressing any lacking info."
+1.43,Fund raising round,,,,"Amount raised/pricing vs AVG, vs stage, vs traction, vs opportunity, region, industry, etc."
+1.50,Alinment with investors theme,,,,Yes / Uncertain / No
+1.51,Suggest other investors that invest,,,,If No at dependency 1.50 this might be a good feature
+,,,,,
+,,,,,
+2.00,Dashboard (POV startup),,,,
+2.10,"KPIs, milestones, responsible",,,,
+2.11,Fixed,,,,"a) Rev a1) one time rev a2) RR, b) P/L, c) MRR / ARR, d) Cash balance, e) CAC, f) #paying customers, g) #users"
+2.12,Own defined KPIs,,<IMP>,,E.g. a) application XYZ
+2.13,API to Quickbooks and Xero,,?,,This is a ? w/r to complexity and resource requirement
+2.20,Send monthly report to investors,,,,
+2.30,Benchmarking and insights,,<IMP>,,
+,,,,,
+3.00,Portfolio management (POV investor/VC),,,,
+3.10,Portfolio company overview,,,,
+3.11,AI engine overview,,,,Input: Company name + website
+3.12,Entry point on each investee,,,,"a) Equity investment amount - date / price per share / no of total shares post fund raise (multiple)
+b) Convertible - date / cap pre-money / cap post-money / discount / conversion price I/II/III / qualified equity round / "
+3.20,Pricing of portfolio companies,,,,c) Latest round pricing and #of total shares (multiple)
+3.30,Dashboard overview,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,Functionality / opportunities,,,,
+,"IP review module - room to operate, risiko for IP-rettede søksmål, og verdien av IP porteføljen (should be included in the DD room and 'command center' / portfolio management tool)",,,,
+,"Scoring of domain property(ies) - the quality of top level domain (TLD) .com is better than .co, etc. + 'competition' / rating of the domain name vs other same domain names (traffic, SEO ranking, etc.), and so on. We have already developed ranking/scoring of LinkedIn and X/Twitter (more coming).",,,,
+,"AI created interactive presentation material for both startups and VCs for potential acquirers and investors, taking data from presentation material, website, coupled w/proprietary data (startups = P&L, traction, CAC, etc.) (VCs  = portfolio details)",,,,
