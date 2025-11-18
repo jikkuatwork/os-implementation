@@ -146,42 +146,65 @@
     </header>
 
     <!-- Filters -->
-    <div class="bg-white border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div class="flex items-center gap-3 flex-wrap">
-                <span class="text-sm font-medium text-gray-700">Filter:</span>
-                <div class="relative flex-1 max-w-xs">
+    <div class="bg-white border-b border-gray-200 sticky top-[73px] z-40 shadow-sm backdrop-blur-sm bg-white/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center gap-4 flex-wrap">
+                <!-- Search -->
+                <div class="relative flex-1 min-w-[240px]">
                     <input
                         type="text"
                         id="filter-search"
-                        placeholder="Search features..."
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 pl-8"
+                        placeholder="Search features, IDs, dependencies... (Press / to focus)"
+                        class="w-full text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-4 py-2 bg-gray-50 hover:bg-white transition-colors shadow-sm"
                     />
-                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
-                <select id="filter-priority" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
-                    <option value="">All Priorities</option>
-                    <option value="Critical">Critical</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                </select>
-                <select id="filter-phase" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
-                    <option value="">All Versions</option>
-                    <option value="v0.010">v0.010 - Core Deal Flow</option>
-                    <option value="v0.020">v0.020 - AI & Insights</option>
-                    <option value="v0.030">v0.030 - Startup Dashboard</option>
-                    <option value="v0.040">v0.040 - Portfolio Management</option>
-                    <option value="v0.050">v0.050 - Enhancements</option>
-                    <option value="Deferred">Deferred</option>
-                </select>
-                <select id="filter-risk" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
-                    <option value="">All Risk Levels</option>
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                </select>
-                <button id="clear-filters" class="text-sm text-gray-600 hover:text-gray-900 underline">Clear filters</button>
+
+                <!-- Filters Group -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Priority Filter -->
+                    <div class="relative">
+                        <select id="filter-priority" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Priorities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Phase Filter -->
+                    <div class="relative">
+                        <select id="filter-phase" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Versions</option>
+                            <option value="v0.010">v0.010 - Core Deal Flow</option>
+                            <option value="v0.020">v0.020 - AI & Insights</option>
+                            <option value="v0.030">v0.030 - Startup Dashboard</option>
+                            <option value="v0.040">v0.040 - Portfolio Management</option>
+                            <option value="v0.050">v0.050 - Enhancements</option>
+                            <option value="Deferred">Deferred</option>
+                        </select>
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Risk Filter -->
+                    <div class="relative">
+                        <select id="filter-risk" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Risk Levels</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Clear Button -->
+                <button id="clear-filters" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors ml-auto">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    Clear
+                </button>
             </div>
         </div>
     </div>
@@ -323,7 +346,7 @@
 
         function createCategoryCard(catKey, category, features) {
             const card = document.createElement('div');
-            card.className = 'bg-white rounded-xl border border-gray-200 hover:shadow-lg transition-shadow duration-200 overflow-hidden';
+            card.className = 'bg-white rounded-xl border border-gray-200 hover:shadow-lg transition-shadow duration-200';
             card.dataset.category = catKey;
 
             const isExpanded = expandedCategories.has(catKey);
@@ -580,6 +603,25 @@
                 document.querySelectorAll('.evaluation-tooltip').forEach(t => {
                     t.classList.remove('show');
                 });
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const searchInput = document.getElementById('filter-search');
+
+            // Press "/" to focus search (unless already in an input)
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            }
+
+            // Press "Escape" to clear search when focused
+            if (e.key === 'Escape' && document.activeElement === searchInput) {
+                searchInput.value = '';
+                searchInput.blur();
+                displayFeatures(getCurrentFilters());
             }
         });
 
