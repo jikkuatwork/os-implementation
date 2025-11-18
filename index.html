@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onesource - Features Overview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .feature-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-1px);
+        }
+
+        /* No layout shift - use display instead of height transitions */
+        .sub-feature {
+            display: none;
+        }
+
+        .sub-feature.expanded {
+            display: block;
+        }
+
+        /* Tooltip positioned absolutely to avoid layout shifts */
+        .evaluation-tooltip {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.15s ease-in-out, visibility 0.15s ease-in-out;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 0.5rem;
+            z-index: 1000;
+        }
+
+        .evaluation-tooltip.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .evaluation-btn {
+            position: relative;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .priority-critical {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .priority-high {
+            background: #fff7ed;
+            color: #9a3412;
+            border: 1px solid #fdba74;
+        }
+
+        .priority-medium {
+            background: #fefce8;
+            color: #854d0e;
+            border: 1px solid #fde047;
+        }
+
+        .priority-low {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .risk-high, .risk-medium-high {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-low, .risk-low-medium {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .phase-badge {
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #c4b5fd;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="box" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Onesource</h1>
+                        <p class="text-sm text-gray-500">Features Overview</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span id="feature-count">0 features</span>
+                    </div>
+                    <button id="expand-all" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition-colors">
+                        <i data-lucide="expand" class="w-4 h-4"></i>
+                        Expand All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-sm font-medium text-gray-700">Filter:</span>
+                <select id="filter-priority" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
+                    <option value="">All Priorities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+                <select id="filter-phase" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
+                    <option value="">All Phases</option>
+                    <option value="MVP Phase 1">MVP Phase 1</option>
+                    <option value="MVP Phase 2">MVP Phase 2</option>
+                    <option value="MVP Phase 3">MVP Phase 3</option>
+                    <option value="MVP Phase 4">MVP Phase 4</option>
+                    <option value="Post-MVP">Post-MVP</option>
+                    <option value="Defer to v3+">Defer to v3+</option>
+                    <option value="Defer or Cut">Defer or Cut</option>
+                </select>
+                <select id="filter-risk" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
+                    <option value="">All Risk Levels</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+                <button id="clear-filters" class="text-sm text-gray-600 hover:text-gray-900 underline">Clear filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="features-container" class="space-y-4">
+            <!-- Features will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Loading State -->
+    <div id="loading" class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600"></div>
+    </div>
+
+    <script>
+        let featuresData = null;
+        let allFeatures = [];
+        let expandedCategories = new Set();
+        let allExpanded = false;
+        let showTimeEstimates = false;
+
+        // Check query string for show-time-estimates
+        const urlParams = new URLSearchParams(window.location.search);
+        showTimeEstimates = urlParams.has('show-time-estimates');
+
+        // Load and display features
+        async function loadFeatures() {
+            try {
+                const response = await fetch('./features-evaluation.json');
+                featuresData = await response.json();
+
+                // Flatten features for filtering
+                allFeatures = [];
+                Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
+                    category.features.forEach(feature => {
+                        allFeatures.push({
+                            ...feature,
+                            category_key: catKey,
+                            category_name: category.name,
+                            category_description: category.description
+                        });
+                    });
+                });
+
+                displayFeatures();
+                updateFeatureCount();
+                document.getElementById('loading').style.display = 'none';
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error loading features:', error);
+                document.getElementById('loading').innerHTML = `
+                    <div class="text-center text-red-600">
+                        <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+                        <p>Error loading features. Make sure features-evaluation.json is in the same directory.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function displayFeatures(filters = {}) {
+            const container = document.getElementById('features-container');
+            container.innerHTML = '';
+
+            Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
+                // Filter features
+                let features = category.features;
+
+                if (filters.priority) {
+                    features = features.filter(f => f.evaluation.business_priority === filters.priority);
+                }
+                if (filters.phase) {
+                    features = features.filter(f => f.recommendation_phase === filters.phase);
+                }
+                if (filters.risk) {
+                    features = features.filter(f => f.evaluation.risk_level.includes(filters.risk));
+                }
+
+                if (features.length === 0) return;
+
+                const categoryCard = createCategoryCard(catKey, category, features);
+                container.appendChild(categoryCard);
+            });
+
+            lucide.createIcons();
+        }
+
+        function createCategoryCard(catKey, category, features) {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-xl border border-gray-200 shadow-sm feature-card';
+            card.dataset.category = catKey;
+
+            const isExpanded = expandedCategories.has(catKey);
+
+            card.innerHTML = `
+                <div class="p-4 cursor-pointer hover:bg-gray-50 transition-colors" onclick="toggleCategory('${catKey}')">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <h2 class="text-lg font-semibold text-gray-900">${category.name}</h2>
+                                <span class="text-xs text-gray-500 font-medium flex-shrink-0">${features.length} feature${features.length !== 1 ? 's' : ''}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">${category.description}</p>
+                        </div>
+                        <div class="flex items-center gap-2 ml-4 flex-shrink-0">
+                            <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="sub-feature ${isExpanded ? 'expanded' : ''}" id="sub-${catKey}">
+                    <div class="p-4 pt-0 space-y-2">
+                        ${features.map(feature => createFeatureCard(feature)).join('')}
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function createFeatureCard(feature) {
+            const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
+            const riskClass = `risk-${feature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}`;
+
+            return `
+                <div class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors border border-gray-200">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                            <span class="text-xs font-bold text-gray-600">${feature.id}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${feature.name}</h3>
+                                <button class="evaluation-btn flex-shrink-0" onclick="toggleEvaluation(event, '${feature.id}')">
+                                    <i data-lucide="info" class="w-4 h-4 text-violet-600 hover:text-violet-700 cursor-pointer"></i>
+                                    ${createEvaluationTooltip(feature)}
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-600 mb-3 line-clamp-2">${feature.description}</p>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="badge ${priorityClass}">
+                                    <i data-lucide="zap" class="w-3 h-3"></i>
+                                    ${feature.evaluation.business_priority}
+                                </span>
+                                <span class="badge phase-badge">
+                                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                                    ${feature.recommendation_phase}
+                                </span>
+                                ${showTimeEstimates ? `
+                                <span class="badge bg-gray-100 text-gray-700 border border-gray-200">
+                                    <i data-lucide="clock" class="w-3 h-3"></i>
+                                    ${feature.evaluation.time_weeks}w
+                                </span>
+                                ` : ''}
+                                ${feature.evaluation.risk_level !== 'Low' ? `
+                                    <span class="badge ${riskClass}">
+                                        <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                                        ${feature.evaluation.risk_level} Risk
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createEvaluationTooltip(feature) {
+            const deps = feature.dependencies.length > 0
+                ? feature.dependencies.join(', ')
+                : 'None';
+
+            return `
+                <div class="evaluation-tooltip w-80 bg-white rounded-lg shadow-xl border border-gray-200 p-4" onclick="event.stopPropagation()">
+                    <div class="space-y-3">
+                        <div class="pb-2 border-b border-gray-200">
+                            <h4 class="font-semibold text-sm text-gray-900 mb-1">${feature.name}</h4>
+                            <p class="text-xs text-gray-600">${feature.id}</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-gray-50 rounded p-2">
+                                <div class="text-gray-500 mb-1">Effort</div>
+                                <div class="font-semibold text-gray-900">${feature.evaluation.effort}</div>
+                            </div>
+                            <div class="bg-gray-50 rounded p-2">
+                                <div class="text-gray-500 mb-1">Complexity</div>
+                                <div class="font-semibold text-gray-900">${feature.evaluation.complexity}</div>
+                            </div>
+                            <div class="bg-gray-50 rounded p-2">
+                                <div class="text-gray-500 mb-1">Order</div>
+                                <div class="font-semibold text-gray-900">#${feature.evaluation.order}</div>
+                            </div>
+                            <div class="bg-gray-50 rounded p-2">
+                                <div class="text-gray-500 mb-1">Duration</div>
+                                <div class="font-semibold text-gray-900">${feature.evaluation.time_weeks} weeks</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 rounded p-2 text-xs">
+                            <div class="text-gray-500 mb-1">Dependencies</div>
+                            <div class="font-medium text-gray-900 break-words">${deps}</div>
+                        </div>
+
+                        ${feature.notes ? `
+                            <div class="text-xs text-gray-600 border-t border-gray-200 pt-2">
+                                <div class="font-medium text-gray-700 mb-1">Notes</div>
+                                <div class="break-words">${feature.notes}</div>
+                            </div>
+                        ` : ''}
+
+                        ${feature.recommendation ? `
+                            <div class="text-xs bg-violet-50 rounded p-2 border-l-2 border-violet-500">
+                                <div class="font-medium text-violet-900 mb-1">Recommendation</div>
+                                <div class="text-violet-700 break-words">${feature.recommendation}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCategory(catKey) {
+            const subFeature = document.getElementById(`sub-${catKey}`);
+            const isExpanded = expandedCategories.has(catKey);
+
+            if (isExpanded) {
+                expandedCategories.delete(catKey);
+                subFeature.classList.remove('expanded');
+            } else {
+                expandedCategories.add(catKey);
+                subFeature.classList.add('expanded');
+            }
+
+            // Update icon
+            const card = document.querySelector(`[data-category="${catKey}"]`);
+            const icon = card.querySelector('i[data-lucide*="chevron"]');
+            icon.setAttribute('data-lucide', isExpanded ? 'chevron-down' : 'chevron-up');
+            lucide.createIcons();
+        }
+
+        function toggleEvaluation(event, featureId) {
+            event.stopPropagation();
+            const tooltip = event.currentTarget.querySelector('.evaluation-tooltip');
+
+            // Close all other tooltips
+            document.querySelectorAll('.evaluation-tooltip').forEach(t => {
+                if (t !== tooltip) {
+                    t.classList.remove('show');
+                }
+            });
+
+            tooltip.classList.toggle('show');
+        }
+
+        function updateFeatureCount() {
+            const count = allFeatures.length;
+            document.getElementById('feature-count').textContent = `${count} feature${count !== 1 ? 's' : ''}`;
+        }
+
+        // Event listeners
+        document.getElementById('expand-all').addEventListener('click', () => {
+            allExpanded = !allExpanded;
+            const btn = document.getElementById('expand-all');
+
+            if (allExpanded) {
+                // Expand all
+                Object.keys(featuresData.feature_categories).forEach(catKey => {
+                    expandedCategories.add(catKey);
+                });
+                btn.innerHTML = '<i data-lucide="minimize" class="w-4 h-4"></i> Collapse All';
+            } else {
+                // Collapse all
+                expandedCategories.clear();
+                btn.innerHTML = '<i data-lucide="expand" class="w-4 h-4"></i> Expand All';
+            }
+
+            displayFeatures(getCurrentFilters());
+            lucide.createIcons();
+        });
+
+        function getCurrentFilters() {
+            return {
+                priority: document.getElementById('filter-priority').value,
+                phase: document.getElementById('filter-phase').value,
+                risk: document.getElementById('filter-risk').value
+            };
+        }
+
+        document.getElementById('filter-priority').addEventListener('change', () => {
+            displayFeatures(getCurrentFilters());
+        });
+
+        document.getElementById('filter-phase').addEventListener('change', () => {
+            displayFeatures(getCurrentFilters());
+        });
+
+        document.getElementById('filter-risk').addEventListener('change', () => {
+            displayFeatures(getCurrentFilters());
+        });
+
+        document.getElementById('clear-filters').addEventListener('click', () => {
+            document.getElementById('filter-priority').value = '';
+            document.getElementById('filter-phase').value = '';
+            document.getElementById('filter-risk').value = '';
+            displayFeatures();
+        });
+
+        // Close tooltips when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.evaluation-btn')) {
+                document.querySelectorAll('.evaluation-tooltip').forEach(t => {
+                    t.classList.remove('show');
+                });
+            }
+        });
+
+        // Initialize
+        loadFeatures();
+    </script>
+</body>
+</html>
