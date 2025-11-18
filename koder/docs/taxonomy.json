@@ -1,0 +1,418 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "purpose": "Startup classification taxonomy optimized for LLM-based inference",
+    "multi_label": true,
+    "default_confidence_threshold": 0.7
+  },
+  "dimensions": {
+    "industries": {
+      "description": "Primary vertical market or sector focus. A startup can belong to multiple industries.",
+      "classification_guidance": "Look for: target customer segment, problem domain, regulatory environment, core value proposition",
+      "categories": {
+        "fintech": {
+          "label": "FinTech",
+          "definition": "Technology-enabled financial services including payments, banking, lending, wealth management, and insurance",
+          "examples": ["Stripe", "Robinhood", "Plaid", "Wise", "Revolut"],
+          "keywords": ["payments", "banking", "lending", "wealth management", "financial services", "money transfer", "credit", "debit", "transactions"]
+        },
+        "healthtech": {
+          "label": "HealthTech",
+          "definition": "Technology solutions for healthcare delivery, medical diagnostics, patient care, health records, and wellness",
+          "examples": ["Oscar Health", "Babylon Health", "Omada Health", "One Medical", "Headspace"],
+          "keywords": ["healthcare", "medical", "diagnostics", "telemedicine", "EHR", "patient care", "clinical", "wellness", "mental health"]
+        },
+        "climatetech": {
+          "label": "ClimateTech",
+          "definition": "Technologies addressing climate change, carbon reduction, renewable energy, sustainability, and environmental monitoring",
+          "examples": ["Climeworks", "Impossible Foods", "Northvolt", "Carbon Engineering", "Pachama"],
+          "keywords": ["carbon", "sustainability", "renewable energy", "climate", "emissions", "green tech", "circular economy", "carbon capture"]
+        },
+        "enterprise-saas": {
+          "label": "Enterprise SaaS",
+          "definition": "Cloud-based software sold to businesses for operations, productivity, collaboration, or business intelligence",
+          "examples": ["Salesforce", "Slack", "Notion", "Snowflake", "Databricks"],
+          "keywords": ["enterprise software", "cloud", "productivity", "collaboration", "business intelligence", "workflow", "CRM", "ERP"]
+        },
+        "cybersecurity": {
+          "label": "Cybersecurity",
+          "definition": "Security solutions protecting digital assets, data, networks, and infrastructure from threats",
+          "examples": ["CrowdStrike", "Snyk", "Okta", "Cloudflare", "Wiz"],
+          "keywords": ["security", "authentication", "encryption", "threat detection", "vulnerability", "compliance", "identity", "access management"]
+        },
+        "edtech": {
+          "label": "EdTech",
+          "definition": "Technology for education delivery, learning management, skill development, and student engagement",
+          "examples": ["Coursera", "Duolingo", "Kahoot", "Udemy", "Age of Learning"],
+          "keywords": ["education", "learning", "training", "curriculum", "students", "teachers", "e-learning", "courses", "skills"]
+        },
+        "proptech": {
+          "label": "PropTech",
+          "definition": "Technology for real estate transactions, property management, construction, and urban planning",
+          "examples": ["Opendoor", "Compass", "Matterport", "Procore", "Zillow"],
+          "keywords": ["real estate", "property", "housing", "construction", "leasing", "property management", "urban planning"]
+        },
+        "mobility": {
+          "label": "Mobility",
+          "definition": "Transportation technology including ride-sharing, autonomous vehicles, micromobility, and logistics",
+          "examples": ["Uber", "Lyft", "Waymo", "Lime", "Bird"],
+          "keywords": ["transportation", "ride-sharing", "autonomous", "vehicles", "scooters", "bikes", "logistics", "fleet management"]
+        },
+        "foodtech": {
+          "label": "FoodTech",
+          "definition": "Technology for food production, delivery, restaurant operations, and supply chain",
+          "examples": ["DoorDash", "Instacart", "Impossible Foods", "Toast", "Apeel Sciences"],
+          "keywords": ["food delivery", "restaurants", "agriculture", "alternative protein", "food supply chain", "meal kits"]
+        },
+        "retailtech": {
+          "label": "RetailTech",
+          "definition": "Technology enabling retail operations, e-commerce, point-of-sale, inventory, and customer experience",
+          "examples": ["Shopify", "Square", "Faire", "Stitch Fix", "Instacart"],
+          "keywords": ["e-commerce", "retail", "point of sale", "inventory", "merchandising", "checkout", "online shopping"]
+        },
+        "martech": {
+          "label": "MarTech",
+          "definition": "Marketing technology for automation, analytics, customer engagement, and advertising",
+          "examples": ["HubSpot", "Mailchimp", "Amplitude", "Segment", "Attentive"],
+          "keywords": ["marketing", "advertising", "analytics", "automation", "customer engagement", "email", "campaigns", "attribution"]
+        },
+        "hrtech": {
+          "label": "HRTech",
+          "definition": "Human resources technology for recruiting, onboarding, payroll, benefits, and employee management",
+          "examples": ["Workday", "Greenhouse", "Gusto", "Lattice", "Rippling"],
+          "keywords": ["HR", "recruiting", "payroll", "benefits", "onboarding", "performance management", "employee engagement", "talent"]
+        },
+        "legaltech": {
+          "label": "LegalTech",
+          "definition": "Technology for legal services, contract management, compliance, and law practice management",
+          "examples": ["Clio", "DocuSign", "Ironclad", "Lex Machina", "LegalZoom"],
+          "keywords": ["legal", "contracts", "compliance", "law", "litigation", "document management", "e-signature"]
+        },
+        "insurtech": {
+          "label": "InsurTech",
+          "definition": "Technology-enabled insurance products, underwriting, claims processing, and risk assessment",
+          "examples": ["Lemonade", "Root", "Next Insurance", "Hippo", "Ethos"],
+          "keywords": ["insurance", "underwriting", "claims", "risk assessment", "policies", "coverage"]
+        },
+        "logtech": {
+          "label": "LogTech",
+          "definition": "Logistics and supply chain technology for warehousing, fulfillment, tracking, and optimization",
+          "examples": ["Flexport", "Convoy", "ShipBob", "FourKites", "project44"],
+          "keywords": ["logistics", "supply chain", "warehousing", "fulfillment", "freight", "tracking", "shipping"]
+        },
+        "biotech": {
+          "label": "BioTech",
+          "definition": "Biotechnology for drug discovery, genetic engineering, synthetic biology, and life sciences research",
+          "examples": ["Ginkgo Bioworks", "Benchling", "Zymergen", "Twist Bioscience", "Recursion"],
+          "keywords": ["biotechnology", "drug discovery", "genetics", "synthetic biology", "CRISPR", "genomics", "therapeutics"]
+        },
+        "govtech": {
+          "label": "GovTech",
+          "definition": "Technology for government services, civic engagement, public sector operations, and policy implementation",
+          "examples": ["Civics Tech", "OpenGov", "SeeClickFix", "Granicus", "Tyler Technologies"],
+          "keywords": ["government", "public sector", "civic", "municipal", "policy", "citizen services", "regulations"]
+        },
+        "agritech": {
+          "label": "AgriTech",
+          "definition": "Agricultural technology for farming, precision agriculture, livestock management, and food production",
+          "examples": ["Farmers Business Network", "Indigo Agriculture", "Bowery Farming", "Impossible Foods", "Apeel"],
+          "keywords": ["agriculture", "farming", "precision agriculture", "livestock", "crop monitoring", "vertical farming", "agtech"]
+        },
+        "gaming": {
+          "label": "Gaming",
+          "definition": "Video game development, gaming platforms, esports, and game-related services",
+          "examples": ["Roblox", "Unity", "Discord", "Epic Games", "Niantic"],
+          "keywords": ["video games", "gaming", "esports", "game development", "game engine", "multiplayer", "mobile games"]
+        },
+        "media": {
+          "label": "Media & Entertainment",
+          "definition": "Digital media, streaming, content creation, publishing, and entertainment platforms",
+          "examples": ["Spotify", "Netflix", "Substack", "Patreon", "TikTok"],
+          "keywords": ["media", "streaming", "content", "entertainment", "publishing", "music", "video", "podcasts"]
+        },
+        "consumertech": {
+          "label": "ConsumerTech",
+          "definition": "Consumer-facing technology products and services not fitting other vertical categories",
+          "examples": ["Peloton", "Calm", "Strava", "Reddit", "Pinterest"],
+          "keywords": ["consumer", "lifestyle", "community", "social", "wellness", "fitness", "hobbies"]
+        },
+        "wealthtech": {
+          "label": "WealthTech",
+          "definition": "Technology for wealth management, investment advisory, portfolio management, and financial planning",
+          "examples": ["Betterment", "Wealthfront", "Personal Capital", "Addepar", "Nutmeg"],
+          "keywords": ["wealth management", "robo-advisor", "investment", "portfolio", "financial planning", "asset management"]
+        },
+        "robotics": {
+          "label": "Robotics",
+          "definition": "Robotic systems for automation, manufacturing, logistics, healthcare, and consumer applications",
+          "examples": ["Boston Dynamics", "Fetch Robotics", "Anki", "iRobot", "Soft Robotics"],
+          "keywords": ["robotics", "automation", "robots", "autonomous systems", "manipulators", "drones"]
+        },
+        "manufacturing": {
+          "label": "Manufacturing",
+          "definition": "Technology for manufacturing operations, industrial IoT, quality control, and production optimization",
+          "examples": ["Samsara", "Uptake", "Tulip", "Fictiv", "Fast Radius"],
+          "keywords": ["manufacturing", "industrial", "production", "factory", "IoT", "quality control", "supply chain"]
+        }
+      }
+    },
+    "business_models": {
+      "description": "How the company structures its commercial relationships and delivers value. Multiple models can coexist.",
+      "classification_guidance": "Look for: customer type, delivery mechanism, value exchange structure",
+      "categories": {
+        "b2b": {
+          "label": "Business to Business",
+          "definition": "Sells products or services primarily to other businesses rather than consumers",
+          "examples": ["Salesforce", "Stripe", "Slack", "Snowflake"],
+          "indicators": ["enterprise customers", "business accounts", "corporate contracts", "B2B sales team"]
+        },
+        "b2c": {
+          "label": "Business to Consumer",
+          "definition": "Sells products or services directly to individual consumers",
+          "examples": ["Netflix", "Spotify", "Uber", "Airbnb"],
+          "indicators": ["individual users", "consumer app", "retail pricing", "self-service signup"]
+        },
+        "saas": {
+          "label": "Software as a Service",
+          "definition": "Delivers software over the internet on a subscription basis, eliminating need for installation",
+          "examples": ["Salesforce", "Zoom", "Dropbox", "HubSpot"],
+          "indicators": ["cloud-based", "subscription", "web/mobile access", "multi-tenant", "automatic updates"]
+        },
+        "platform": {
+          "label": "Platform",
+          "definition": "Creates a multi-sided market enabling interactions between distinct user groups",
+          "examples": ["AWS", "Shopify", "Twilio", "Stripe Connect"],
+          "indicators": ["API/SDK", "ecosystem", "third-party developers", "network effects", "integration marketplace"]
+        },
+        "marketplace": {
+          "label": "Marketplace",
+          "definition": "Facilitates transactions between buyers and sellers, taking a commission or fee",
+          "examples": ["Airbnb", "Uber", "Etsy", "Upwork"],
+          "indicators": ["supply and demand sides", "transaction facilitation", "matching algorithm", "trust/safety systems"]
+        },
+        "services": {
+          "label": "Services",
+          "definition": "Provides human expertise, consulting, or implementation services, potentially tech-enabled",
+          "examples": ["Accenture", "McKinsey", "Palantir", "Carta"],
+          "indicators": ["professional services", "consulting", "implementation", "custom work", "human expertise"]
+        },
+        "no-code": {
+          "label": "No-Code",
+          "definition": "Enables users to build applications or automate workflows without writing code",
+          "examples": ["Webflow", "Airtable", "Zapier", "Bubble"],
+          "indicators": ["visual builder", "drag-and-drop", "templates", "no coding required", "democratization"]
+        },
+        "hardware": {
+          "label": "Hardware",
+          "definition": "Manufactures and sells physical products, often with software/services component",
+          "examples": ["Peloton", "Ring", "Oculus", "Fitbit"],
+          "indicators": ["physical product", "manufacturing", "retail distribution", "device sales"]
+        }
+      }
+    },
+    "revenue_models": {
+      "description": "How the company generates revenue. This is the monetization mechanism.",
+      "classification_guidance": "Look for: payment structure, pricing page, revenue streams, billing frequency",
+      "categories": {
+        "subscription": {
+          "label": "Subscription",
+          "definition": "Recurring revenue model where customers pay regularly (monthly/annually) for continued access",
+          "examples": ["Netflix", "Salesforce", "Spotify", "Adobe Creative Cloud"],
+          "indicators": ["monthly/annual billing", "recurring revenue", "retention metrics", "MRR/ARR"]
+        },
+        "transaction": {
+          "label": "Transaction-based",
+          "definition": "Takes a percentage or fixed fee per transaction processed through the platform",
+          "examples": ["Stripe", "PayPal", "Uber", "Airbnb"],
+          "indicators": ["percentage of GMV", "transaction fees", "payment processing", "per-transaction pricing"]
+        },
+        "commission": {
+          "label": "Commission",
+          "definition": "Earns commission by facilitating sales or connections between parties",
+          "examples": ["Airbnb", "Etsy", "Upwork", "Zillow"],
+          "indicators": ["percentage of sale", "success-based fee", "facilitating transactions"]
+        },
+        "freemium": {
+          "label": "Freemium",
+          "definition": "Offers basic features free, charges for premium features or usage limits",
+          "examples": ["Slack", "Dropbox", "LinkedIn", "Canva"],
+          "indicators": ["free tier", "paid upgrades", "feature limitations", "conversion funnel"]
+        },
+        "usage-based": {
+          "label": "Usage-based",
+          "definition": "Charges based on consumption metrics (API calls, storage, compute, etc.)",
+          "examples": ["AWS", "Twilio", "Snowflake", "Datadog"],
+          "indicators": ["pay-as-you-go", "metered billing", "consumption metrics", "variable costs"]
+        },
+        "advertising": {
+          "label": "Advertising",
+          "definition": "Generates revenue by selling advertising space or promoted content to advertisers",
+          "examples": ["Google", "Facebook", "Twitter", "Spotify"],
+          "indicators": ["ad-supported", "sponsored content", "CPM/CPC", "advertiser marketplace"]
+        },
+        "licensing": {
+          "label": "Licensing",
+          "definition": "Charges for intellectual property rights, technology access, or white-label solutions",
+          "examples": ["ARM", "Qualcomm", "Unity", "Android"],
+          "indicators": ["IP licensing", "royalties", "white-label", "technology transfer"]
+        },
+        "one-time": {
+          "label": "One-time Purchase",
+          "definition": "Customer pays once for perpetual access or product ownership",
+          "examples": ["Notion lifetime deals", "hardware devices", "professional services"],
+          "indicators": ["one-time payment", "perpetual license", "no recurring fees"]
+        },
+        "marketplace-fees": {
+          "label": "Marketplace Fees",
+          "definition": "Charges sellers listing fees, subscription fees, or enhanced visibility fees",
+          "examples": ["Amazon seller fees", "Etsy", "eBay", "App Store"],
+          "indicators": ["seller subscriptions", "listing fees", "promoted listings", "seller tools"]
+        }
+      }
+    },
+    "technologies": {
+      "description": "Core technologies that differentiate the product. Focus on technologies central to the value proposition.",
+      "classification_guidance": "Look for: technical architecture, product features, technological moats, intellectual property",
+      "categories": {
+        "ai-ml": {
+          "label": "AI/ML",
+          "definition": "Uses artificial intelligence and machine learning as a core part of product functionality",
+          "examples": ["OpenAI", "Scale AI", "DataRobot", "Hugging Face"],
+          "indicators": ["predictive models", "personalization", "automation", "intelligent features", "data science"]
+        },
+        "llm": {
+          "label": "Large Language Models",
+          "definition": "Builds on or leverages large language models for text generation, understanding, or reasoning",
+          "examples": ["OpenAI", "Anthropic", "Jasper", "Copy.ai"],
+          "indicators": ["text generation", "conversational AI", "language understanding", "GPT integration"]
+        },
+        "nlp": {
+          "label": "Natural Language Processing",
+          "definition": "Processes and understands human language for search, extraction, or communication",
+          "examples": ["Grammarly", "Primer", "Observe.ai", "Rev.ai"],
+          "indicators": ["text analysis", "speech recognition", "translation", "sentiment analysis"]
+        },
+        "blockchain": {
+          "label": "Blockchain",
+          "definition": "Uses distributed ledger technology for transparency, immutability, or decentralization",
+          "examples": ["Coinbase", "Chainalysis", "Alchemy", "Dapper Labs"],
+          "indicators": ["cryptocurrency", "smart contracts", "decentralized", "distributed ledger", "web3"]
+        },
+        "cloud": {
+          "label": "Cloud",
+          "definition": "Cloud-native infrastructure, storage, or computing as core offering",
+          "examples": ["AWS", "Snowflake", "Cloudflare", "MongoDB Atlas"],
+          "indicators": ["cloud infrastructure", "elastic scaling", "distributed systems", "multi-region"]
+        },
+        "automation": {
+          "label": "Automation",
+          "definition": "Automates manual processes, workflows, or tasks to improve efficiency",
+          "examples": ["UiPath", "Zapier", "n8n", "Automation Anywhere"],
+          "indicators": ["workflow automation", "RPA", "no-code automation", "process optimization"]
+        },
+        "iot": {
+          "label": "IoT",
+          "definition": "Internet of Things - connected devices that collect and exchange data",
+          "examples": ["Samsara", "Particle", "Ring", "Nest"],
+          "indicators": ["connected devices", "sensors", "real-time data", "device management", "edge computing"]
+        },
+        "mobile": {
+          "label": "Mobile",
+          "definition": "Mobile-first or mobile-native product design and delivery",
+          "examples": ["Instagram", "Snapchat", "Cash App", "TikTok"],
+          "indicators": ["native mobile app", "mobile-first", "iOS/Android", "mobile-optimized"]
+        },
+        "web": {
+          "label": "Web",
+          "definition": "Web-based platform with sophisticated frontend or web architecture",
+          "examples": ["Figma", "Notion", "Canva", "Webflow"],
+          "indicators": ["browser-based", "web app", "responsive design", "PWA"]
+        },
+        "api": {
+          "label": "API",
+          "definition": "Provides API or developer tools as primary product interface",
+          "examples": ["Stripe", "Twilio", "Plaid", "Algolia"],
+          "indicators": ["developer platform", "API-first", "SDK", "developer documentation"]
+        },
+        "data": {
+          "label": "Data Analytics",
+          "definition": "Provides data processing, analytics, visualization, or business intelligence capabilities",
+          "examples": ["Tableau", "Looker", "Segment", "Amplitude"],
+          "indicators": ["analytics", "dashboards", "data visualization", "metrics", "reporting"]
+        },
+        "no-code": {
+          "label": "No-Code",
+          "definition": "Enables creation without coding through visual interfaces and pre-built components",
+          "examples": ["Webflow", "Airtable", "Zapier", "Retool"],
+          "indicators": ["visual development", "templates", "drag-and-drop", "citizen developers"]
+        },
+        "cybersecurity": {
+          "label": "Cybersecurity",
+          "definition": "Core security technology protecting systems, data, or networks",
+          "examples": ["CrowdStrike", "Okta", "Cloudflare", "Snyk"],
+          "indicators": ["security", "encryption", "authentication", "threat detection", "compliance"]
+        }
+      }
+    },
+    "funding_stages": {
+      "description": "Current funding maturity of the company based on latest disclosed round",
+      "classification_guidance": "Look for: funding announcements, investor press releases, Crunchbase data, company age",
+      "categories": {
+        "pre-seed": {
+          "label": "Pre-seed",
+          "definition": "Initial funding from founders, friends, family, or angels before formal seed round",
+          "typical_range": "$0-$500K",
+          "indicators": ["very early stage", "founding team", "idea validation", "prototype"]
+        },
+        "seed": {
+          "label": "Seed",
+          "definition": "First institutional round to validate product-market fit and initial growth",
+          "typical_range": "$500K-$3M",
+          "indicators": ["first customers", "product-market fit", "early metrics", "accelerator"]
+        },
+        "series-a": {
+          "label": "Series A",
+          "definition": "First major VC round to scale proven business model",
+          "typical_range": "$3M-$15M",
+          "indicators": ["proven metrics", "revenue traction", "scaling team", "established product"]
+        },
+        "series-b": {
+          "label": "Series B",
+          "definition": "Expansion capital to scale operations and enter new markets",
+          "typical_range": "$15M-$50M",
+          "indicators": ["significant revenue", "market expansion", "operational scale"]
+        },
+        "series-c": {
+          "label": "Series C",
+          "definition": "Late-stage growth capital for market leadership and potential exit prep",
+          "typical_range": "$50M-$100M+",
+          "indicators": ["market leadership", "large team", "IPO preparation", "strong revenue"]
+        },
+        "series-d-plus": {
+          "label": "Series D+",
+          "definition": "Additional late-stage rounds before exit, may indicate delayed IPO",
+          "typical_range": "$100M+",
+          "indicators": ["delayed IPO", "extended runway", "pre-IPO financing"]
+        },
+        "ipo": {
+          "label": "IPO",
+          "definition": "Initial public offering - company is now publicly traded",
+          "typical_range": "N/A",
+          "indicators": ["public stock ticker", "SEC filings", "earnings calls"]
+        },
+        "acquired": {
+          "label": "Acquired",
+          "definition": "Company has been acquired by another entity",
+          "typical_range": "N/A",
+          "indicators": ["acquisition announcement", "part of larger company"]
+        },
+        "unknown": {
+          "label": "Unknown",
+          "definition": "Funding stage not publicly disclosed or available",
+          "typical_range": "Unknown",
+          "indicators": ["no public funding data", "private information", "stealth mode"]
+        }
+      }
+    }
+  }
+}
