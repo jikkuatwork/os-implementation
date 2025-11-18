@@ -1,0 +1,414 @@
+/**
+ * Onesource Features Viewer - Application Logic
+ */
+
+// Global state
+let featuresData = null;
+let allFeatures = [];
+let expandedCategories = new Set();
+let allExpanded = false;
+let showTimeEstimates = false;
+
+// Check query string for show-time-estimates
+const urlParams = new URLSearchParams(window.location.search);
+showTimeEstimates = urlParams.has('show-time-estimates');
+
+// Helper function to get phase label
+function getPhaseLabel(version) {
+    const phases = {
+        'v0.010': 'Core Deal Flow + Portfolio Basics',
+        'v0.020': 'AI & Insights',
+        'v0.030': 'Startup Dashboard',
+        'v0.040': 'Portfolio Management',
+        'v0.050': 'Enhancements',
+        'Deferred': 'Deferred/Future'
+    };
+    return phases[version] || version;
+}
+
+// Load and display features
+async function loadFeatures() {
+    try {
+        const response = await fetch('./features-evaluation.json');
+        featuresData = await response.json();
+
+        // Flatten features for filtering
+        allFeatures = [];
+        Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
+            category.features.forEach(feature => {
+                allFeatures.push({
+                    ...feature,
+                    category_key: catKey,
+                    category_name: category.name,
+                    category_description: category.description
+                });
+            });
+        });
+
+        displayFeatures();
+        updateFeatureCount();
+        document.getElementById('loading').style.display = 'none';
+        lucide.createIcons();
+    } catch (error) {
+        console.error('Error loading features:', error);
+        document.getElementById('loading').innerHTML = `
+            <div class="text-center text-red-600">
+                <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+                <p>Error loading features. Make sure features-evaluation.json is in the same directory.</p>
+            </div>
+        `;
+        lucide.createIcons();
+    }
+}
+
+function matchesSearch(feature, searchTerm) {
+    if (!searchTerm) return true;
+
+    const term = searchTerm.toLowerCase();
+    const searchableText = [
+        feature.id,
+        feature.name,
+        feature.description,
+        feature.recommendation_phase,
+        feature.evaluation.business_priority,
+        feature.evaluation.risk_level,
+        feature.evaluation.complexity,
+        feature.evaluation.effort,
+        feature.dependencies.join(' '),
+        feature.notes || '',
+        feature.recommendation || ''
+    ].join(' ').toLowerCase();
+
+    return searchableText.includes(term);
+}
+
+function displayFeatures(filters = {}) {
+    const container = document.getElementById('features-container');
+    container.innerHTML = '';
+
+    // Track which categories have matches for auto-expansion
+    const categoriesToExpand = new Set();
+
+    Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
+        // Filter features
+        let features = category.features;
+
+        if (filters.search) {
+            features = features.filter(f => matchesSearch(f, filters.search));
+            if (features.length > 0) {
+                categoriesToExpand.add(catKey);
+            }
+        }
+        if (filters.priority) {
+            features = features.filter(f => f.evaluation.business_priority === filters.priority);
+        }
+        if (filters.phase) {
+            features = features.filter(f => f.recommendation_phase === filters.phase);
+        }
+        if (filters.risk) {
+            features = features.filter(f => f.evaluation.risk_level.includes(filters.risk));
+        }
+
+        if (features.length === 0) return;
+
+        const categoryCard = createCategoryCard(catKey, category, features);
+        container.appendChild(categoryCard);
+    });
+
+    // Auto-expand categories with search matches
+    if (filters.search) {
+        categoriesToExpand.forEach(catKey => {
+            expandedCategories.add(catKey);
+        });
+    }
+
+    lucide.createIcons();
+}
+
+function createCategoryCard(catKey, category, features) {
+    const card = document.createElement('div');
+    card.className = 'bg-white rounded-xl border border-gray-200 hover:bg-gray-50 hover:shadow-lg transition-colors transition-shadow duration-200';
+    card.dataset.category = catKey;
+
+    const isExpanded = expandedCategories.has(catKey);
+
+    card.innerHTML = `
+        <div class="p-4 cursor-pointer" onclick="toggleCategory('${catKey}')">
+            <div class="flex items-start justify-between">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <h2 class="text-lg font-semibold text-gray-900">${category.name}</h2>
+                        <span class="text-xs text-gray-500 font-medium flex-shrink-0">${features.length} feature${features.length !== 1 ? 's' : ''}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">${category.description}</p>
+                </div>
+                <div class="flex items-center gap-2 ml-4 flex-shrink-0">
+                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+        <div class="sub-feature ${isExpanded ? 'expanded' : ''}" id="sub-${catKey}">
+            <div class="p-4 pt-0 space-y-2">
+                ${features.map(feature => createFeatureCard(feature)).join('')}
+            </div>
+        </div>
+    `;
+
+    return card;
+}
+
+function createFeatureCard(feature) {
+    const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
+    const riskClass = `risk-${feature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}`;
+
+    return `
+        <div class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors border border-gray-200">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                    <span class="text-xs font-bold text-gray-600">${feature.id}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${feature.name}</h3>
+                        <button class="evaluation-btn flex-shrink-0" onclick="toggleEvaluation(event, '${feature.id}')">
+                            <i data-lucide="info" class="w-4 h-4 text-violet-600 hover:text-violet-700 cursor-pointer"></i>
+                            ${createEvaluationTooltip(feature)}
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-2">${feature.description}</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${priorityClass}">
+                            <i data-lucide="zap" class="w-3 h-3"></i>
+                            ${feature.evaluation.business_priority}
+                        </span>
+                        <span class="badge phase-badge" title="${getPhaseLabel(feature.recommendation_phase)}">
+                            <i data-lucide="calendar" class="w-3 h-3"></i>
+                            ${feature.recommendation_phase}
+                        </span>
+                        ${showTimeEstimates ? `
+                        <span class="badge bg-gray-100 text-gray-700 border border-gray-200">
+                            <i data-lucide="clock" class="w-3 h-3"></i>
+                            ${feature.evaluation.time_weeks}w
+                        </span>
+                        ` : ''}
+                        ${feature.evaluation.risk_level !== 'Low' ? `
+                            <span class="badge ${riskClass}">
+                                <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                                ${feature.evaluation.risk_level} Risk
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Helper to convert values to percentage for visual bars
+function getMetricPercentage(type, value) {
+    const scales = {
+        effort: { 'Low': 20, 'Low-Medium': 35, 'Medium': 50, 'Medium-High': 65, 'High': 80, 'Very High': 100 },
+        complexity: { 'Low': 20, 'Low-Medium': 35, 'Medium': 50, 'Medium-High': 65, 'High': 80, 'Very High': 100 }
+    };
+    return scales[type]?.[value] || 50;
+}
+
+function getWeeksPercentage(weeks) {
+    // Parse weeks string (e.g., "2-3" -> 2.5, "1" -> 1, "5-6" -> 5.5)
+    if (typeof weeks === 'string') {
+        if (weeks.includes('-')) {
+            const [min, max] = weeks.split('-').map(Number);
+            weeks = (min + max) / 2;
+        } else {
+            weeks = parseFloat(weeks);
+        }
+    }
+    // Scale: 1 week = 10%, cap at 100% for 10+ weeks
+    return Math.min(weeks * 10, 100);
+}
+
+function createMetricBar(label, percentage) {
+    const filled = Math.round(percentage / 14.3); // 7 blocks total
+    const empty = 7 - filled;
+    return `
+        <div class="flex items-center gap-1.5 text-[10px]">
+            <span class="text-gray-600 w-14 flex-shrink-0">${label}</span>
+            <div class="flex items-center gap-px">
+                ${Array(filled).fill('<div class="h-2 w-1 bg-violet-500 rounded-sm"></div>').join('')}
+                ${Array(empty).fill('<div class="h-2 w-1 bg-gray-200 rounded-sm"></div>').join('')}
+            </div>
+        </div>
+    `;
+}
+
+function createEvaluationTooltip(feature) {
+    const deps = feature.dependencies.length > 0
+        ? feature.dependencies.join(', ')
+        : 'None';
+
+    const effortPct = getMetricPercentage('effort', feature.evaluation.effort);
+    const complexityPct = getMetricPercentage('complexity', feature.evaluation.complexity);
+    const durationPct = getWeeksPercentage(feature.evaluation.time_weeks);
+    const orderPct = Math.min((feature.evaluation.order / 21) * 100, 100); // Max order is ~21
+
+    return `
+        <div class="evaluation-tooltip bg-white rounded-lg shadow-xl border border-gray-200 p-3 text-left" style="width: 240px;" onclick="event.stopPropagation()">
+            <div class="space-y-2.5">
+                ${showTimeEstimates ? `
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 items-start">
+                    ${createMetricBar('Effort', effortPct)}
+                    ${createMetricBar('Complexity', complexityPct)}
+                    ${createMetricBar('Duration', durationPct)}
+                    ${createMetricBar('Order', orderPct)}
+                </div>
+                ` : ''}
+
+                <div class="bg-gray-50 rounded p-2 text-xs text-left">
+                    <div class="text-gray-500 mb-1 text-left">Dependencies</div>
+                    <div class="font-medium text-gray-900 break-words text-left">${deps}</div>
+                </div>
+
+                ${feature.notes ? `
+                    <div class="text-xs text-gray-600 border-t border-gray-200 pt-2 text-left">
+                        <div class="font-medium text-gray-700 mb-1 text-left">Notes</div>
+                        <div class="break-words text-left">${feature.notes}</div>
+                    </div>
+                ` : ''}
+
+                ${feature.recommendation ? `
+                    <div class="text-xs bg-violet-50 rounded p-2 border-l-2 border-violet-500 text-left">
+                        <div class="font-medium text-violet-900 mb-1 text-left">Recommendation</div>
+                        <div class="text-violet-700 break-words text-left">${feature.recommendation}</div>
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+}
+
+function toggleCategory(catKey) {
+    const subFeature = document.getElementById(`sub-${catKey}`);
+    const isExpanded = expandedCategories.has(catKey);
+
+    if (isExpanded) {
+        expandedCategories.delete(catKey);
+        subFeature.classList.remove('expanded');
+    } else {
+        expandedCategories.add(catKey);
+        subFeature.classList.add('expanded');
+    }
+
+    // Update icon
+    const card = document.querySelector(`[data-category="${catKey}"]`);
+    const icon = card.querySelector('i[data-lucide*="chevron"]');
+    icon.setAttribute('data-lucide', isExpanded ? 'chevron-down' : 'chevron-up');
+    lucide.createIcons();
+}
+
+function toggleEvaluation(event, featureId) {
+    event.stopPropagation();
+    const tooltip = event.currentTarget.querySelector('.evaluation-tooltip');
+
+    // Close all other tooltips
+    document.querySelectorAll('.evaluation-tooltip').forEach(t => {
+        if (t !== tooltip) {
+            t.classList.remove('show');
+        }
+    });
+
+    tooltip.classList.toggle('show');
+}
+
+function updateFeatureCount() {
+    const count = allFeatures.length;
+    document.getElementById('feature-count').textContent = `${count} feature${count !== 1 ? 's' : ''}`;
+}
+
+function getCurrentFilters() {
+    return {
+        search: document.getElementById('filter-search').value.trim(),
+        priority: document.getElementById('filter-priority').value,
+        phase: document.getElementById('filter-phase').value,
+        risk: document.getElementById('filter-risk').value
+    };
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    // Expand/Collapse All
+    document.getElementById('expand-all').addEventListener('click', () => {
+        allExpanded = !allExpanded;
+        const btn = document.getElementById('expand-all');
+
+        if (allExpanded) {
+            // Expand all
+            Object.keys(featuresData.feature_categories).forEach(catKey => {
+                expandedCategories.add(catKey);
+            });
+            btn.innerHTML = '<i data-lucide="minimize" class="w-4 h-4"></i> Collapse All';
+        } else {
+            // Collapse all
+            expandedCategories.clear();
+            btn.innerHTML = '<i data-lucide="expand" class="w-4 h-4"></i> Expand All';
+        }
+
+        displayFeatures(getCurrentFilters());
+        lucide.createIcons();
+    });
+
+    // Filter events
+    document.getElementById('filter-search').addEventListener('input', () => {
+        displayFeatures(getCurrentFilters());
+    });
+
+    document.getElementById('filter-priority').addEventListener('change', () => {
+        displayFeatures(getCurrentFilters());
+    });
+
+    document.getElementById('filter-phase').addEventListener('change', () => {
+        displayFeatures(getCurrentFilters());
+    });
+
+    document.getElementById('filter-risk').addEventListener('change', () => {
+        displayFeatures(getCurrentFilters());
+    });
+
+    document.getElementById('clear-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-priority').value = '';
+        document.getElementById('filter-phase').value = '';
+        document.getElementById('filter-risk').value = '';
+        displayFeatures();
+    });
+
+    // Close tooltips when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.evaluation-btn')) {
+            document.querySelectorAll('.evaluation-tooltip').forEach(t => {
+                t.classList.remove('show');
+            });
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        const searchInput = document.getElementById('filter-search');
+
+        // Press "/" to focus search (unless already in an input)
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+        }
+
+        // Press "Escape" to clear search when focused
+        if (e.key === 'Escape' && document.activeElement === searchInput) {
+            searchInput.value = '';
+            searchInput.blur();
+            displayFeatures(getCurrentFilters());
+        }
+    });
+
+    // Initialize
+    loadFeatures();
+});
