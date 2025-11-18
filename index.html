@@ -346,13 +346,13 @@
 
         function createCategoryCard(catKey, category, features) {
             const card = document.createElement('div');
-            card.className = 'bg-white rounded-xl border border-gray-200 hover:shadow-lg transition-shadow duration-200';
+            card.className = 'bg-white rounded-xl border border-gray-200 hover:bg-gray-50 hover:shadow-lg transition-colors transition-shadow duration-200';
             card.dataset.category = catKey;
 
             const isExpanded = expandedCategories.has(catKey);
 
             card.innerHTML = `
-                <div class="p-4 cursor-pointer hover:bg-gray-50 transition-colors" onclick="toggleCategory('${catKey}')">
+                <div class="p-4 cursor-pointer" onclick="toggleCategory('${catKey}')">
                     <div class="flex items-start justify-between">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 mb-1">
