@@ -150,6 +150,15 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="text-sm font-medium text-gray-700">Filter:</span>
+                <div class="relative flex-1 max-w-xs">
+                    <input
+                        type="text"
+                        id="filter-search"
+                        placeholder="Search features..."
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 pl-8"
+                    />
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                </div>
                 <select id="filter-priority" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
                     <option value="">All Priorities</option>
                     <option value="Critical">Critical</option>
@@ -248,14 +257,44 @@
             }
         }
 
+        function matchesSearch(feature, searchTerm) {
+            if (!searchTerm) return true;
+
+            const term = searchTerm.toLowerCase();
+            const searchableText = [
+                feature.id,
+                feature.name,
+                feature.description,
+                feature.recommendation_phase,
+                feature.evaluation.business_priority,
+                feature.evaluation.risk_level,
+                feature.evaluation.complexity,
+                feature.evaluation.effort,
+                feature.dependencies.join(' '),
+                feature.notes || '',
+                feature.recommendation || ''
+            ].join(' ').toLowerCase();
+
+            return searchableText.includes(term);
+        }
+
         function displayFeatures(filters = {}) {
             const container = document.getElementById('features-container');
             container.innerHTML = '';
+
+            // Track which categories have matches for auto-expansion
+            const categoriesToExpand = new Set();
 
             Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
                 // Filter features
                 let features = category.features;
 
+                if (filters.search) {
+                    features = features.filter(f => matchesSearch(f, filters.search));
+                    if (features.length > 0) {
+                        categoriesToExpand.add(catKey);
+                    }
+                }
                 if (filters.priority) {
                     features = features.filter(f => f.evaluation.business_priority === filters.priority);
                 }
@@ -271,6 +310,13 @@
                 const categoryCard = createCategoryCard(catKey, category, features);
                 container.appendChild(categoryCard);
             });
+
+            // Auto-expand categories with search matches
+            if (filters.search) {
+                categoriesToExpand.forEach(catKey => {
+                    expandedCategories.add(catKey);
+                });
+            }
 
             lucide.createIcons();
         }
@@ -378,14 +424,14 @@
         }
 
         function createMetricBar(label, percentage) {
-            const filled = Math.round(percentage / 10); // 10 blocks total
-            const empty = 10 - filled;
+            const filled = Math.round(percentage / 14.3); // 7 blocks total
+            const empty = 7 - filled;
             return `
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="text-gray-500 text-left w-16 flex-shrink-0">${label}</span>
-                    <div class="flex items-center gap-0.5">
-                        ${Array(filled).fill('<div class="h-2 w-2 bg-violet-500 rounded-sm"></div>').join('')}
-                        ${Array(empty).fill('<div class="h-2 w-2 bg-gray-200 rounded-sm"></div>').join('')}
+                <div class="flex items-center gap-1.5 text-[10px]">
+                    <span class="text-gray-600 w-14 flex-shrink-0">${label}</span>
+                    <div class="flex items-center gap-px">
+                        ${Array(filled).fill('<div class="h-2 w-1 bg-violet-500 rounded-sm"></div>').join('')}
+                        ${Array(empty).fill('<div class="h-2 w-1 bg-gray-200 rounded-sm"></div>').join('')}
                     </div>
                 </div>
             `;
@@ -402,16 +448,10 @@
             const orderPct = Math.min((feature.evaluation.order / 21) * 100, 100); // Max order is ~21
 
             return `
-                <div class="evaluation-tooltip w-80 bg-white rounded-lg shadow-xl border border-gray-200 p-4" onclick="event.stopPropagation()">
-                    <div class="space-y-3">
-                        <div class="pb-2 border-b border-gray-200">
-                            <h4 class="font-semibold text-sm text-gray-900">
-                                <span class="text-gray-500">[${feature.id}]</span> ${feature.name}
-                            </h4>
-                        </div>
-
+                <div class="evaluation-tooltip bg-white rounded-lg shadow-xl border border-gray-200 p-3 text-left" style="width: 240px;" onclick="event.stopPropagation()">
+                    <div class="space-y-2.5">
                         ${showTimeEstimates ? `
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 items-start">
                             ${createMetricBar('Effort', effortPct)}
                             ${createMetricBar('Complexity', complexityPct)}
                             ${createMetricBar('Duration', durationPct)}
@@ -419,22 +459,22 @@
                         </div>
                         ` : ''}
 
-                        <div class="bg-gray-50 rounded p-2 text-xs">
-                            <div class="text-gray-500 mb-1">Dependencies</div>
-                            <div class="font-medium text-gray-900 break-words">${deps}</div>
+                        <div class="bg-gray-50 rounded p-2 text-xs text-left">
+                            <div class="text-gray-500 mb-1 text-left">Dependencies</div>
+                            <div class="font-medium text-gray-900 break-words text-left">${deps}</div>
                         </div>
 
                         ${feature.notes ? `
-                            <div class="text-xs text-gray-600 border-t border-gray-200 pt-2">
-                                <div class="font-medium text-gray-700 mb-1">Notes</div>
-                                <div class="break-words">${feature.notes}</div>
+                            <div class="text-xs text-gray-600 border-t border-gray-200 pt-2 text-left">
+                                <div class="font-medium text-gray-700 mb-1 text-left">Notes</div>
+                                <div class="break-words text-left">${feature.notes}</div>
                             </div>
                         ` : ''}
 
                         ${feature.recommendation ? `
-                            <div class="text-xs bg-violet-50 rounded p-2 border-l-2 border-violet-500">
-                                <div class="font-medium text-violet-900 mb-1">Recommendation</div>
-                                <div class="text-violet-700 break-words">${feature.recommendation}</div>
+                            <div class="text-xs bg-violet-50 rounded p-2 border-l-2 border-violet-500 text-left">
+                                <div class="font-medium text-violet-900 mb-1 text-left">Recommendation</div>
+                                <div class="text-violet-700 break-words text-left">${feature.recommendation}</div>
                             </div>
                         ` : ''}
                     </div>
@@ -503,11 +543,16 @@
 
         function getCurrentFilters() {
             return {
+                search: document.getElementById('filter-search').value.trim(),
                 priority: document.getElementById('filter-priority').value,
                 phase: document.getElementById('filter-phase').value,
                 risk: document.getElementById('filter-risk').value
             };
         }
+
+        document.getElementById('filter-search').addEventListener('input', () => {
+            displayFeatures(getCurrentFilters());
+        });
 
         document.getElementById('filter-priority').addEventListener('change', () => {
             displayFeatures(getCurrentFilters());
@@ -522,6 +567,7 @@
         });
 
         document.getElementById('clear-filters').addEventListener('click', () => {
+            document.getElementById('filter-search').value = '';
             document.getElementById('filter-priority').value = '';
             document.getElementById('filter-phase').value = '';
             document.getElementById('filter-risk').value = '';
