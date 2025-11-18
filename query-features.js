@@ -41,17 +41,19 @@ function getAllFeatures() {
 }
 
 // Query functions
-function filterByPhase(phase) {
-  const phaseData = data.implementation_phases.find(p => p.phase === phase);
+function filterByPhase(version) {
+  const phaseData = data.implementation_phases.find(p => p.version === version);
   if (!phaseData) {
-    console.log(`Phase "${phase}" not found`);
+    console.log(`Version "${version}" not found`);
     return;
   }
 
   const allFeatures = getAllFeatures();
   const phaseFeatures = allFeatures.filter(f => phaseData.features.includes(f.id));
 
-  console.log(`\n📋 ${phaseData.name} (${phaseData.duration_weeks} weeks)\n`);
+  const status = phaseData.enabled ? '✅ Enabled' : '❌ Disabled';
+  console.log(`\n📋 ${phaseData.version} - ${phaseData.label} (${phaseData.duration_weeks} weeks)\n`);
+  console.log(`Status: ${status}`);
   console.log(`Deliverable: ${phaseData.deliverable}\n`);
 
   phaseFeatures.forEach(f => {
@@ -167,10 +169,11 @@ function showSummary() {
   });
 
   // Implementation phases
-  console.log('\n📅 Implementation Phases:');
+  console.log('\n📅 Implementation Versions:');
   data.implementation_phases.forEach(phase => {
     const weekInfo = phase.duration_weeks ? `${phase.duration_weeks} weeks` : 'TBD';
-    console.log(`  ${phase.phase}: ${phase.features.length} features (${weekInfo})`);
+    const status = phase.enabled ? '✅' : '❌';
+    console.log(`  ${status} ${phase.version} - ${phase.label}: ${phase.features.length} features (${weekInfo})`);
   });
 
   // Total counts
@@ -239,7 +242,7 @@ Usage:
   node query-features.js [options]
 
 Options:
-  --phase <name>       Filter by implementation phase (e.g., "MVP Phase 1")
+  --phase <version>    Filter by implementation version (e.g., "v0.010")
   --priority <level>   Filter by business priority (Critical, High, Medium, Low)
   --risk <level>       Filter by risk level (Low, Medium, High, etc.)
   --category <name>    Show all features in a category (deal_flow, startup_dashboard, etc.)
@@ -248,7 +251,7 @@ Options:
   --risk-value         Show risk-value matrix
 
 Examples:
-  node query-features.js --phase "MVP Phase 1"
+  node query-features.js --phase v0.010
   node query-features.js --priority Critical
   node query-features.js --risk High
   node query-features.js --category deal_flow

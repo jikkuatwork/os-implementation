@@ -51,7 +51,7 @@
           ],
           "notes": "Standard CRUD with file uploads. Multi-step forms, file handling, data validation",
           "recommendation": "Absolute first priority. This is the core of the platform.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         },
         {
           "id": "1.2",
@@ -70,7 +70,7 @@
           ],
           "notes": "Conditional workflow on top of base system. Specifically mentioned in requirements with 'High' priority",
           "recommendation": "Build after core deal flow is proven. Important for Antler partnership but not blocking other features.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         },
         {
           "id": "1.3",
@@ -90,7 +90,7 @@
           ],
           "notes": "LLM integration, prompt engineering, testing accuracy. Marked 'ASAP' in requirements, key differentiator",
           "recommendation": "High priority value-add. The 'ASAP' designation suggests this is critical for Investigate VC's workflow. Budget extra time for accuracy tuning.",
-          "recommendation_phase": "MVP Phase 2"
+          "recommendation_phase": "v0.020"
         },
         {
           "id": "1.4",
@@ -109,7 +109,7 @@
           ],
           "notes": "Simple UI for review and feedback. CRUD operations on classifications",
           "recommendation": "Include in same phase as classification but can be simplified for v1. Focus on collection, not immediate model improvement.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         },
         {
           "id": "1.5.1",
@@ -128,7 +128,7 @@
           ],
           "notes": "LinkedIn scraping, skill extraction, analysis. External API integration, NLP for skill extraction. LinkedIn API access may be limited",
           "recommendation": "Consider for v2 unless investors strongly request it. Can start simple with manual team entry.",
-          "recommendation_phase": "Defer to v3+"
+          "recommendation_phase": "Deferred"
         },
         {
           "id": "1.5.2",
@@ -148,7 +148,7 @@
           ],
           "notes": "Document analysis, section detection, feedback generation. Overlaps with classification work. Helps both investors and startups",
           "recommendation": "Include in MVP. Helps investors quickly assess applications and helps startups improve. Can start simple and enhance over time.",
-          "recommendation_phase": "MVP Phase 2"
+          "recommendation_phase": "v0.020"
         },
         {
           "id": "1.5.3",
@@ -167,7 +167,7 @@
           ],
           "notes": "Data sourcing, integration, statistical analysis. Data quality, normalization, statistical methods. Data availability and cost uncertain",
           "recommendation": "High value but can wait for v2. Focus MVP on core deal flow. Benchmark data may be expensive or hard to source.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         },
         {
           "id": "1.6",
@@ -187,7 +187,7 @@
           ],
           "notes": "Matching algorithm, scoring logic. Algorithmic matching, potentially LLM-assisted",
           "recommendation": "Include in MVP. Relatively straightforward and high value for filtering deal flow.",
-          "recommendation_phase": "MVP Phase 2"
+          "recommendation_phase": "v0.020"
         },
         {
           "id": "1.7",
@@ -207,7 +207,7 @@
           ],
           "notes": "Investor database + matching algorithm. Can reuse alignment logic from 1.6. Network effects require investor database",
           "recommendation": "v2 feature. Requires critical mass of investor profiles to be valuable. Can manually suggest alternatives in v1.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         }
       ]
     },
@@ -233,7 +233,7 @@
           ],
           "notes": "Forms, validation, storage, charts. Time-series data, chart libraries. Well-understood problem",
           "recommendation": "Phase 2 priority after core deal flow. Essential for startup retention and investor value.",
-          "recommendation_phase": "MVP Phase 3"
+          "recommendation_phase": "v0.030"
         },
         {
           "id": "2.1.2",
@@ -252,7 +252,7 @@
           ],
           "notes": "Extends standard KPI system. Incremental to 2.1.1. Dynamic schema, JSON storage",
           "recommendation": "Include with standard KPIs. Small effort for significant flexibility.",
-          "recommendation_phase": "MVP Phase 3"
+          "recommendation_phase": "v0.030"
         },
         {
           "id": "2.1.3",
@@ -272,7 +272,7 @@
           ],
           "notes": "OAuth, API integration, data mapping, error handling. Marked as '?' in requirements for complexity. Third-party APIs, data synchronization, edge cases. API complexity, vendor dependencies",
           "recommendation": "Defer to v2 or v3. Start with manual CSV import instead. Integration is complex and risky. The '?' notation suggests uncertainty about feasibility. Consider using an aggregator like Plaid or Finch if pursued.",
-          "recommendation_phase": "Defer or Cut"
+          "recommendation_phase": "Deferred"
         },
         {
           "id": "2.2",
@@ -291,7 +291,7 @@
           ],
           "notes": "Template system, PDF generation, email delivery. Report builder + distribution. Standard functionality",
           "recommendation": "Include in same phase as KPI tracking. High value for startup users.",
-          "recommendation_phase": "MVP Phase 3"
+          "recommendation_phase": "v0.030"
         },
         {
           "id": "2.3",
@@ -311,7 +311,7 @@
           ],
           "notes": "Reuses benchmark data from 1.5.3. Comparison logic + UI. Statistical comparisons. Marked as '<IMP>' (important?) in requirements",
           "recommendation": "Include if fundraising benchmarking (1.5.3) is built. Otherwise defer to v2.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         }
       ]
     },
@@ -336,7 +336,7 @@
           ],
           "notes": "Web scraping, API integration, LLM summarization. Multiple data sources, scraping challenges. Scraping reliability, API rate limits",
           "recommendation": "v2 feature. Start with manual company entry. AI enhancement can come later.",
-          "recommendation_phase": "Defer to v3+"
+          "recommendation_phase": "Deferred"
         },
         {
           "id": "3.1.2",
@@ -356,7 +356,7 @@
           ],
           "notes": "Complex data model for various investment types. Forms + calculations + data model. Financial calculations, multiple instrument types. Complex financial logic must be correct",
           "recommendation": "Build in parallel with deal flow. VCs need this from day one to track investments. Can start with equity only, add convertibles later.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         },
         {
           "id": "3.2",
@@ -375,7 +375,7 @@
           ],
           "notes": "Valuation calculations, multiple scenarios. Extends investment tracking. Financial calculations, cap table math. Calculations must be accurate",
           "recommendation": "Include in portfolio management phase. Critical for fund managers.",
-          "recommendation_phase": "MVP Phase 4"
+          "recommendation_phase": "v0.040"
         },
         {
           "id": "3.3",
@@ -395,7 +395,7 @@
           ],
           "notes": "Aggregation queries, charts, filters. Dashboard + visualizations. Performance optimization for aggregations. Standard dashboard patterns",
           "recommendation": "Include in portfolio management phase. Ties everything together for VCs.",
-          "recommendation_phase": "MVP Phase 4"
+          "recommendation_phase": "v0.040"
         }
       ]
     },
@@ -420,7 +420,7 @@
           ],
           "notes": "Specialized domain, complex integrations. Patent DB integration + analysis. Requires legal/patent expertise. Niche use case (biotech, deep tech)",
           "recommendation": "v3 or later. Very specialized. Consider partnering with IP analysis firm instead of building in-house.",
-          "recommendation_phase": "Defer to v3+"
+          "recommendation_phase": "Deferred"
         },
         {
           "id": "4.2",
@@ -437,7 +437,7 @@
           "dependencies": [],
           "notes": "API integrations for domain/SEO data. Extends existing social media scoring. API integration, scoring algorithm. Straightforward APIs. LinkedIn/Twitter scoring already exists",
           "recommendation": "v2 feature. Quick win if time permits. Mentioned that LinkedIn/Twitter scoring already exists, so this extends that work.",
-          "recommendation_phase": "Post-MVP"
+          "recommendation_phase": "v0.050"
         },
         {
           "id": "4.3",
@@ -456,7 +456,7 @@
           ],
           "notes": "Complex document generation, design system. Template system + AI generation + interactivity. Design, AI, real-time data integration. Quality expectations will be high",
           "recommendation": "v3 or partnership. Very complex. Consider integration with Pitch, Beautiful.ai, or similar instead of building from scratch.",
-          "recommendation_phase": "Defer to v3+"
+          "recommendation_phase": "Deferred"
         }
       ]
     },
@@ -479,7 +479,7 @@
           "dependencies": [],
           "notes": "Next.js 14+, Supabase, Vercel, Tailwind CSS, shadcn/ui, ESLint, Prettier",
           "recommendation": "Must be completed before any feature development.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         },
         {
           "id": "0.2",
@@ -498,7 +498,7 @@
           ],
           "notes": "Supabase Auth, RBAC, RLS policies, user profiles, organization management",
           "recommendation": "Core security infrastructure.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         },
         {
           "id": "0.3",
@@ -517,7 +517,7 @@
           ],
           "notes": "Multi-tenant security, foreign keys, indexes, seed data",
           "recommendation": "Foundation for all data operations.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         },
         {
           "id": "0.4",
@@ -536,15 +536,16 @@
           ],
           "notes": "shadcn/ui, forms, tables, modals, navigation, loading states, error handling",
           "recommendation": "Ensures consistent UX across platform.",
-          "recommendation_phase": "MVP Phase 1"
+          "recommendation_phase": "v0.010"
         }
       ]
     }
   },
   "implementation_phases": [
     {
-      "phase": "MVP Phase 1",
-      "name": "Core Deal Flow + Portfolio Basics",
+      "version": "v0.010",
+      "label": "Core Deal Flow + Portfolio Basics",
+      "enabled": true,
       "duration_weeks": 16,
       "duration_months": 4,
       "team_size": 2,
@@ -562,8 +563,9 @@
       "deliverable": "Functional platform where startups can apply and VCs can review and track investments"
     },
     {
-      "phase": "MVP Phase 2",
-      "name": "AI & Insights",
+      "version": "v0.020",
+      "label": "AI & Insights",
+      "enabled": true,
       "duration_weeks": 8,
       "duration_months": 2,
       "features": [
@@ -574,8 +576,9 @@
       "deliverable": "AI-powered intelligence that differentiates Onesource from basic deal flow tools"
     },
     {
-      "phase": "MVP Phase 3",
-      "name": "Startup Dashboard",
+      "version": "v0.030",
+      "label": "Startup Dashboard",
+      "enabled": true,
       "duration_weeks": 5,
       "features": [
         "2.1.1",
@@ -585,8 +588,9 @@
       "deliverable": "Startups have reason to stay on platform post-funding"
     },
     {
-      "phase": "MVP Phase 4",
-      "name": "Portfolio Management",
+      "version": "v0.040",
+      "label": "Portfolio Management",
+      "enabled": true,
       "duration_weeks": 5,
       "features": [
         "3.2",
@@ -595,8 +599,9 @@
       "deliverable": "Complete portfolio management for VCs"
     },
     {
-      "phase": "Post-MVP",
-      "name": "Enhancements",
+      "version": "v0.050",
+      "label": "Enhancements",
+      "enabled": true,
       "duration_weeks": "12+",
       "features": [
         "1.2",

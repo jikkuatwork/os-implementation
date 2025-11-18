@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Onesource - Features Overview</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./tailwind.local.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Wait for Tailwind to load
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', 'sans-serif'],
+                        }
                     }
                 }
             }
@@ -155,14 +158,13 @@
                     <option value="Low">Low</option>
                 </select>
                 <select id="filter-phase" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
-                    <option value="">All Phases</option>
-                    <option value="MVP Phase 1">MVP Phase 1</option>
-                    <option value="MVP Phase 2">MVP Phase 2</option>
-                    <option value="MVP Phase 3">MVP Phase 3</option>
-                    <option value="MVP Phase 4">MVP Phase 4</option>
-                    <option value="Post-MVP">Post-MVP</option>
-                    <option value="Defer to v3+">Defer to v3+</option>
-                    <option value="Defer or Cut">Defer or Cut</option>
+                    <option value="">All Versions</option>
+                    <option value="v0.010">v0.010 - Core Deal Flow</option>
+                    <option value="v0.020">v0.020 - AI & Insights</option>
+                    <option value="v0.030">v0.030 - Startup Dashboard</option>
+                    <option value="v0.040">v0.040 - Portfolio Management</option>
+                    <option value="v0.050">v0.050 - Enhancements</option>
+                    <option value="Deferred">Deferred</option>
                 </select>
                 <select id="filter-risk" class="text-sm border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500">
                     <option value="">All Risk Levels</option>
@@ -197,6 +199,19 @@
         // Check query string for show-time-estimates
         const urlParams = new URLSearchParams(window.location.search);
         showTimeEstimates = urlParams.has('show-time-estimates');
+
+        // Helper function to get phase label
+        function getPhaseLabel(version) {
+            const phases = {
+                'v0.010': 'Core Deal Flow + Portfolio Basics',
+                'v0.020': 'AI & Insights',
+                'v0.030': 'Startup Dashboard',
+                'v0.040': 'Portfolio Management',
+                'v0.050': 'Enhancements',
+                'Deferred': 'Deferred/Future'
+            };
+            return phases[version] || version;
+        }
 
         // Load and display features
         async function loadFeatures() {
@@ -316,7 +331,7 @@
                                     <i data-lucide="zap" class="w-3 h-3"></i>
                                     ${feature.evaluation.business_priority}
                                 </span>
-                                <span class="badge phase-badge">
+                                <span class="badge phase-badge" title="${getPhaseLabel(feature.recommendation_phase)}">
                                     <i data-lucide="calendar" class="w-3 h-3"></i>
                                     ${feature.recommendation_phase}
                                 </span>
@@ -339,37 +354,70 @@
             `;
         }
 
+        // Helper to convert values to percentage for visual bars
+        function getMetricPercentage(type, value) {
+            const scales = {
+                effort: { 'Low': 20, 'Low-Medium': 35, 'Medium': 50, 'Medium-High': 65, 'High': 80, 'Very High': 100 },
+                complexity: { 'Low': 20, 'Low-Medium': 35, 'Medium': 50, 'Medium-High': 65, 'High': 80, 'Very High': 100 }
+            };
+            return scales[type]?.[value] || 50;
+        }
+
+        function getWeeksPercentage(weeks) {
+            // Parse weeks string (e.g., "2-3" -> 2.5, "1" -> 1, "5-6" -> 5.5)
+            if (typeof weeks === 'string') {
+                if (weeks.includes('-')) {
+                    const [min, max] = weeks.split('-').map(Number);
+                    weeks = (min + max) / 2;
+                } else {
+                    weeks = parseFloat(weeks);
+                }
+            }
+            // Scale: 1 week = 10%, cap at 100% for 10+ weeks
+            return Math.min(weeks * 10, 100);
+        }
+
+        function createMetricBar(label, percentage) {
+            const filled = Math.round(percentage / 10); // 10 blocks total
+            const empty = 10 - filled;
+            return `
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="text-gray-500 text-left w-16 flex-shrink-0">${label}</span>
+                    <div class="flex items-center gap-0.5">
+                        ${Array(filled).fill('<div class="h-2 w-2 bg-violet-500 rounded-sm"></div>').join('')}
+                        ${Array(empty).fill('<div class="h-2 w-2 bg-gray-200 rounded-sm"></div>').join('')}
+                    </div>
+                </div>
+            `;
+        }
+
         function createEvaluationTooltip(feature) {
             const deps = feature.dependencies.length > 0
                 ? feature.dependencies.join(', ')
                 : 'None';
 
+            const effortPct = getMetricPercentage('effort', feature.evaluation.effort);
+            const complexityPct = getMetricPercentage('complexity', feature.evaluation.complexity);
+            const durationPct = getWeeksPercentage(feature.evaluation.time_weeks);
+            const orderPct = Math.min((feature.evaluation.order / 21) * 100, 100); // Max order is ~21
+
             return `
                 <div class="evaluation-tooltip w-80 bg-white rounded-lg shadow-xl border border-gray-200 p-4" onclick="event.stopPropagation()">
                     <div class="space-y-3">
                         <div class="pb-2 border-b border-gray-200">
-                            <h4 class="font-semibold text-sm text-gray-900 mb-1">${feature.name}</h4>
-                            <p class="text-xs text-gray-600">${feature.id}</p>
+                            <h4 class="font-semibold text-sm text-gray-900">
+                                <span class="text-gray-500">[${feature.id}]</span> ${feature.name}
+                            </h4>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2 text-xs">
-                            <div class="bg-gray-50 rounded p-2">
-                                <div class="text-gray-500 mb-1">Effort</div>
-                                <div class="font-semibold text-gray-900">${feature.evaluation.effort}</div>
-                            </div>
-                            <div class="bg-gray-50 rounded p-2">
-                                <div class="text-gray-500 mb-1">Complexity</div>
-                                <div class="font-semibold text-gray-900">${feature.evaluation.complexity}</div>
-                            </div>
-                            <div class="bg-gray-50 rounded p-2">
-                                <div class="text-gray-500 mb-1">Order</div>
-                                <div class="font-semibold text-gray-900">#${feature.evaluation.order}</div>
-                            </div>
-                            <div class="bg-gray-50 rounded p-2">
-                                <div class="text-gray-500 mb-1">Duration</div>
-                                <div class="font-semibold text-gray-900">${feature.evaluation.time_weeks} weeks</div>
-                            </div>
+                        ${showTimeEstimates ? `
+                        <div class="grid grid-cols-2 gap-2">
+                            ${createMetricBar('Effort', effortPct)}
+                            ${createMetricBar('Complexity', complexityPct)}
+                            ${createMetricBar('Duration', durationPct)}
+                            ${createMetricBar('Order', orderPct)}
                         </div>
+                        ` : ''}
 
                         <div class="bg-gray-50 rounded p-2 text-xs">
                             <div class="text-gray-500 mb-1">Dependencies</div>
