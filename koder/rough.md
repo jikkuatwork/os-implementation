@@ -15,8 +15,7 @@
 
 ## Additional Details
 
-- there is a complex taxonomy based on which the startups are to be classified,
-  which I will provide later
+- taxonomy is available in koder/docs/taxonomy.json
 
 ## Immediate next step
 
