@@ -1,12 +1,12 @@
 {
   "metadata": {
     "project": "Onesource",
-    "version": "1.0.0",
-    "schema_version": "2.0.0",
+    "version": "2.0.0",
+    "schema_version": "3.0.0",
     "last_updated": "2025-11-21",
     "last_reviewed": "2025-11-21",
-    "description": "Feature evaluation matrix for Onesource deal flow and portfolio management platform",
-    "status": "reviewed",
+    "description": "Feature evaluation matrix with task-level decomposition for agent-driven development",
+    "status": "enhanced",
     "reviewers": [
       "Project Lead",
       "Gemini 3",
@@ -14,16 +14,41 @@
       "Claude Sonnet 4.5"
     ],
     "assumptions": [
-      "Supabase for backend (Auth + Database + Storage + Edge Functions)",
+      "Supabase local development first, then production migration",
       "Next.js 14+ with App Router for frontend",
       "Tailwind CSS + shadcn/ui for UI components",
+      "Database schema designed upfront before any feature development",
+      "Agent-driven development with human review at phase boundaries",
       "2-person development team (1 senior full-stack, 1 mid-level)",
       "Investigate VC is pilot customer and primary stakeholder",
       "Access to OpenAI or Anthropic API for LLM features",
       "Vercel for hosting and deployment",
-      "Development environment: MacOS/Linux recommended"
+      "Development environment: MacOS/Linux with Docker (for Supabase local)"
     ],
+    "development_approach": {
+      "strategy": "Agent-driven development with schema-first design",
+      "local_development": "Supabase CLI local stack (Postgres, Auth, Storage, Realtime)",
+      "production_migration": "Environment variable swap after v0.050 completion",
+      "testing_strategy": "Unit tests (agent), integration tests (human), security review (human)",
+      "deployment": "Continuous deployment to Vercel with Supabase staging environment"
+    },
     "changelog": [
+      {
+        "version": "3.0.0",
+        "date": "2025-11-21",
+        "changes": [
+          "Schema version upgraded to 3.0.0 for task-level granularity",
+          "Added Phase 0 (v0.000) for schema design and local setup",
+          "Decomposed v0.010 features into granular tasks with acceptance criteria",
+          "Added review_points to features (security, performance, integration, ux)",
+          "Added production_migration section to implementation phases",
+          "Added tasks array to features with time estimates in hours",
+          "Restructured development approach for agent-driven workflow",
+          "Updated assumptions for Supabase local development first",
+          "Created comprehensive schema.sql with all v0.010 tables",
+          "Added agent_friendly flag to tasks for complexity signaling"
+        ]
+      },
       {
         "version": "2.0.0",
         "date": "2025-11-21",
@@ -94,6 +119,32 @@
         "Medium-High",
         "High"
       ]
+    }
+  },
+  "task_structure": {
+    "description": "Features are decomposed into granular tasks for agent-driven development",
+    "task_fields": {
+      "id": "Hierarchical task ID (e.g., 0.1.1, 0.1.2)",
+      "name": "Short task name (imperative form)",
+      "description": "Detailed task description with technical context",
+      "time_hours": "Estimated time in hours (for single developer)",
+      "dependencies": "Array of task IDs that must complete first",
+      "agent_friendly": "Boolean indicating if suitable for autonomous agent execution",
+      "acceptance_criteria": "Array of specific conditions that define task completion",
+      "technical_notes": "Optional implementation guidance"
+    },
+    "agent_friendly_criteria": {
+      "true": "Task is well-defined, has clear inputs/outputs, uses standard patterns",
+      "false": "Task requires human judgment, security expertise, or novel architecture"
+    }
+  },
+  "review_points": {
+    "description": "Human review checkpoints for critical features",
+    "types": {
+      "security": "Requires security review (auth, RLS policies, data access)",
+      "performance": "Requires load testing and query optimization",
+      "integration": "Requires cross-feature integration testing",
+      "ux": "Requires manual UX/usability testing"
     }
   },
   "feature_categories": {
@@ -649,7 +700,132 @@
             "risk_level": "Low"
           },
           "dependencies": [],
-          "notes": "Next.js 14+, Supabase, Vercel, Tailwind CSS, shadcn/ui, ESLint, Prettier",
+          "tasks": [
+            {
+              "id": "0.1.1",
+              "name": "Initialize Next.js 14 project with App Router",
+              "description": "Create new Next.js project with TypeScript, App Router, and proper directory structure",
+              "time_hours": 2,
+              "dependencies": [],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Next.js 14+ project created with `npx create-next-app@latest`",
+                "TypeScript configured with strict mode",
+                "App Router enabled (src/app directory)",
+                "Project runs with `npm run dev` without errors",
+                "README.md updated with project setup instructions"
+              ],
+              "technical_notes": "Use App Router (not Pages Router). Enable TypeScript strict mode."
+            },
+            {
+              "id": "0.1.2",
+              "name": "Configure Tailwind CSS and shadcn/ui",
+              "description": "Set up Tailwind CSS with shadcn/ui component library for consistent UI",
+              "time_hours": 3,
+              "dependencies": ["0.1.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Tailwind CSS installed and configured",
+                "shadcn/ui initialized with `npx shadcn-ui@latest init`",
+                "components.json configured for src/components directory",
+                "Install base components: button, input, card, dialog, dropdown-menu, table, badge",
+                "Tailwind config includes custom theme colors (if needed)",
+                "Test component renders successfully"
+              ],
+              "technical_notes": "Follow shadcn/ui docs for Next.js 14 setup. Use default theme initially."
+            },
+            {
+              "id": "0.1.3",
+              "name": "Install Supabase CLI and initialize local development",
+              "description": "Set up Supabase local development environment using Supabase CLI",
+              "time_hours": 2,
+              "dependencies": ["0.1.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Supabase CLI installed globally or via npx",
+                "`supabase init` executed in project root",
+                "Docker running and `supabase start` succeeds",
+                "Local Supabase services accessible (Postgres, Studio, Auth)",
+                "Environment variables documented in .env.local.example",
+                "Supabase Studio accessible at http://localhost:54323"
+              ],
+              "technical_notes": "Requires Docker Desktop running. Document local URLs in README."
+            },
+            {
+              "id": "0.1.4",
+              "name": "Configure Supabase client and environment variables",
+              "description": "Create Supabase client utilities for server and client components",
+              "time_hours": 2,
+              "dependencies": ["0.1.3"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "@supabase/supabase-js and @supabase/ssr packages installed",
+                "Create lib/supabase/client.ts for client-side access",
+                "Create lib/supabase/server.ts for server-side access",
+                "Environment variables set: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY",
+                ".env.local added to .gitignore",
+                "Test connection to local Supabase succeeds"
+              ],
+              "technical_notes": "Follow Next.js 14 + Supabase SSR guide. Use separate clients for server/client."
+            },
+            {
+              "id": "0.1.5",
+              "name": "Configure ESLint, Prettier, and TypeScript",
+              "description": "Set up code quality tools for consistent code style and type safety",
+              "time_hours": 2,
+              "dependencies": ["0.1.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "ESLint configured with recommended Next.js rules",
+                "Prettier installed and configured",
+                "Add .prettierrc and .eslintrc.json files",
+                "TypeScript tsconfig.json uses strict mode",
+                "VSCode settings.json added for format on save",
+                "`npm run lint` passes without errors"
+              ],
+              "technical_notes": "Use standard Next.js ESLint config. Add Prettier plugin for Tailwind class sorting."
+            },
+            {
+              "id": "0.1.6",
+              "name": "Set up Vercel deployment pipeline",
+              "description": "Configure Vercel for continuous deployment from Git",
+              "time_hours": 1,
+              "dependencies": ["0.1.1"],
+              "agent_friendly": false,
+              "acceptance_criteria": [
+                "Project connected to Vercel",
+                "Auto-deploy configured for main branch",
+                "Preview deployments enabled for pull requests",
+                "Environment variables configured in Vercel dashboard",
+                "Build and deploy succeeds",
+                "Production URL documented"
+              ],
+              "technical_notes": "Requires Vercel account. Set up staging environment later in v0.010."
+            },
+            {
+              "id": "0.1.7",
+              "name": "Create project documentation structure",
+              "description": "Set up README, CONTRIBUTING, and development docs",
+              "time_hours": 2,
+              "dependencies": ["0.1.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "README.md has project overview, setup instructions, tech stack",
+                "docs/ directory created with architecture.md, database.md, deployment.md",
+                "CONTRIBUTING.md with development workflow",
+                "Include instructions for Supabase local setup",
+                "Document environment variables"
+              ],
+              "technical_notes": "Keep docs concise and focused on getting started."
+            }
+          ],
+          "review_points": {
+            "security": false,
+            "performance": false,
+            "integration": true,
+            "ux": false
+          },
+          "notes": "Next.js 14+, Supabase, Vercel, Tailwind CSS, shadcn/ui, ESLint, Prettier. Total task time: ~14 hours",
           "recommendation": "Must be completed before any feature development.",
           "recommendation_phase": "v0.010"
         },
@@ -668,8 +844,169 @@
           "dependencies": [
             "0.1"
           ],
-          "notes": "Supabase Auth for authentication. RBAC with roles: Platform Admin, Fund Admin, Fund Partner, Fund Analyst, Startup Founder, Startup Team Member, Antler Partner. RLS policies for multi-tenant data isolation (investors can only see their deals, startups can only see their submissions). User profiles table with role assignments. Organization/fund management (investors belong to funds, startups belong to organizations). Invitation system for team members.",
-          "recommendation": "Core security infrastructure.",
+          "tasks": [
+            {
+              "id": "0.2.1",
+              "name": "Implement Supabase Auth configuration",
+              "description": "Configure Supabase Auth with email/password and OAuth providers",
+              "time_hours": 3,
+              "dependencies": ["0.1.4"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Email/password authentication enabled in Supabase",
+                "Google OAuth configured (client ID and secret set)",
+                "Auth email templates customized with branding",
+                "Redirect URLs configured for local and production",
+                "Test signup and login flows work end-to-end"
+              ],
+              "technical_notes": "Use Supabase Dashboard initially, then migrate config to CLI for version control."
+            },
+            {
+              "id": "0.2.2",
+              "name": "Create auth UI components (signup, login, forgot password)",
+              "description": "Build authentication forms using shadcn/ui components",
+              "time_hours": 6,
+              "dependencies": ["0.2.1", "0.1.2"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create app/(auth)/login/page.tsx with email/password + Google OAuth",
+                "Create app/(auth)/signup/page.tsx with email, password, role selection",
+                "Create app/(auth)/forgot-password/page.tsx",
+                "Create app/(auth)/reset-password/page.tsx",
+                "All forms use shadcn/ui components (Input, Button, Card)",
+                "Form validation with react-hook-form and zod",
+                "Loading states and error handling",
+                "Redirect to dashboard after successful login"
+              ],
+              "technical_notes": "Follow Next.js 14 auth patterns. Use server actions for auth operations."
+            },
+            {
+              "id": "0.2.3",
+              "name": "Create user_profiles table and sync with auth.users",
+              "description": "Extend Supabase auth.users with custom user profile data",
+              "time_hours": 3,
+              "dependencies": ["0.2.1", "0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Migration creates user_profiles table (see schema.sql)",
+                "Trigger auto-creates user_profiles row when auth.users row created",
+                "user_profiles columns: first_name, last_name, avatar_url, bio, title, phone, etc.",
+                "RLS policy: users can read/update their own profile",
+                "Test: signup creates both auth.users and user_profiles records"
+              ],
+              "technical_notes": "Use Supabase trigger: `CREATE TRIGGER on_auth_user_created...`"
+            },
+            {
+              "id": "0.2.4",
+              "name": "Implement role-based access control (RBAC) data model",
+              "description": "Create organization_members table with role assignments",
+              "time_hours": 4,
+              "dependencies": ["0.2.3", "0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Migration creates organization_members table (see schema.sql)",
+                "user_role ENUM created with 7 roles",
+                "Helper functions: user_organizations(), user_role_in_org(), is_platform_admin()",
+                "RLS policies use helper functions for access control",
+                "Test: user can belong to multiple orgs with different roles"
+              ],
+              "technical_notes": "Roles: platform_admin, fund_admin, fund_partner, fund_analyst, startup_founder, startup_team, antler_partner."
+            },
+            {
+              "id": "0.2.5",
+              "name": "Create organization onboarding flow",
+              "description": "Allow users to create/join organizations during signup",
+              "time_hours": 6,
+              "dependencies": ["0.2.4"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "After signup, user lands on onboarding wizard",
+                "Step 1: Select user type (VC or Startup)",
+                "Step 2: Create new organization or join existing (via invitation)",
+                "Step 3: Fill organization details (name, type, website, etc.)",
+                "Step 4: Assign role (founder, partner, etc.)",
+                "Organization and organization_members records created",
+                "Redirect to dashboard after completion"
+              ],
+              "technical_notes": "Use multi-step form pattern. Store progress in local state or URL params."
+            },
+            {
+              "id": "0.2.6",
+              "name": "Implement invitation system",
+              "description": "Allow organization admins to invite team members via email",
+              "time_hours": 5,
+              "dependencies": ["0.2.5", "0.7.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create invitations table (see schema.sql)",
+                "API route POST /api/invitations - create invitation with token",
+                "Email sent to invitee with invitation link",
+                "Invitation link: /invite/[token] - verify token, show signup form",
+                "On signup, user auto-joins organization with specified role",
+                "Invitation expires after 7 days",
+                "UI: manage invitations page (resend, cancel)"
+              ],
+              "technical_notes": "Use crypto.randomBytes() for secure token generation. Store hashed token in DB."
+            },
+            {
+              "id": "0.2.7",
+              "name": "Create auth middleware and route protection",
+              "description": "Protect routes and enforce authentication across app",
+              "time_hours": 4,
+              "dependencies": ["0.2.2"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "middleware.ts checks auth status for protected routes",
+                "Unauthenticated users redirected to /login",
+                "Server actions verify auth.uid() before operations",
+                "Create lib/auth.ts utilities: requireAuth(), getCurrentUser(), etc.",
+                "Test: accessing /dashboard without login redirects to /login"
+              ],
+              "technical_notes": "Use Next.js middleware for route protection. Check auth on both client and server."
+            },
+            {
+              "id": "0.2.8",
+              "name": "Build user profile management page",
+              "description": "Allow users to view and edit their profile information",
+              "time_hours": 4,
+              "dependencies": ["0.2.3"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create app/settings/profile/page.tsx",
+                "Form to edit: first_name, last_name, bio, title, phone, linkedin_url, avatar",
+                "Avatar upload to Supabase Storage",
+                "Form pre-filled with current user data",
+                "Save updates to user_profiles table",
+                "Success/error toasts on save"
+              ],
+              "technical_notes": "Use shadcn/ui Form components. Validate with zod schema."
+            },
+            {
+              "id": "0.2.9",
+              "name": "Security review and RLS policy testing",
+              "description": "Human review of auth implementation and RLS policies",
+              "time_hours": 4,
+              "dependencies": ["0.2.4", "0.2.7"],
+              "agent_friendly": false,
+              "acceptance_criteria": [
+                "Review all RLS policies for correctness",
+                "Test auth with all 7 roles",
+                "Verify: users can only access data for their organizations",
+                "Verify: platform_admin can access all data",
+                "Test: user cannot bypass RLS using direct SQL",
+                "Document security architecture in docs/security.md"
+              ],
+              "technical_notes": "CRITICAL: Must be reviewed by human. Create test users for each role."
+            }
+          ],
+          "review_points": {
+            "security": true,
+            "performance": false,
+            "integration": true,
+            "ux": true
+          },
+          "notes": "Supabase Auth for authentication. RBAC with 7 roles. RLS policies for multi-tenant isolation. Total task time: ~39 hours (~1 week for 1 developer)",
+          "recommendation": "Core security infrastructure. Task 0.2.9 requires mandatory human security review.",
           "recommendation_phase": "v0.010"
         },
         {
@@ -687,8 +1024,142 @@
           "dependencies": [
             "0.1"
           ],
-          "notes": "Multi-tenant security, foreign keys, indexes, seed data",
-          "recommendation": "Foundation for all data operations.",
+          "tasks": [
+            {
+              "id": "0.3.1",
+              "name": "Convert schema.sql to Supabase migrations",
+              "description": "Split schema.sql into ordered migration files for Supabase",
+              "time_hours": 4,
+              "dependencies": ["0.1.3"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create supabase/migrations/20251121000001_create_enums.sql (ENUMs)",
+                "Create supabase/migrations/20251121000002_create_core_tables.sql (organizations, user_profiles, organization_members)",
+                "Create supabase/migrations/20251121000003_create_investor_tables.sql (investor_profiles)",
+                "Create supabase/migrations/20251121000004_create_deal_tables.sql (deals, deal_documents, etc.)",
+                "Create supabase/migrations/20251121000005_create_investment_tables.sql (investments, investment_rounds)",
+                "Create supabase/migrations/20251121000006_create_notification_tables.sql (notifications, email_logs)",
+                "Create supabase/migrations/20251121000007_create_functions_and_triggers.sql (helper functions, triggers)",
+                "Create supabase/migrations/20251121000008_enable_rls.sql (RLS policies)",
+                "All migrations apply successfully with `supabase db reset`"
+              ],
+              "technical_notes": "Reference schema.sql as source of truth. Use timestamp-based migration naming."
+            },
+            {
+              "id": "0.3.2",
+              "name": "Create database types generation script",
+              "description": "Generate TypeScript types from database schema for type safety",
+              "time_hours": 2,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Run `supabase gen types typescript --local` to generate types",
+                "Types saved to lib/database.types.ts",
+                "Add npm script: `npm run db:types`",
+                "Types include all tables, views, ENUMs, functions",
+                "Supabase client typed: `supabase<Database>()`",
+                "Test: TypeScript autocomplete works for table names and columns"
+              ],
+              "technical_notes": "Regenerate types after every schema change. Add to git pre-commit hook."
+            },
+            {
+              "id": "0.3.3",
+              "name": "Create seed data for development",
+              "description": "Add seed data for testing: test users, organizations, roles",
+              "time_hours": 3,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create supabase/seed.sql with test data",
+                "Seed 2 VC funds (Investigate VC, Demo Fund)",
+                "Seed 3 startups (TechCorp, HealthAI, FinanceApp)",
+                "Seed 10 test users with different roles",
+                "Seed 5 test deals with various statuses",
+                "Seed 2 investments",
+                "Run seed: `supabase db reset` applies seed.sql automatically",
+                "Document test credentials in docs/development.md"
+              ],
+              "technical_notes": "Use realistic but fake data. Include test users for all 7 roles."
+            },
+            {
+              "id": "0.3.4",
+              "name": "Implement RLS policy testing framework",
+              "description": "Create SQL tests to verify RLS policies work correctly",
+              "time_hours": 4,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": false,
+              "acceptance_criteria": [
+                "Create supabase/tests/rls_tests.sql",
+                "Test: VC can only read deals submitted to their fund",
+                "Test: Startup can only read their own deals",
+                "Test: Platform admin can read all deals",
+                "Test: Users cannot bypass RLS with direct SQL",
+                "Test: organization_members enforces multi-tenancy",
+                "Run tests: `psql -f supabase/tests/rls_tests.sql`"
+              ],
+              "technical_notes": "Critical for security. Use `SET LOCAL ROLE` to test different users."
+            },
+            {
+              "id": "0.3.5",
+              "name": "Create database backup and restore scripts",
+              "description": "Automate database backup for local development",
+              "time_hours": 2,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create scripts/backup-db.sh - dumps local database to backups/",
+                "Create scripts/restore-db.sh - restores from backup file",
+                "Backups are timestamped: backup-20251121-143022.sql",
+                "Add npm scripts: `npm run db:backup`, `npm run db:restore`",
+                "Test: backup and restore preserves all data",
+                "Document in docs/database.md"
+              ],
+              "technical_notes": "Use `pg_dump` and `psql`. Backup before major schema changes."
+            },
+            {
+              "id": "0.3.6",
+              "name": "Add database indexes for performance",
+              "description": "Create indexes based on expected query patterns",
+              "time_hours": 3,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create supabase/migrations/20251121000009_add_indexes.sql",
+                "Index deals(fund_id, status, submitted_at DESC)",
+                "Index deals using GIN(search_vector) for full-text search",
+                "Index deal_documents(deal_id, is_processed)",
+                "Index investments(fund_id, investment_date DESC)",
+                "Index notifications(user_id, is_read, created_at DESC)",
+                "Run EXPLAIN ANALYZE on common queries to verify index usage"
+              ],
+              "technical_notes": "Some indexes already in schema.sql. Add query-specific indexes here."
+            },
+            {
+              "id": "0.3.7",
+              "name": "Document database architecture",
+              "description": "Create comprehensive database documentation",
+              "time_hours": 3,
+              "dependencies": ["0.3.1"],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create docs/database.md with ER diagram (use mermaid)",
+                "Document all tables with purpose and key columns",
+                "Document RLS strategy and security model",
+                "Document migration workflow",
+                "Document how to generate TypeScript types",
+                "Include examples of common queries"
+              ],
+              "technical_notes": "Use mermaid for ER diagrams in markdown. Keep up-to-date as schema evolves."
+            }
+          ],
+          "review_points": {
+            "security": true,
+            "performance": true,
+            "integration": false,
+            "ux": false
+          },
+          "notes": "Multi-tenant security via RLS. All migrations tracked in version control. Total task time: ~21 hours. Critical: Task 0.3.4 requires human security review of RLS policies.",
+          "recommendation": "Foundation for all data operations. Schema defined in schema.sql must be applied via migrations.",
           "recommendation_phase": "v0.010"
         },
         {
