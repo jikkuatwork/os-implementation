@@ -1,0 +1,79 @@
+🔍 Running all validation scripts...
+
+1️⃣  Validating features...
+✅ All features have unique IDs (28 features found)
+❌ Feature 0.1 missing evaluation.order
+❌ Feature 0.2 missing evaluation.order
+❌ Feature 0.2 has invalid time format: "1-1.5" (expected "2" or "2-3")
+❌ Feature 0.3 missing evaluation.order
+❌ Feature 0.3 has invalid time format: "1-1.5" (expected "2" or "2-3")
+❌ Feature 0.4 missing evaluation.order
+❌ Feature 0.4 has invalid time format: "1-1.5" (expected "2" or "2-3")
+❌ Found 7 missing field errors
+
+❌ Validation failed with 7 error(s) and 0 warning(s)
+
+2️⃣  Validating dependencies...
+❌ Feature 1.1 depends on non-existent feature: "Authentication"
+❌ Feature 1.1 depends on non-existent feature: "Database schema"
+❌ Feature 1.1 depends on non-existent feature: "File storage"
+❌ Feature 1.3 depends on non-existent feature: "Pitch deck processing"
+❌ Feature 1.6 depends on non-existent feature: "Investor profiles"
+❌ Feature 1.7 depends on non-existent feature: "Investor database"
+❌ Feature 1.5.2 depends on non-existent feature: "Pitch deck processing"
+❌ Feature 1.5.2 depends on non-existent feature: "AI infrastructure"
+❌ Feature 1.5.3 depends on non-existent feature: "Benchmark data sources (Crunchbase, etc.)"
+❌ Feature 2.1.1 depends on non-existent feature: "Startup profiles"
+❌ Feature 2.1.1 depends on non-existent feature: "Authentication"
+❌ Feature 2.1.3 depends on non-existent feature: "OAuth infrastructure"
+❌ Feature 3.1.1 depends on non-existent feature: "Portfolio management basic structure"
+❌ Feature 3.1.2 depends on non-existent feature: "Authentication"
+❌ Feature 3.1.2 depends on non-existent feature: "Startup profiles"
+❌ Feature 4.1 depends on non-existent feature: "All core features complete"
+❌ Feature 4.3 depends on non-existent feature: "All data systems in place"
+✅ Temporal ordering valid
+
+❌ Dependency validation failed with 17 error(s)
+
+3️⃣  Validating temporal coherence...
+Found 3 parent feature(s)
+❌ Temporal incoherence: Parent 1.5 (v0.020) has sub-features in phases: Deferred, v0.020, v0.050
+   Sub-features: 1.5.1 (Deferred), 1.5.2 (v0.020), 1.5.3 (v0.050)
+   Fix: Either move all sub-features to same phase, or add completion_strategy field to parent
+❌ Temporal incoherence: Parent 2.1 (v0.030) has sub-features in phases: v0.030, Deferred
+   Sub-features: 2.1.1 (v0.030), 2.1.2 (v0.030), 2.1.3 (Deferred)
+   Fix: Either move all sub-features to same phase, or add completion_strategy field to parent
+❌ Temporal incoherence: Parent 3.1 (v0.010) has sub-features in phases: Deferred, v0.010
+   Sub-features: 3.1.1 (Deferred), 3.1.2 (v0.010)
+   Fix: Either move all sub-features to same phase, or add completion_strategy field to parent
+❌ 3 temporally incoherent parent(s)
+✅ All sub-features have valid parents (8 sub-features found)
+
+📊 Parent Feature Phase Distribution:
+   v0.010:
+     ⚠️ 3.1 - Investment Management (2 sub-features)
+        Sub-features in phases: Deferred, v0.010
+   v0.020:
+     ⚠️ 1.5 - Advanced Startup Analysis (3 sub-features)
+        Sub-features in phases: Deferred, v0.020, v0.050
+   v0.030:
+     ⚠️ 2.1 - KPI & Metrics Tracking (3 sub-features)
+        Sub-features in phases: v0.030, Deferred
+
+❌ Temporal coherence validation failed with 3 error(s)
+
+4️⃣  Validating metadata...
+⚠️  Optional metadata.schema_version not present (recommended for v2.0.0+)
+⚠️  Optional metadata.last_reviewed not present (recommended for v2.0.0+)
+⚠️  Optional metadata.assumptions not present (recommended for v2.0.0+)
+⚠️  Optional metadata.status not present (recommended for v2.0.0+)
+⚠️  Optional metadata.reviewers not present (recommended for v2.0.0+)
+⚠️  Optional metadata.changelog not present (recommended for v2.0.0+)
+✅ Dates in valid ISO format
+❌ Phase v0.050 duration_weeks is a string: "12+" (should be number)
+✅ Cost considerations reference existing features
+✅ Stakeholder questions reference existing features
+
+❌ Metadata validation failed with 1 error(s) and 6 warning(s)
+
+❌ Some validation checks failed. See errors above.

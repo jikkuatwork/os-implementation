@@ -1,0 +1,812 @@
+{
+  "metadata": {
+    "project": "Onesource",
+    "version": "1.0.0",
+    "last_updated": "2025-11-18",
+    "description": "Feature evaluation matrix for Onesource deal flow and portfolio management platform"
+  },
+  "evaluation_criteria": {
+    "effort": {
+      "description": "Development work required",
+      "scale": [
+        "Low",
+        "Medium",
+        "Medium-High",
+        "High",
+        "Very High"
+      ]
+    },
+    "time": {
+      "description": "Estimated development duration",
+      "unit": "weeks"
+    },
+    "complexity": {
+      "description": "Technical and architectural complexity",
+      "scale": [
+        "Low",
+        "Medium",
+        "Medium-High",
+        "High",
+        "Very High"
+      ]
+    },
+    "business_priority": {
+      "description": "Strategic importance to business",
+      "scale": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ]
+    },
+    "risk_level": {
+      "description": "Implementation and delivery risk",
+      "scale": [
+        "Low",
+        "Low-Medium",
+        "Medium",
+        "Medium-High",
+        "High"
+      ]
+    }
+  },
+  "feature_categories": {
+    "deal_flow": {
+      "name": "Deal Flow Engine",
+      "description": "Features for collecting, evaluating, and classifying startup applications",
+      "features": [
+        {
+          "id": "1.1",
+          "name": "Universal Deal Submission System",
+          "description": "Enable any type of investor to collect standardized information from startups",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2-3",
+            "complexity": "Medium",
+            "order": 1,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "Authentication",
+            "Database schema",
+            "File storage"
+          ],
+          "notes": "Standard CRUD with file uploads. Multi-step forms, file handling, data validation",
+          "recommendation": "Absolute first priority. This is the core of the platform.",
+          "recommendation_phase": "v0.010"
+        },
+        {
+          "id": "1.2",
+          "name": "Antler-Specific Deal Flow",
+          "description": "Specialized workflow for Antler portfolio companies with verification requirements",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "1",
+            "complexity": "Low",
+            "order": 6,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.1"
+          ],
+          "notes": "Conditional workflow on top of base system. Specifically mentioned in requirements with 'High' priority",
+          "recommendation": "Build after core deal flow is proven. Important for Antler partnership but not blocking other features.",
+          "recommendation_phase": "v0.050"
+        },
+        {
+          "id": "1.3",
+          "name": "Automated Deal Classification (Taxonomy)",
+          "description": "AI-powered classification of startups across multiple dimensions using LLM",
+          "evaluation": {
+            "effort": "High",
+            "time_weeks": "3-4",
+            "complexity": "High",
+            "order": 3,
+            "business_priority": "High",
+            "risk_level": "Medium"
+          },
+          "dependencies": [
+            "1.1",
+            "Pitch deck processing"
+          ],
+          "notes": "LLM integration, prompt engineering, testing accuracy. Marked 'ASAP' in requirements, key differentiator",
+          "recommendation": "High priority value-add. The 'ASAP' designation suggests this is critical for Investigate VC's workflow. Budget extra time for accuracy tuning.",
+          "recommendation_phase": "v0.020"
+        },
+        {
+          "id": "1.4",
+          "name": "Startup Feedback Loop (Taxonomy)",
+          "description": "Allow startups to review and suggest corrections to their classifications",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "1",
+            "complexity": "Low",
+            "order": 7,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.3"
+          ],
+          "notes": "Simple UI for review and feedback. CRUD operations on classifications",
+          "recommendation": "Include in same phase as classification but can be simplified for v1. Focus on collection, not immediate model improvement.",
+          "recommendation_phase": "v0.050"
+        },
+        {
+          "id": "1.6",
+          "name": "Investor Theme Alignment",
+          "description": "Match startups with investors whose thesis they fit",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2",
+            "complexity": "Medium",
+            "order": 5,
+            "business_priority": "High",
+            "risk_level": "Low-Medium"
+          },
+          "dependencies": [
+            "1.3",
+            "Investor profiles"
+          ],
+          "notes": "Matching algorithm, scoring logic. Algorithmic matching, potentially LLM-assisted",
+          "recommendation": "Include in MVP. Relatively straightforward and high value for filtering deal flow.",
+          "recommendation_phase": "v0.020"
+        },
+        {
+          "id": "1.7",
+          "name": "Alternative Investor Suggestions",
+          "description": "Suggest better-fit investors for startups that don't match current fund",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-2",
+            "complexity": "Medium",
+            "order": 10,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.6",
+            "Investor database"
+          ],
+          "notes": "Investor database + matching algorithm. Can reuse alignment logic from 1.6. Network effects require investor database",
+          "recommendation": "v2 feature. Requires critical mass of investor profiles to be valuable. Can manually suggest alternatives in v1.",
+          "recommendation_phase": "v0.050"
+        },
+        {
+          "id": "1.5",
+          "name": "Advanced Startup Analysis",
+          "description": "AI-powered tools to evaluate startup quality, team composition, and market positioning",
+          "is_parent": true,
+          "sub_features": [
+            {
+              "id": "1.5.1",
+              "name": "Team Skill Mapping",
+              "description": "Analyze startup team composition to identify strengths and gaps",
+              "evaluation": {
+                "effort": "Medium-High",
+                "time_weeks": "2-3",
+                "complexity": "Medium-High",
+                "order": 8,
+                "business_priority": "Medium",
+                "risk_level": "Medium"
+              },
+              "dependencies": [
+                "1.1"
+              ],
+              "notes": "LinkedIn scraping, skill extraction, analysis. External API integration, NLP for skill extraction. LinkedIn API access may be limited",
+              "recommendation": "Consider for v2 unless investors strongly request it. Can start simple with manual team entry.",
+              "recommendation_phase": "Deferred"
+            },
+            {
+              "id": "1.5.2",
+              "name": "Pitch Deck Quality Assessment",
+              "description": "Evaluate pitch deck completeness and provide improvement suggestions",
+              "evaluation": {
+                "effort": "Medium-High",
+                "time_weeks": "2-3",
+                "complexity": "Medium-High",
+                "order": 4,
+                "business_priority": "High",
+                "risk_level": "Medium"
+              },
+              "dependencies": [
+                "Pitch deck processing",
+                "AI infrastructure"
+              ],
+              "notes": "Document analysis, section detection, feedback generation. Overlaps with classification work. Helps both investors and startups",
+              "recommendation": "Include in MVP. Helps investors quickly assess applications and helps startups improve. Can start simple and enhance over time.",
+              "recommendation_phase": "v0.020"
+            },
+            {
+              "id": "1.5.3",
+              "name": "Fundraising Round Benchmarking",
+              "description": "Compare startup's valuation and terms against market benchmarks",
+              "evaluation": {
+                "effort": "High",
+                "time_weeks": "3-4",
+                "complexity": "High",
+                "order": 9,
+                "business_priority": "High",
+                "risk_level": "Medium-High"
+              },
+              "dependencies": [
+                "Benchmark data sources (Crunchbase, etc.)"
+              ],
+              "notes": "Data sourcing, integration, statistical analysis. Data quality, normalization, statistical methods. Data availability and cost uncertain",
+              "recommendation": "High value but can wait for v2. Focus MVP on core deal flow. Benchmark data may be expensive or hard to source.",
+              "recommendation_phase": "v0.050"
+            }
+          ],
+          "evaluation": {
+            "business_priority": "High",
+            "has_sub_features": true
+          },
+          "recommendation_phase": "v0.020",
+          "dependencies": []
+        }
+      ]
+    },
+    "startup_dashboard": {
+      "name": "Startup Dashboard",
+      "description": "Tools for startups to track performance and communicate with investors",
+      "features": [
+        {
+          "id": "2.2",
+          "name": "Monthly Investor Reporting",
+          "description": "Streamline the monthly update process to investors",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2",
+            "complexity": "Medium",
+            "order": 13,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "2.1.1"
+          ],
+          "notes": "Template system, PDF generation, email delivery. Report builder + distribution. Standard functionality",
+          "recommendation": "Include in same phase as KPI tracking. High value for startup users.",
+          "recommendation_phase": "v0.030"
+        },
+        {
+          "id": "2.3",
+          "name": "Startup Benchmarking",
+          "description": "Help startups understand how they compare to peers",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-2",
+            "complexity": "Medium",
+            "order": 14,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "2.1.1",
+            "1.5.3"
+          ],
+          "notes": "Reuses benchmark data from 1.5.3. Comparison logic + UI. Statistical comparisons. Marked as '<IMP>' (important?) in requirements",
+          "recommendation": "Include if fundraising benchmarking (1.5.3) is built. Otherwise defer to v2.",
+          "recommendation_phase": "v0.050"
+        },
+        {
+          "id": "2.1",
+          "name": "KPI & Metrics Tracking",
+          "description": "Comprehensive system for startups to track and report key performance indicators",
+          "is_parent": true,
+          "sub_features": [
+            {
+              "id": "2.1.1",
+              "name": "Standard KPI Tracking",
+              "description": "Track essential financial and growth metrics all investors expect",
+              "evaluation": {
+                "effort": "Medium",
+                "time_weeks": "2-3",
+                "complexity": "Medium",
+                "order": 11,
+                "business_priority": "High",
+                "risk_level": "Low"
+              },
+              "dependencies": [
+                "Startup profiles",
+                "Authentication"
+              ],
+              "notes": "Forms, validation, storage, charts. Time-series data, chart libraries. Well-understood problem",
+              "recommendation": "Phase 2 priority after core deal flow. Essential for startup retention and investor value.",
+              "recommendation_phase": "v0.030"
+            },
+            {
+              "id": "2.1.2",
+              "name": "Custom KPI Definition",
+              "description": "Allow startups to track metrics specific to their business model",
+              "evaluation": {
+                "effort": "Low-Medium",
+                "time_weeks": "1",
+                "complexity": "Low-Medium",
+                "order": 12,
+                "business_priority": "Medium",
+                "risk_level": "Low"
+              },
+              "dependencies": [
+                "2.1.1"
+              ],
+              "notes": "Extends standard KPI system. Incremental to 2.1.1. Dynamic schema, JSON storage",
+              "recommendation": "Include with standard KPIs. Small effort for significant flexibility.",
+              "recommendation_phase": "v0.030"
+            },
+            {
+              "id": "2.1.3",
+              "name": "Accounting Integration (QuickBooks/Xero)",
+              "description": "Automatically sync financial data from accounting systems",
+              "evaluation": {
+                "effort": "Very High",
+                "time_weeks": "3-5",
+                "complexity": "Very High",
+                "order": 16,
+                "business_priority": "Medium",
+                "risk_level": "High"
+              },
+              "dependencies": [
+                "2.1.1",
+                "OAuth infrastructure"
+              ],
+              "notes": "OAuth, API integration, data mapping, error handling. Marked as '?' in requirements for complexity. Third-party APIs, data synchronization, edge cases. API complexity, vendor dependencies",
+              "recommendation": "Defer to v2 or v3. Start with manual CSV import instead. Integration is complex and risky. The '?' notation suggests uncertainty about feasibility. Consider using an aggregator like Plaid or Finch if pursued.",
+              "recommendation_phase": "Deferred"
+            }
+          ],
+          "evaluation": {
+            "business_priority": "High",
+            "has_sub_features": true
+          },
+          "recommendation_phase": "v0.030",
+          "dependencies": []
+        }
+      ]
+    },
+    "portfolio_management": {
+      "name": "Portfolio Management",
+      "description": "Tools for VCs and investors to track and manage portfolio companies",
+      "features": [
+        {
+          "id": "3.2",
+          "name": "Portfolio Valuation Tracking",
+          "description": "Monitor the current value of portfolio investments",
+          "evaluation": {
+            "effort": "Medium-High",
+            "time_weeks": "2-3",
+            "complexity": "Medium-High",
+            "order": 17,
+            "business_priority": "High",
+            "risk_level": "Medium"
+          },
+          "dependencies": [
+            "3.1.2"
+          ],
+          "notes": "Valuation calculations, multiple scenarios. Extends investment tracking. Financial calculations, cap table math. Calculations must be accurate",
+          "recommendation": "Include in portfolio management phase. Critical for fund managers.",
+          "recommendation_phase": "v0.040"
+        },
+        {
+          "id": "3.3",
+          "name": "Portfolio Dashboard",
+          "description": "Single view of entire portfolio performance",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2-3",
+            "complexity": "Medium",
+            "order": 18,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "3.1.2",
+            "3.2"
+          ],
+          "notes": "Aggregation queries, charts, filters. Dashboard + visualizations. Performance optimization for aggregations. Standard dashboard patterns",
+          "recommendation": "Include in portfolio management phase. Ties everything together for VCs.",
+          "recommendation_phase": "v0.040"
+        },
+        {
+          "id": "3.1",
+          "name": "Investment Management",
+          "description": "Tools for tracking and managing portfolio investments and company intelligence",
+          "is_parent": true,
+          "sub_features": [
+            {
+              "id": "3.1.1",
+              "name": "AI Company Intelligence",
+              "description": "Automatically gather and analyze information on portfolio companies",
+              "evaluation": {
+                "effort": "Medium-High",
+                "time_weeks": "2-3",
+                "complexity": "Medium-High",
+                "order": 15,
+                "business_priority": "Medium",
+                "risk_level": "Medium"
+              },
+              "dependencies": [
+                "Portfolio management basic structure"
+              ],
+              "notes": "Web scraping, API integration, LLM summarization. Multiple data sources, scraping challenges. Scraping reliability, API rate limits",
+              "recommendation": "v2 feature. Start with manual company entry. AI enhancement can come later.",
+              "recommendation_phase": "Deferred"
+            },
+            {
+              "id": "3.1.2",
+              "name": "Investment Entry Point Tracking",
+              "description": "Record and track all investment transactions and terms",
+              "evaluation": {
+                "effort": "High",
+                "time_weeks": "3-4",
+                "complexity": "High",
+                "order": 2,
+                "business_priority": "Critical",
+                "risk_level": "Medium"
+              },
+              "dependencies": [
+                "Authentication",
+                "Startup profiles"
+              ],
+              "notes": "Complex data model for various investment types. Forms + calculations + data model. Financial calculations, multiple instrument types. Complex financial logic must be correct",
+              "recommendation": "Build in parallel with deal flow. VCs need this from day one to track investments. Can start with equity only, add convertibles later.",
+              "recommendation_phase": "v0.010"
+            }
+          ],
+          "evaluation": {
+            "business_priority": "Critical",
+            "has_sub_features": true
+          },
+          "recommendation_phase": "v0.010",
+          "dependencies": []
+        }
+      ]
+    },
+    "future_opportunities": {
+      "name": "Future Opportunities",
+      "description": "Valuable additions not prioritized in initial roadmap",
+      "features": [
+        {
+          "id": "4.1",
+          "name": "IP Review Module",
+          "description": "Assess intellectual property strength and risks",
+          "evaluation": {
+            "effort": "Very High",
+            "time_weeks": "4-5",
+            "complexity": "Very High",
+            "order": 20,
+            "business_priority": "Low",
+            "risk_level": "High"
+          },
+          "dependencies": [
+            "All core features complete"
+          ],
+          "notes": "Specialized domain, complex integrations. Patent DB integration + analysis. Requires legal/patent expertise. Niche use case (biotech, deep tech)",
+          "recommendation": "v3 or later. Very specialized. Consider partnering with IP analysis firm instead of building in-house.",
+          "recommendation_phase": "Deferred"
+        },
+        {
+          "id": "4.2",
+          "name": "Domain Property Scoring",
+          "description": "Evaluate quality of startup's digital presence and domain assets",
+          "evaluation": {
+            "effort": "Low-Medium",
+            "time_weeks": "2-3",
+            "complexity": "Low-Medium",
+            "order": 19,
+            "business_priority": "Low",
+            "risk_level": "Low"
+          },
+          "dependencies": [],
+          "notes": "API integrations for domain/SEO data. Extends existing social media scoring. API integration, scoring algorithm. Straightforward APIs. LinkedIn/Twitter scoring already exists",
+          "recommendation": "v2 feature. Quick win if time permits. Mentioned that LinkedIn/Twitter scoring already exists, so this extends that work.",
+          "recommendation_phase": "v0.050"
+        },
+        {
+          "id": "4.3",
+          "name": "AI-Generated Pitch Materials",
+          "description": "Create compelling presentations for fundraising or M&A",
+          "evaluation": {
+            "effort": "Very High",
+            "time_weeks": "5-6",
+            "complexity": "Very High",
+            "order": 21,
+            "business_priority": "Low",
+            "risk_level": "Medium-High"
+          },
+          "dependencies": [
+            "All data systems in place"
+          ],
+          "notes": "Complex document generation, design system. Template system + AI generation + interactivity. Design, AI, real-time data integration. Quality expectations will be high",
+          "recommendation": "v3 or partnership. Very complex. Consider integration with Pitch, Beautiful.ai, or similar instead of building from scratch.",
+          "recommendation_phase": "Deferred"
+        }
+      ]
+    },
+    "foundation": {
+      "name": "Foundation",
+      "description": "Core infrastructure required for all features",
+      "features": [
+        {
+          "id": "0.1",
+          "name": "Project Setup & Infrastructure",
+          "description": "Initialize Next.js, Supabase, deployment pipeline, and development environments",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1",
+            "complexity": "Medium",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [],
+          "notes": "Next.js 14+, Supabase, Vercel, Tailwind CSS, shadcn/ui, ESLint, Prettier",
+          "recommendation": "Must be completed before any feature development.",
+          "recommendation_phase": "v0.010"
+        },
+        {
+          "id": "0.2",
+          "name": "Authentication & Authorization",
+          "description": "User registration, login, role-based access control",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-1.5",
+            "complexity": "Medium",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "0.1"
+          ],
+          "notes": "Supabase Auth, RBAC, RLS policies, user profiles, organization management",
+          "recommendation": "Core security infrastructure.",
+          "recommendation_phase": "v0.010"
+        },
+        {
+          "id": "0.3",
+          "name": "Database Schema & Migrations",
+          "description": "Create all core tables, relationships, indexes, and RLS policies",
+          "evaluation": {
+            "effort": "Medium-High",
+            "time_weeks": "1-1.5",
+            "complexity": "Medium-High",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "0.1"
+          ],
+          "notes": "Multi-tenant security, foreign keys, indexes, seed data",
+          "recommendation": "Foundation for all data operations.",
+          "recommendation_phase": "v0.010"
+        },
+        {
+          "id": "0.4",
+          "name": "Core UI Components",
+          "description": "Design system with reusable components, layouts, and patterns",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-1.5",
+            "complexity": "Medium",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "0.1"
+          ],
+          "notes": "shadcn/ui, forms, tables, modals, navigation, loading states, error handling",
+          "recommendation": "Ensures consistent UX across platform.",
+          "recommendation_phase": "v0.010"
+        }
+      ]
+    }
+  },
+  "implementation_phases": [
+    {
+      "version": "v0.010",
+      "label": "Core Deal Flow + Portfolio Basics",
+      "enabled": true,
+      "duration_weeks": 16,
+      "duration_months": 4,
+      "team_size": 2,
+      "features": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "1.1",
+        "3.1.2"
+      ],
+      "additional_work": [
+        "Investor Review Interface"
+      ],
+      "deliverable": "Functional platform where startups can apply and VCs can review and track investments"
+    },
+    {
+      "version": "v0.020",
+      "label": "AI & Insights",
+      "enabled": true,
+      "duration_weeks": 8,
+      "duration_months": 2,
+      "features": [
+        "1.3",
+        "1.5.2",
+        "1.6"
+      ],
+      "deliverable": "AI-powered intelligence that differentiates Onesource from basic deal flow tools"
+    },
+    {
+      "version": "v0.030",
+      "label": "Startup Dashboard",
+      "enabled": true,
+      "duration_weeks": 5,
+      "features": [
+        "2.1.1",
+        "2.1.2",
+        "2.2"
+      ],
+      "deliverable": "Startups have reason to stay on platform post-funding"
+    },
+    {
+      "version": "v0.040",
+      "label": "Portfolio Management",
+      "enabled": true,
+      "duration_weeks": 5,
+      "features": [
+        "3.2",
+        "3.3"
+      ],
+      "deliverable": "Complete portfolio management for VCs"
+    },
+    {
+      "version": "v0.050",
+      "label": "Enhancements",
+      "enabled": true,
+      "duration_weeks": "12+",
+      "features": [
+        "1.2",
+        "1.4",
+        "1.5.3",
+        "2.3",
+        "1.7",
+        "4.2"
+      ],
+      "deliverable": "Additional value-add features based on customer feedback"
+    }
+  ],
+  "risk_value_matrix": {
+    "high_value_low_risk": {
+      "description": "Do First - Quick wins with high impact",
+      "features": [
+        "1.1",
+        "3.1.2",
+        "1.6",
+        "2.1.1",
+        "2.2"
+      ]
+    },
+    "high_value_medium_risk": {
+      "description": "Do Early, Manage Carefully - Important but need risk mitigation",
+      "features": [
+        "1.3",
+        "1.5.2",
+        "3.2"
+      ]
+    },
+    "high_value_high_risk": {
+      "description": "Defer or De-scope - High value but too risky for MVP",
+      "features": [
+        "1.5.3",
+        "2.1.3"
+      ]
+    },
+    "medium_value_low_risk": {
+      "description": "Do Later - Nice to have, low risk",
+      "features": [
+        "1.2",
+        "1.4",
+        "2.1.2",
+        "1.7"
+      ]
+    },
+    "low_value_or_high_risk": {
+      "description": "Defer to v2/v3 or Cut - Not worth the effort/risk now",
+      "features": [
+        "1.5.1",
+        "3.1.1",
+        "4.1",
+        "4.3"
+      ]
+    }
+  },
+  "cost_considerations": {
+    "high_cost_features": [
+      {
+        "feature_id": "1.3",
+        "name": "AI Classification & Analysis",
+        "cost_type": "LLM API costs",
+        "estimated_monthly": "$500-$2000",
+        "mitigation": "Use cheaper models, implement caching, batch processing"
+      },
+      {
+        "feature_id": "1.5.3",
+        "name": "Fundraising Benchmarking",
+        "cost_type": "Data subscriptions",
+        "estimated_monthly": "$300-$1000",
+        "mitigation": "Start with free/cheap sources, only upgrade if critical"
+      },
+      {
+        "feature_id": "2.1.3",
+        "name": "Accounting Integration",
+        "cost_type": "Specialist developer",
+        "estimated_one_time": "$10000-$20000",
+        "mitigation": "Defer to v2, use CSV import instead"
+      }
+    ]
+  },
+  "stakeholder_questions": [
+    {
+      "id": "q1",
+      "question": "Is Antler partnership critical for launch?",
+      "affects_features": [
+        "1.2"
+      ],
+      "impact": "Affects priority of Antler-specific workflow"
+    },
+    {
+      "id": "q2",
+      "question": "Do you have access to benchmark data (Crunchbase, PitchBook)?",
+      "affects_features": [
+        "1.5.3",
+        "2.3"
+      ],
+      "impact": "Affects feasibility of benchmarking features"
+    },
+    {
+      "id": "q3",
+      "question": "Is accounting integration a customer requirement?",
+      "affects_features": [
+        "2.1.3"
+      ],
+      "impact": "Affects whether to pursue complex integration"
+    },
+    {
+      "id": "q4",
+      "question": "What's the primary user focus: VCs or startups?",
+      "affects_features": [
+        "all"
+      ],
+      "impact": "Affects sequencing of features"
+    },
+    {
+      "id": "q5",
+      "question": "What's the target launch date?",
+      "affects_features": [
+        "all"
+      ],
+      "impact": "Affects scope decisions"
+    },
+    {
+      "id": "q6",
+      "question": "What's the budget for external services?",
+      "affects_features": [
+        "1.3",
+        "1.5.3"
+      ],
+      "impact": "Affects AI usage and data subscriptions"
+    },
+    {
+      "id": "q7",
+      "question": "Is the 'Lens' review step temporary or permanent?",
+      "affects_features": [
+        "1.3"
+      ],
+      "impact": "Affects AI classification design"
+    }
+  ]
+}
