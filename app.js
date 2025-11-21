@@ -32,7 +32,7 @@ async function loadFeatures() {
         const response = await fetch('./features-evaluation.json');
         featuresData = await response.json();
 
-        // Flatten features for filtering
+        // Flatten features for filtering (including sub-features)
         allFeatures = [];
         Object.entries(featuresData.feature_categories).forEach(([catKey, category]) => {
             category.features.forEach(feature => {
@@ -42,6 +42,19 @@ async function loadFeatures() {
                     category_name: category.name,
                     category_description: category.description
                 });
+
+                // Add sub-features to the flat list as well
+                if (feature.sub_features && feature.sub_features.length > 0) {
+                    feature.sub_features.forEach(subFeature => {
+                        allFeatures.push({
+                            ...subFeature,
+                            category_key: catKey,
+                            category_name: category.name,
+                            category_description: category.description,
+                            parent_id: feature.id
+                        });
+                    });
+                }
             });
         });
 
@@ -158,8 +171,14 @@ function createCategoryCard(catKey, category, features) {
 }
 
 function createFeatureCard(feature) {
+    // Check if this is a parent feature with sub-features
+    if (feature.is_parent && feature.sub_features && feature.sub_features.length > 0) {
+        return createParentFeatureCard(feature);
+    }
+
+    // Regular feature card
     const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
-    const riskClass = `risk-${feature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}`;
+    const riskClass = feature.evaluation.risk_level ? `risk-${feature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}` : '';
 
     return `
         <div class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors border border-gray-200">
@@ -170,10 +189,12 @@ function createFeatureCard(feature) {
                 <div class="flex-1 min-w-0">
                     <div class="flex items-start justify-between gap-2 mb-2">
                         <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${feature.name}</h3>
+                        ${!feature.is_parent ? `
                         <button class="evaluation-btn flex-shrink-0" onclick="toggleEvaluation(event, '${feature.id}')">
                             <i data-lucide="info" class="w-4 h-4 text-violet-600 hover:text-violet-700 cursor-pointer"></i>
                             ${createEvaluationTooltip(feature)}
                         </button>
+                        ` : ''}
                     </div>
                     <p class="text-xs text-gray-600 mb-3 line-clamp-2">${feature.description}</p>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -185,16 +206,104 @@ function createFeatureCard(feature) {
                             <i data-lucide="calendar" class="w-3 h-3"></i>
                             ${feature.recommendation_phase}
                         </span>
-                        ${showTimeEstimates ? `
+                        ${showTimeEstimates && feature.evaluation.time_weeks ? `
                         <span class="badge bg-gray-100 text-gray-700 border border-gray-200">
                             <i data-lucide="clock" class="w-3 h-3"></i>
                             ${feature.evaluation.time_weeks}w
                         </span>
                         ` : ''}
-                        ${feature.evaluation.risk_level !== 'Low' ? `
+                        ${feature.evaluation.risk_level && feature.evaluation.risk_level !== 'Low' ? `
                             <span class="badge ${riskClass}">
                                 <i data-lucide="alert-triangle" class="w-3 h-3"></i>
                                 ${feature.evaluation.risk_level} Risk
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function createParentFeatureCard(feature) {
+    const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
+    const isExpanded = expandedCategories.has(`feature-${feature.id}`);
+
+    return `
+        <div class="bg-violet-50 rounded-lg p-3 hover:bg-violet-100 transition-colors border border-violet-200 cursor-pointer" onclick="toggleFeatureExpand('${feature.id}')">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                    <span class="text-xs font-bold text-gray-600">${feature.id}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${feature.name}</h3>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-xs text-gray-500 font-medium">${feature.sub_features.length} features</span>
+                            <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-2">${feature.description}</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${priorityClass}">
+                            <i data-lucide="zap" class="w-3 h-3"></i>
+                            ${feature.evaluation.business_priority}
+                        </span>
+                        <span class="badge phase-badge" title="${getPhaseLabel(feature.recommendation_phase)}">
+                            <i data-lucide="calendar" class="w-3 h-3"></i>
+                            ${feature.recommendation_phase}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Sub-features -->
+        <div class="sub-feature ${isExpanded ? 'expanded' : ''}" id="sub-feature-${feature.id}">
+            <div class="ml-8 mt-2 space-y-2">
+                ${feature.sub_features.map(sub => createSubFeatureCard(sub)).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function createSubFeatureCard(subFeature) {
+    const priorityClass = `priority-${subFeature.evaluation.business_priority.toLowerCase()}`;
+    const riskClass = `risk-${subFeature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}`;
+
+    return `
+        <div class="bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors border border-gray-200">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                    <span class="text-xs font-bold text-gray-600">${subFeature.id}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${subFeature.name}</h3>
+                        <button class="evaluation-btn flex-shrink-0" onclick="toggleEvaluation(event, '${subFeature.id}')">
+                            <i data-lucide="info" class="w-4 h-4 text-violet-600 hover:text-violet-700 cursor-pointer"></i>
+                            ${createEvaluationTooltip(subFeature)}
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-2">${subFeature.description}</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${priorityClass}">
+                            <i data-lucide="zap" class="w-3 h-3"></i>
+                            ${subFeature.evaluation.business_priority}
+                        </span>
+                        <span class="badge phase-badge" title="${getPhaseLabel(subFeature.recommendation_phase)}">
+                            <i data-lucide="calendar" class="w-3 h-3"></i>
+                            ${subFeature.recommendation_phase}
+                        </span>
+                        ${showTimeEstimates ? `
+                        <span class="badge bg-gray-100 text-gray-700 border border-gray-200">
+                            <i data-lucide="clock" class="w-3 h-3"></i>
+                            ${subFeature.evaluation.time_weeks}w
+                        </span>
+                        ` : ''}
+                        ${subFeature.evaluation.risk_level !== 'Low' ? `
+                            <span class="badge ${riskClass}">
+                                <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                                ${subFeature.evaluation.risk_level} Risk
                             </span>
                         ` : ''}
                     </div>
@@ -303,6 +412,28 @@ function toggleCategory(catKey) {
     const icon = card.querySelector('i[data-lucide*="chevron"]');
     icon.setAttribute('data-lucide', isExpanded ? 'chevron-down' : 'chevron-up');
     lucide.createIcons();
+}
+
+// Make functions globally accessible for onclick handlers
+window.toggleFeatureExpand = function(featureId, event) {
+    if (event) {
+        event.stopPropagation();
+    }
+
+    const subFeature = document.getElementById(`sub-feature-${featureId}`);
+    const key = `feature-${featureId}`;
+    const isExpanded = expandedCategories.has(key);
+
+    if (isExpanded) {
+        expandedCategories.delete(key);
+        subFeature.classList.remove('expanded');
+    } else {
+        expandedCategories.add(key);
+        subFeature.classList.add('expanded');
+    }
+
+    // Re-render to update chevron icon
+    displayFeatures(getCurrentFilters());
 }
 
 function toggleEvaluation(event, featureId) {
