@@ -176,6 +176,11 @@ function createFeatureCard(feature) {
         return createParentFeatureCard(feature);
     }
 
+    // Check if feature has tasks (new in schema v3.0.0)
+    if (feature.tasks && feature.tasks.length > 0) {
+        return createFeatureWithTasksCard(feature);
+    }
+
     // Regular feature card
     const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
     const riskClass = feature.evaluation.risk_level ? `risk-${feature.evaluation.risk_level.toLowerCase().replace(/\s+/g, '-')}` : '';
@@ -307,6 +312,104 @@ function createSubFeatureCard(subFeature) {
                             </span>
                         ` : ''}
                     </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function createFeatureWithTasksCard(feature) {
+    const priorityClass = `priority-${feature.evaluation.business_priority.toLowerCase()}`;
+    const isExpanded = expandedCategories.has(`feature-${feature.id}`);
+
+    // Calculate total hours from tasks
+    const totalHours = feature.tasks.reduce((sum, task) => sum + (task.time_hours || 0), 0);
+    const agentFriendlyCount = feature.tasks.filter(t => t.agent_friendly).length;
+
+    return `
+        <div class="bg-blue-50 rounded-lg p-3 hover:bg-blue-100 transition-colors border border-blue-200 cursor-pointer" onclick="toggleFeatureExpand('${feature.id}')">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                    <span class="text-xs font-bold text-gray-600">${feature.id}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-semibold text-gray-900 flex-1 min-w-0">${feature.name}</h3>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-xs text-gray-500 font-medium">${feature.tasks.length} tasks</span>
+                            ${showTimeEstimates ? `<span class="text-xs text-blue-600 font-medium">${totalHours}h</span>` : ''}
+                            <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-2">${feature.description}</p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="badge ${priorityClass}">
+                            <i data-lucide="zap" class="w-3 h-3"></i>
+                            ${feature.evaluation.business_priority}
+                        </span>
+                        <span class="badge phase-badge" title="${getPhaseLabel(feature.recommendation_phase)}">
+                            <i data-lucide="calendar" class="w-3 h-3"></i>
+                            ${feature.recommendation_phase}
+                        </span>
+                        ${showTimeEstimates ? `
+                        <span class="badge bg-green-100 text-green-700 border border-green-200" title="${agentFriendlyCount} agent-friendly tasks">
+                            <i data-lucide="bot" class="w-3 h-3"></i>
+                            ${agentFriendlyCount}/${feature.tasks.length} Agent
+                        </span>
+                        ` : ''}
+                        ${feature.review_points && Object.values(feature.review_points).some(v => v) ? `
+                            <span class="badge bg-amber-100 text-amber-700 border border-amber-200" title="Requires human review">
+                                <i data-lucide="eye" class="w-3 h-3"></i>
+                                Review Required
+                            </span>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Tasks -->
+        <div class="sub-feature ${isExpanded ? 'expanded' : ''}" id="sub-feature-${feature.id}">
+            <div class="ml-8 mt-2 space-y-2">
+                ${feature.tasks.map(task => createTaskCard(task)).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function createTaskCard(task) {
+    return `
+        <div class="bg-white rounded-lg p-3 border border-gray-200 hover:border-blue-300 transition-colors">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 w-8 h-8 bg-gray-50 rounded border border-gray-200 flex items-center justify-center">
+                    <span class="text-xs font-mono text-gray-600">${task.id.split('.').pop()}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <h4 class="text-xs font-semibold text-gray-800">${task.name}</h4>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            ${showTimeEstimates ? `
+                            <span class="text-xs text-gray-500">${task.time_hours}h</span>
+                            ` : ''}
+                            ${task.agent_friendly ?
+                                `<span class="text-xs text-green-600" title="Agent-friendly task">🤖</span>` :
+                                `<span class="text-xs text-amber-600" title="Requires human judgment">👤</span>`
+                            }
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-2">${task.description}</p>
+                    ${task.acceptance_criteria && task.acceptance_criteria.length > 0 ? `
+                    <details class="text-xs">
+                        <summary class="text-blue-600 cursor-pointer hover:text-blue-700 font-medium mb-1">Acceptance Criteria (${task.acceptance_criteria.length})</summary>
+                        <ul class="list-disc list-inside text-gray-600 space-y-0.5 mt-1 ml-2">
+                            ${task.acceptance_criteria.map(criteria => `<li>${criteria}</li>`).join('')}
+                        </ul>
+                    </details>
+                    ` : ''}
+                    ${task.technical_notes ? `
+                    <div class="text-xs text-gray-500 italic mt-2 bg-gray-50 p-2 rounded">
+                        💡 ${task.technical_notes}
+                    </div>
+                    ` : ''}
                 </div>
             </div>
         </div>

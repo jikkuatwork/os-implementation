@@ -1245,6 +1245,28 @@
   },
   "implementation_phases": [
     {
+      "version": "v0.000",
+      "label": "Phase 0: Schema Design & Local Setup",
+      "enabled": true,
+      "duration_weeks": 1,
+      "team_size": 1,
+      "features": [],
+      "tasks": [
+        "Database schema design (schema.sql created)",
+        "Supabase local environment setup",
+        "Development workflow documentation",
+        "Prepare for agent-driven development"
+      ],
+      "deliverable": "Complete database schema (schema.sql), Supabase local stack running, development environment ready for feature implementation",
+      "notes": "This is a prerequisite phase. Schema must be finalized before starting v0.010 features to avoid costly refactoring.",
+      "review_points": {
+        "schema_review": "Human review of schema.sql for completeness and correctness",
+        "local_setup_validation": "Verify all developers can run Supabase local successfully"
+      },
+      "status": "completed",
+      "completion_date": "2025-11-21"
+    },
+    {
       "version": "v0.010",
       "label": "Core Deal Flow + Portfolio Basics",
       "enabled": true,
@@ -1263,7 +1285,19 @@
         "1.8",
         "3.1"
       ],
-      "deliverable": "Functional platform where startups can submit deals with pitch decks, investors can review/filter/decide on deals, and track basic investment entry points. Includes document processing pipeline and investor profile management."
+      "deliverable": "Functional platform where startups can submit deals with pitch decks, investors can review/filter/decide on deals, and track basic investment entry points. Includes document processing pipeline and investor profile management.",
+      "review_points": {
+        "security": "Feature 0.2.9 - RLS policy review, auth testing with all 7 roles",
+        "performance": "Feature 0.3.6 - Database query performance testing, index verification",
+        "integration": "Cross-feature testing: deal submission → review → investment tracking",
+        "ux": "Manual UX testing of core flows with pilot customer (Investigate VC)"
+      },
+      "testing_requirements": {
+        "unit_tests": "All API routes and business logic",
+        "integration_tests": "End-to-end flows for each user role",
+        "security_tests": "RLS policy validation (supabase/tests/rls_tests.sql)",
+        "load_tests": "100 concurrent users, 1000 deals in database"
+      }
     },
     {
       "version": "v0.020",
@@ -1277,7 +1311,17 @@
         "1.10",
         "1.6"
       ],
-      "deliverable": "AI-powered intelligence that differentiates Onesource from basic deal flow tools"
+      "deliverable": "AI-powered intelligence that differentiates Onesource from basic deal flow tools",
+      "review_points": {
+        "ai_quality": "Feature 1.3.1 - LLM classification accuracy testing, prompt refinement",
+        "cost_monitoring": "Monitor LLM API costs, implement caching strategy",
+        "integration": "Test AI features with real pitch decks from pilot customer"
+      },
+      "testing_requirements": {
+        "ai_accuracy": "75-80% classification accuracy on test dataset",
+        "performance": "Classification completes within 30 seconds",
+        "cost": "Average cost per classification < $0.10"
+      }
     },
     {
       "version": "v0.030",
@@ -1289,7 +1333,11 @@
         "2.1.2",
         "2.2"
       ],
-      "deliverable": "Startups have reason to stay on platform post-funding"
+      "deliverable": "Startups have reason to stay on platform post-funding",
+      "review_points": {
+        "ux": "User testing with startup founders for KPI tracking and reporting",
+        "data_validation": "Ensure KPI validation rules are comprehensive"
+      }
     },
     {
       "version": "v0.040",
@@ -1300,7 +1348,11 @@
         "3.2",
         "3.3"
       ],
-      "deliverable": "Complete portfolio management for VCs"
+      "deliverable": "Complete portfolio management for VCs",
+      "review_points": {
+        "financial_accuracy": "Validate valuation calculations with sample data",
+        "performance": "Dashboard loads quickly with 50+ portfolio companies"
+      }
     },
     {
       "version": "v0.050",
@@ -1318,9 +1370,99 @@
         "4.2"
       ],
       "deliverable": "Additional value-add features based on customer feedback",
-      "notes": "This phase is more flexible and may be reordered based on actual customer requests after v0.040 launches. Features like 1.2 (Antler-specific) depend on partnership status."
+      "notes": "This phase is more flexible and may be reordered based on actual customer requests after v0.040 launches. Features like 1.2 (Antler-specific) depend on partnership status.",
+      "review_points": {
+        "customer_feedback": "Validate feature priorities with pilot customers",
+        "integration": "Ensure new features integrate seamlessly with existing platform"
+      }
     }
   ],
+  "production_migration": {
+    "description": "Guide for migrating from local Supabase to production after v0.050",
+    "timeline": "After v0.050 completion, allocate 1 week for production migration and testing",
+    "prerequisites": [
+      "All v0.050 features tested and working in local environment",
+      "Supabase production project created",
+      "Domain and SSL certificates configured",
+      "Vercel production environment configured",
+      "Resend account with production API key"
+    ],
+    "migration_steps": [
+      {
+        "step": 1,
+        "name": "Create production Supabase project",
+        "duration_hours": 2,
+        "tasks": [
+          "Create Supabase production project via dashboard",
+          "Configure custom domain (if applicable)",
+          "Set up database password and service role key",
+          "Configure OAuth providers (Google, etc.) with production URLs"
+        ]
+      },
+      {
+        "step": 2,
+        "name": "Run migrations on production database",
+        "duration_hours": 2,
+        "tasks": [
+          "Link local project to production: `supabase link --project-ref <ref>`",
+          "Push migrations: `supabase db push`",
+          "Verify all tables, indexes, RLS policies created",
+          "Run RLS tests against production database"
+        ]
+      },
+      {
+        "step": 3,
+        "name": "Configure production environment variables",
+        "duration_hours": 1,
+        "tasks": [
+          "Update Vercel environment variables with production Supabase URLs",
+          "Add production Resend API key",
+          "Configure production OAuth client IDs and secrets",
+          "Set NODE_ENV=production"
+        ]
+      },
+      {
+        "step": 4,
+        "name": "Deploy to production",
+        "duration_hours": 1,
+        "tasks": [
+          "Deploy to Vercel production",
+          "Verify build succeeds",
+          "Run smoke tests on production URL",
+          "Test authentication flows end-to-end"
+        ]
+      },
+      {
+        "step": 5,
+        "name": "Production testing and monitoring",
+        "duration_hours": 8,
+        "tasks": [
+          "Test all user roles and permissions",
+          "Test deal submission and review flows",
+          "Verify email delivery (Resend)",
+          "Load test with expected user volumes",
+          "Set up error monitoring (Sentry or similar)",
+          "Configure database backups (Supabase automatic backups)",
+          "Document production URLs and credentials"
+        ]
+      }
+    ],
+    "estimated_total_time": "14 hours over 1 week",
+    "rollback_plan": "If production issues occur, revert to local development and debug. Production can be re-deployed once issues are resolved.",
+    "post_migration": {
+      "monitoring": [
+        "Set up Supabase database metrics monitoring",
+        "Configure Vercel analytics",
+        "Monitor LLM API costs (OpenAI/Anthropic)",
+        "Set up alerts for errors and performance issues"
+      ],
+      "maintenance": [
+        "Weekly database backups (automated by Supabase)",
+        "Monthly dependency updates",
+        "Quarterly security reviews"
+      ]
+    }
+  },
   "deferred_features": {
     "description": "Features not scheduled for initial phases, pending business validation or technical feasibility",
     "features": [
