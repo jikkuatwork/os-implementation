@@ -76,30 +76,45 @@ specs/
 
 ### Data Structure - features-evaluation.json
 
+**Schema Version:** 2.0.0
+
 **Key Concepts:**
 
-1. **Nested Features** - Parent features (1.5, 2.1, 3.1) contain sub-features
+1. **Nested Features** - Parent features (1.3, 2.1) contain sub-features that ship in the same phase
 2. **Parent Feature Format:**
    ```json
    {
-     "id": "1.5",
-     "name": "Advanced Startup Analysis",
+     "id": "1.3",
+     "name": "Automated Deal Classification",
      "is_parent": true,
      "sub_features": [
-       { "id": "1.5.1", "name": "Team Skill Mapping", ... },
-       { "id": "1.5.2", "name": "Pitch Deck Assessment", ... }
+       { "id": "1.3.1", "name": "AI Classification Engine", ... },
+       { "id": "1.3.2", "name": "Lens Manual Review", ... }
      ]
    }
    ```
 
 3. **Version Scheme** - Uses semantic versioning (v0.010, v0.020, etc.) with 10-increment spacing to allow intermediate versions
 
-4. **Phase Definitions:**
-   - `v0.010` - Core Deal Flow + Portfolio Basics (16 weeks)
+4. **Temporal Coherence** - Parent features only exist when all sub-features ship in the same phase. Features conceptually related but shipping in different phases use `semantic_group` field instead.
+
+5. **Dependency Types:**
+   - `dependencies` array contains only feature IDs (e.g., "0.2", "1.1")
+   - `external_dependencies` array for third-party services/APIs
+   - All internal dependencies must reference existing features
+
+6. **New Foundation Features:**
+   - 0.5 - Investor Profile Management (required for alignment scoring)
+   - 0.6 - Document Processing Pipeline (required for AI features)
+   - 0.7 - Notification & Email Infrastructure (required for user engagement)
+   - 1.8 - Investor Deal Review Interface (core VC workflow)
+
+7. **Phase Definitions:**
+   - `v0.010` - Core Deal Flow + Portfolio Basics (22 weeks - expanded from 16)
    - `v0.020` - AI & Insights (8 weeks)
    - `v0.030` - Startup Dashboard (5 weeks)
    - `v0.040` - Portfolio Management (5 weeks)
-   - `v0.050` - Enhancements (12+ weeks)
+   - `v0.050` - Enhancements (14 weeks)
    - `Deferred` - Future/low priority features
 
 ### Web App Architecture
