@@ -5,10 +5,30 @@
  *
  * Lists tasks ready to start (all dependencies satisfied).
  * Run from repo root: node koder/scripts/next-tasks.js
+ *
+ * Options:
+ *   --phase ui       Show only UI tasks (can be done with mock data)
+ *   --phase backend  Show only backend tasks (need Supabase)
+ *   --phase all      Show all tasks (default)
  */
 
 const fs = require('fs');
 const path = require('path');
+
+// Parse command line arguments
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const options = { phase: 'all' };
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--phase' && args[i + 1]) {
+      options.phase = args[i + 1].toLowerCase();
+      i++;
+    }
+  }
+
+  return options;
+}
 
 const VERSIONS_DIR = path.resolve(__dirname, '../versions');
 
@@ -42,7 +62,7 @@ function getTaskStatus(taskId, progress) {
   return progress.tasks[taskId] || 'pending';
 }
 
-function findReadyTasks(spec, progress) {
+function findReadyTasks(spec, progress, phaseFilter = 'all') {
   const features = extractFeatures(spec);
   const completedTasks = new Set();
   const allTasks = [];
@@ -73,8 +93,24 @@ function findReadyTasks(spec, progress) {
   for (const task of allTasks) {
     if (task.status === 'completed') continue;
 
+    // Filter by phase if specified
+    if (phaseFilter !== 'all') {
+      const taskPhase = task.phase || 'backend';
+      if (taskPhase !== phaseFilter) continue;
+    }
+
     const deps = task.dependencies || [];
-    const allDepsMet = deps.every(d => completedTasks.has(d));
+    // For UI phase, only check dependencies on other UI tasks
+    // Backend tasks can depend on anything
+    const allDepsMet = deps.every(d => {
+      if (completedTasks.has(d)) return true;
+      // For UI phase, treat backend deps as "met" (will use mock)
+      if (phaseFilter === 'ui') {
+        const depTask = allTasks.find(t => t.id === d);
+        if (depTask && depTask.phase === 'backend') return true;
+      }
+      return false;
+    });
 
     if (allDepsMet) {
       readyTasks.push(task);
@@ -94,9 +130,10 @@ function findReadyTasks(spec, progress) {
 function formatTask(task) {
   const agentIcon = task.agent_friendly ? '🤖' : '👤';
   const statusIcon = task.status === 'in_progress' ? '▶' : '○';
+  const phaseIcon = task.phase === 'ui' ? '[UI]' : '[BE]';
 
   let output = '';
-  output += `${statusIcon} ${task.id}: ${task.name} ${agentIcon}\n`;
+  output += `${statusIcon} ${task.id}: ${task.name} ${phaseIcon} ${agentIcon}\n`;
   output += `   Feature: ${task.feature_name} (${task.feature_id})\n`;
   output += `   Hours: ${task.time_hours}h\n`;
 
@@ -118,12 +155,18 @@ function formatTask(task) {
 }
 
 function main() {
+  const options = parseArgs();
+  const phaseLabel = options.phase === 'all' ? 'All Phases' :
+                     options.phase === 'ui' ? 'UI Only (mock data)' :
+                     'Backend Only (Supabase)';
+
   console.log('=== NEXT TASKS ===\n');
 
   const index = loadIndex();
   const currentVersion = index.current;
 
-  console.log(`Version: ${currentVersion}\n`);
+  console.log(`Version: ${currentVersion}`);
+  console.log(`Phase Filter: ${phaseLabel}\n`);
 
   const spec = loadSpec(currentVersion);
   if (!spec) {
@@ -132,7 +175,7 @@ function main() {
   }
 
   const progress = loadProgress(currentVersion);
-  const readyTasks = findReadyTasks(spec, progress);
+  const readyTasks = findReadyTasks(spec, progress, options.phase);
 
   if (readyTasks.length === 0) {
     console.log('No tasks ready to start.');

@@ -1,7 +1,7 @@
 {
   "version": "v0.010",
   "label": "Core Deal Flow + Portfolio Basics",
-  "estimated_hours": 266,
+  "estimated_hours": 277,
   "feature_categories": {
     "deal_flow": {
       "name": "Deal Flow Engine",
@@ -46,7 +46,8 @@
                 "Save draft functionality",
                 "Form validation with zod"
               ],
-              "technical_notes": "Use multi-step form pattern from 0.4.3. Store draft in local storage or DB."
+              "technical_notes": "Use multi-step form pattern from 0.4.3. Store draft in local storage or DB.",
+              "phase": "ui"
             },
             {
               "id": "1.1.2",
@@ -65,7 +66,8 @@
                 "DELETE /api/deals/[id] - soft delete (if draft)",
                 "RLS: startups can only see their deals, VCs see deals to their fund"
               ],
-              "technical_notes": "Use Supabase typed client. Validate all input with zod."
+              "technical_notes": "Use Supabase typed client. Validate all input with zod.",
+              "phase": "backend"
             },
             {
               "id": "1.1.3",
@@ -85,7 +87,8 @@
                 "Create deal_documents record on upload",
                 "Trigger document processing after upload"
               ],
-              "technical_notes": "Use 0.6.1 Storage setup. Show processing status to user."
+              "technical_notes": "Use 0.6.1 Storage setup. Show processing status to user.",
+              "phase": "backend"
             },
             {
               "id": "1.1.4",
@@ -104,7 +107,8 @@
                 "Create notification record for VC",
                 "Update deal status from 'draft' to 'submitted'"
               ],
-              "technical_notes": "Use email utilities from 0.7.3. Log all emails."
+              "technical_notes": "Use email utilities from 0.7.3. Log all emails.",
+              "phase": "backend"
             },
             {
               "id": "1.1.5",
@@ -112,7 +116,7 @@
               "description": "Let startups view and manage their submitted deals",
               "time_hours": 4,
               "dependencies": [
-                "1.1.2",
+                "0.0.3",
                 "0.4.2"
               ],
               "agent_friendly": true,
@@ -124,7 +128,8 @@
                 "Continue editing draft deals",
                 "Empty state for no deals"
               ],
-              "technical_notes": "Use DataTable component from 0.4.2. Filter by current user's org."
+              "technical_notes": "Use DataTable component from 0.4.2. Filter by current user's org.",
+              "phase": "ui"
             },
             {
               "id": "1.1.6",
@@ -142,7 +147,8 @@
                 "Store answers in deal.questionnaire_data",
                 "Admin UI for funds to customize questions (v0.050)"
               ],
-              "technical_notes": "Start with default questions. Fund customization deferred to later phase."
+              "technical_notes": "Start with default questions. Fund customization deferred to later phase.",
+              "phase": "ui"
             }
           ],
           "review_points": {
@@ -181,7 +187,7 @@
               "time_hours": 6,
               "dependencies": [
                 "0.4.2",
-                "1.1.2"
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -193,7 +199,8 @@
                 "Empty state when no deals",
                 "Loading skeleton while fetching"
               ],
-              "technical_notes": "Use tanstack/react-table from 0.4.2. Fetch with server components."
+              "technical_notes": "Use tanstack/react-table from 0.4.2. Fetch with server components.",
+              "phase": "ui"
             },
             {
               "id": "1.8.2",
@@ -212,7 +219,8 @@
                 "URL-persisted filters (shareable URLs)",
                 "Clear all filters button"
               ],
-              "technical_notes": "Use Supabase full-text search on deals.search_vector column."
+              "technical_notes": "Use Supabase full-text search on deals.search_vector column.",
+              "phase": "ui"
             },
             {
               "id": "1.8.3",
@@ -234,7 +242,8 @@
                 "Team tab: founder info, team size, roles",
                 "Back button to deals list"
               ],
-              "technical_notes": "Use shadcn/ui Tabs component. Lazy load pitch deck viewer."
+              "technical_notes": "Use shadcn/ui Tabs component. Lazy load pitch deck viewer.",
+              "phase": "ui"
             },
             {
               "id": "1.8.4",
@@ -254,7 +263,8 @@
                 "Email to startup on status change (optional)",
                 "Create notification for relevant users"
               ],
-              "technical_notes": "Update via API, optimistic UI update. Trigger email from 0.7.3."
+              "technical_notes": "Update via API, optimistic UI update. Trigger email from 0.7.3.",
+              "phase": "ui"
             },
             {
               "id": "1.8.5",
@@ -273,7 +283,8 @@
                 "Edit/delete own comments",
                 "Internal flag: comments not visible to startups"
               ],
-              "technical_notes": "Use deal_comments table. RLS ensures only fund members can see."
+              "technical_notes": "Use deal_comments table. RLS ensures only fund members can see.",
+              "phase": "ui"
             },
             {
               "id": "1.8.6",
@@ -292,7 +303,8 @@
                 "Filter by tag on deals list",
                 "Tags are fund-specific (not global)"
               ],
-              "technical_notes": "Use deal_tags table. Store tag_color as hex."
+              "technical_notes": "Use deal_tags table. Store tag_color as hex.",
+              "phase": "ui"
             },
             {
               "id": "1.8.7",
@@ -311,7 +323,8 @@
                 "Confirmation for destructive actions",
                 "Count of selected items displayed"
               ],
-              "technical_notes": "Use tanstack/react-table row selection. Bulk API endpoints."
+              "technical_notes": "Use tanstack/react-table row selection. Bulk API endpoints.",
+              "phase": "ui"
             },
             {
               "id": "1.8.8",
@@ -330,7 +343,8 @@
                 "Tooltip explaining each factor",
                 "Link to investor profile settings"
               ],
-              "technical_notes": "Score calculated when deal submitted. Display pre-calculated score."
+              "technical_notes": "Score calculated when deal submitted. Display pre-calculated score.",
+              "phase": "ui"
             }
           ],
           "review_points": {
@@ -390,7 +404,8 @@
                 "RLS policies restrict access to organization members",
                 "Indexes on organization_id and deal_id"
               ],
-              "technical_notes": "Schema already defined in schema.sql - implement Supabase types and queries"
+              "technical_notes": "Schema already defined in schema.sql - implement Supabase types and queries",
+              "phase": "backend"
             },
             {
               "id": "3.1.2",
@@ -407,7 +422,8 @@
                 "Round sequence tracking (Series A, B, etc.)",
                 "Pre/post money valuation fields"
               ],
-              "technical_notes": "Enable tracking multiple investments across rounds for the same company"
+              "technical_notes": "Enable tracking multiple investments across rounds for the same company",
+              "phase": "backend"
             },
             {
               "id": "3.1.3",
@@ -426,7 +442,8 @@
                 "Validation for numeric fields and required data",
                 "Success/error toast notifications"
               ],
-              "technical_notes": "Use shadcn/ui form components with react-hook-form and zod validation"
+              "technical_notes": "Use shadcn/ui form components with react-hook-form and zod validation",
+              "phase": "ui"
             },
             {
               "id": "3.1.4",
@@ -445,7 +462,8 @@
                 "Maturity date for convertible notes",
                 "Interest rate field for notes"
               ],
-              "technical_notes": "Conditional form fields based on investment_type selection"
+              "technical_notes": "Conditional form fields based on investment_type selection",
+              "phase": "ui"
             },
             {
               "id": "3.1.5",
@@ -454,7 +472,8 @@
               "time_hours": 7,
               "dependencies": [
                 "3.1.3",
-                "0.4.1"
+                "0.4.1",
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -465,7 +484,8 @@
                 "Quick actions: view details, edit",
                 "Pagination for large datasets"
               ],
-              "technical_notes": "Use shadcn/ui DataTable with tanstack-table for sorting/filtering"
+              "technical_notes": "Use shadcn/ui DataTable with tanstack-table for sorting/filtering",
+              "phase": "ui"
             },
             {
               "id": "3.1.6",
@@ -483,7 +503,8 @@
                 "Investment timeline/history",
                 "Edit button leading to edit form"
               ],
-              "technical_notes": "Dynamic route /investments/[id] with server component data fetching"
+              "technical_notes": "Dynamic route /investments/[id] with server component data fetching",
+              "phase": "ui"
             },
             {
               "id": "3.1.7",
@@ -502,7 +523,8 @@
                 "Currency conversion support",
                 "Comprehensive unit tests for all calculations"
               ],
-              "technical_notes": "Critical financial logic - requires human review. Use decimal.js for precision. Must have 100% test coverage."
+              "technical_notes": "Critical financial logic - requires human review. Use decimal.js for precision. Must have 100% test coverage.",
+              "phase": "backend"
             },
             {
               "id": "3.1.8",
@@ -520,7 +542,8 @@
                 "Confirmation dialog for status changes",
                 "Soft delete with written_off status"
               ],
-              "technical_notes": "Use optimistic updates with revalidation on error"
+              "technical_notes": "Use optimistic updates with revalidation on error",
+              "phase": "backend"
             }
           ],
           "enabled": true
@@ -531,6 +554,105 @@
       "name": "Foundation",
       "description": "Core infrastructure required for all features",
       "features": [
+        {
+          "id": "0.0",
+          "name": "Mock Data Infrastructure",
+          "description": "TypeScript types, mock data, and repository abstraction for UI-first development",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "0.5",
+            "complexity": "Low",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [],
+          "tasks": [
+            {
+              "id": "0.0.1",
+              "name": "Generate TypeScript types from database schema",
+              "description": "Create TypeScript interfaces matching the database schema for type-safe development",
+              "time_hours": 2,
+              "dependencies": [],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create types/database.ts with all entity interfaces",
+                "Types for: User, Organization, Deal, Investment, InvestmentRound",
+                "Types for: InvestorProfile, Fund, DealDocument, Notification",
+                "Enum types for deal_status, investment_type, notification_type",
+                "All fields match database schema in artefacts/complete-schema.sql",
+                "Export all types from types/index.ts"
+              ],
+              "technical_notes": "Reference koder/versions/v0.010/artefacts/complete-schema.sql for exact field names and types.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.2",
+              "name": "Create mock data JSON files",
+              "description": "Realistic sample data for all entities to use during UI development",
+              "time_hours": 3,
+              "dependencies": [
+                "0.0.1"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create lib/mock-data/users.json with 5 sample users (2 startups, 2 VCs, 1 admin)",
+                "Create lib/mock-data/organizations.json with 3 orgs (2 startups, 1 VC fund)",
+                "Create lib/mock-data/deals.json with 10 sample deals in various statuses",
+                "Create lib/mock-data/investments.json with 5 sample investments",
+                "Create lib/mock-data/notifications.json with 8 sample notifications",
+                "All data is realistic and internally consistent (foreign keys match)",
+                "Include edge cases: draft deals, rejected deals, large investments"
+              ],
+              "technical_notes": "Use realistic company names and valuations. Ensure referential integrity between files.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.3",
+              "name": "Implement mock data repository layer",
+              "description": "Repository abstraction that can swap between mock data and Supabase",
+              "time_hours": 4,
+              "dependencies": [
+                "0.0.1",
+                "0.0.2"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create lib/repositories/types.ts with repository interfaces",
+                "Create lib/repositories/mock/deals.ts implementing DealsRepository",
+                "Create lib/repositories/mock/investments.ts implementing InvestmentsRepository",
+                "Create lib/repositories/mock/users.ts implementing UsersRepository",
+                "Create lib/repositories/mock/notifications.ts implementing NotificationsRepository",
+                "Create lib/repositories/index.ts that exports mock implementations",
+                "All repository methods return typed data from mock JSON files",
+                "Support basic filtering, sorting, and pagination"
+              ],
+              "technical_notes": "Use async/await pattern even for mock data. This makes the Supabase swap seamless later.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.4",
+              "name": "Create mock auth context",
+              "description": "Authentication context for UI development without Supabase Auth",
+              "time_hours": 2,
+              "dependencies": [
+                "0.0.1",
+                "0.0.2"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create contexts/MockAuthContext.tsx with user state",
+                "Provide currentUser, signIn(email), signOut functions",
+                "Store selected user in localStorage for persistence",
+                "Create hooks/useAuth.ts that returns auth context",
+                "Dropdown to switch between mock users during development",
+                "Works with role-based UI (show/hide based on user.role)"
+              ],
+              "technical_notes": "This will be replaced by Supabase Auth context in backend phase. Keep interface compatible.",
+              "phase": "ui"
+            }
+          ]
+        },
         {
           "id": "0.1",
           "name": "Project Setup & Infrastructure",
@@ -559,7 +681,8 @@
                 "Project runs with `npm run dev` without errors",
                 "README.md updated with project setup instructions"
               ],
-              "technical_notes": "Use App Router (not Pages Router). Enable TypeScript strict mode."
+              "technical_notes": "Use App Router (not Pages Router). Enable TypeScript strict mode.",
+              "phase": "ui"
             },
             {
               "id": "0.1.2",
@@ -578,7 +701,8 @@
                 "Tailwind config includes custom theme colors (if needed)",
                 "Test component renders successfully"
               ],
-              "technical_notes": "Follow shadcn/ui docs for Next.js 14 setup. Use default theme initially."
+              "technical_notes": "Follow shadcn/ui docs for Next.js 14 setup. Use default theme initially.",
+              "phase": "ui"
             },
             {
               "id": "0.1.3",
@@ -597,7 +721,8 @@
                 "Environment variables documented in .env.local.example",
                 "Supabase Studio accessible at http://localhost:54323"
               ],
-              "technical_notes": "Requires Docker Desktop running. Document local URLs in README."
+              "technical_notes": "Requires Docker Desktop running. Document local URLs in README.",
+              "phase": "backend"
             },
             {
               "id": "0.1.4",
@@ -616,7 +741,8 @@
                 ".env.local added to .gitignore",
                 "Test connection to local Supabase succeeds"
               ],
-              "technical_notes": "Follow Next.js 14 + Supabase SSR guide. Use separate clients for server/client."
+              "technical_notes": "Follow Next.js 14 + Supabase SSR guide. Use separate clients for server/client.",
+              "phase": "backend"
             },
             {
               "id": "0.1.5",
@@ -635,7 +761,8 @@
                 "VSCode settings.json added for format on save",
                 "`npm run lint` passes without errors"
               ],
-              "technical_notes": "Use standard Next.js ESLint config. Add Prettier plugin for Tailwind class sorting."
+              "technical_notes": "Use standard Next.js ESLint config. Add Prettier plugin for Tailwind class sorting.",
+              "phase": "ui"
             },
             {
               "id": "0.1.6",
@@ -654,7 +781,8 @@
                 "Build and deploy succeeds",
                 "Production URL documented"
               ],
-              "technical_notes": "Requires Vercel account. Set up staging environment later in v0.010."
+              "technical_notes": "Requires Vercel account. Set up staging environment later in v0.010.",
+              "phase": "ui"
             },
             {
               "id": "0.1.7",
@@ -672,7 +800,8 @@
                 "Include instructions for Supabase local setup",
                 "Document environment variables"
               ],
-              "technical_notes": "Keep docs concise and focused on getting started."
+              "technical_notes": "Keep docs concise and focused on getting started.",
+              "phase": "ui"
             }
           ],
           "review_points": {
@@ -718,7 +847,8 @@
                 "Redirect URLs configured for local and production",
                 "Test signup and login flows work end-to-end"
               ],
-              "technical_notes": "Use Supabase Dashboard initially, then migrate config to CLI for version control."
+              "technical_notes": "Use Supabase Dashboard initially, then migrate config to CLI for version control.",
+              "phase": "backend"
             },
             {
               "id": "0.2.2",
@@ -740,7 +870,8 @@
                 "Loading states and error handling",
                 "Redirect to dashboard after successful login"
               ],
-              "technical_notes": "Follow Next.js 14 auth patterns. Use server actions for auth operations."
+              "technical_notes": "Follow Next.js 14 auth patterns. Use server actions for auth operations.",
+              "phase": "backend"
             },
             {
               "id": "0.2.3",
@@ -759,7 +890,8 @@
                 "RLS policy: users can read/update their own profile",
                 "Test: signup creates both auth.users and user_profiles records"
               ],
-              "technical_notes": "Use Supabase trigger: `CREATE TRIGGER on_auth_user_created...`"
+              "technical_notes": "Use Supabase trigger: `CREATE TRIGGER on_auth_user_created...`",
+              "phase": "backend"
             },
             {
               "id": "0.2.4",
@@ -778,7 +910,8 @@
                 "RLS policies use helper functions for access control",
                 "Test: user can belong to multiple orgs with different roles"
               ],
-              "technical_notes": "Roles: platform_admin, fund_admin, fund_partner, fund_analyst, startup_founder, startup_team, antler_partner."
+              "technical_notes": "Roles: platform_admin, fund_admin, fund_partner, fund_analyst, startup_founder, startup_team, antler_partner.",
+              "phase": "backend"
             },
             {
               "id": "0.2.5",
@@ -798,7 +931,8 @@
                 "Organization and organization_members records created",
                 "Redirect to dashboard after completion"
               ],
-              "technical_notes": "Use multi-step form pattern. Store progress in local state or URL params."
+              "technical_notes": "Use multi-step form pattern. Store progress in local state or URL params.",
+              "phase": "backend"
             },
             {
               "id": "0.2.6",
@@ -819,7 +953,8 @@
                 "Invitation expires after 7 days",
                 "UI: manage invitations page (resend, cancel)"
               ],
-              "technical_notes": "Use crypto.randomBytes() for secure token generation. Store hashed token in DB."
+              "technical_notes": "Use crypto.randomBytes() for secure token generation. Store hashed token in DB.",
+              "phase": "backend"
             },
             {
               "id": "0.2.7",
@@ -837,7 +972,8 @@
                 "Create lib/auth.ts utilities: requireAuth(), getCurrentUser(), etc.",
                 "Test: accessing /dashboard without login redirects to /login"
               ],
-              "technical_notes": "Use Next.js middleware for route protection. Check auth on both client and server."
+              "technical_notes": "Use Next.js middleware for route protection. Check auth on both client and server.",
+              "phase": "backend"
             },
             {
               "id": "0.2.8",
@@ -856,7 +992,8 @@
                 "Save updates to user_profiles table",
                 "Success/error toasts on save"
               ],
-              "technical_notes": "Use shadcn/ui Form components. Validate with zod schema."
+              "technical_notes": "Use shadcn/ui Form components. Validate with zod schema.",
+              "phase": "backend"
             },
             {
               "id": "0.2.9",
@@ -876,7 +1013,8 @@
                 "Test: user cannot bypass RLS using direct SQL",
                 "Document security architecture in docs/security.md"
               ],
-              "technical_notes": "CRITICAL: Must be reviewed by human. Create test users for each role."
+              "technical_notes": "CRITICAL: Must be reviewed by human. Create test users for each role.",
+              "phase": "backend"
             }
           ],
           "review_points": {
@@ -926,7 +1064,8 @@
                 "Create supabase/migrations/20251121000008_enable_rls.sql (RLS policies)",
                 "All migrations apply successfully with `supabase db reset`"
               ],
-              "technical_notes": "Reference schema.sql as source of truth. Use timestamp-based migration naming."
+              "technical_notes": "Reference schema.sql as source of truth. Use timestamp-based migration naming.",
+              "phase": "backend"
             },
             {
               "id": "0.3.2",
@@ -945,7 +1084,8 @@
                 "Supabase client typed: `supabase<Database>()`",
                 "Test: TypeScript autocomplete works for table names and columns"
               ],
-              "technical_notes": "Regenerate types after every schema change. Add to git pre-commit hook."
+              "technical_notes": "Regenerate types after every schema change. Add to git pre-commit hook.",
+              "phase": "backend"
             },
             {
               "id": "0.3.3",
@@ -966,7 +1106,8 @@
                 "Run seed: `supabase db reset` applies seed.sql automatically",
                 "Document test credentials in docs/development.md"
               ],
-              "technical_notes": "Use realistic but fake data. Include test users for all 7 roles."
+              "technical_notes": "Use realistic but fake data. Include test users for all 7 roles.",
+              "phase": "backend"
             },
             {
               "id": "0.3.4",
@@ -986,7 +1127,8 @@
                 "Test: organization_members enforces multi-tenancy",
                 "Run tests: `psql -f supabase/tests/rls_tests.sql`"
               ],
-              "technical_notes": "Critical for security. Use `SET LOCAL ROLE` to test different users."
+              "technical_notes": "Critical for security. Use `SET LOCAL ROLE` to test different users.",
+              "phase": "backend"
             },
             {
               "id": "0.3.5",
@@ -1005,7 +1147,8 @@
                 "Test: backup and restore preserves all data",
                 "Document in docs/database.md"
               ],
-              "technical_notes": "Use `pg_dump` and `psql`. Backup before major schema changes."
+              "technical_notes": "Use `pg_dump` and `psql`. Backup before major schema changes.",
+              "phase": "backend"
             },
             {
               "id": "0.3.6",
@@ -1025,7 +1168,8 @@
                 "Index notifications(user_id, is_read, created_at DESC)",
                 "Run EXPLAIN ANALYZE on common queries to verify index usage"
               ],
-              "technical_notes": "Some indexes already in schema.sql. Add query-specific indexes here."
+              "technical_notes": "Some indexes already in schema.sql. Add query-specific indexes here.",
+              "phase": "backend"
             },
             {
               "id": "0.3.7",
@@ -1044,7 +1188,8 @@
                 "Document how to generate TypeScript types",
                 "Include examples of common queries"
               ],
-              "technical_notes": "Use mermaid for ER diagrams in markdown. Keep up-to-date as schema evolves."
+              "technical_notes": "Use mermaid for ER diagrams in markdown. Keep up-to-date as schema evolves.",
+              "phase": "backend"
             }
           ],
           "review_points": {
@@ -1080,7 +1225,8 @@
               "description": "Build the main app shell with sidebar, header, and content area",
               "time_hours": 4,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.0.4"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1091,7 +1237,8 @@
                 "Active state highlighting for current route",
                 "Use shadcn/ui Sheet for mobile sidebar"
               ],
-              "technical_notes": "Use Next.js layout patterns. Sidebar state in context or URL."
+              "technical_notes": "Use Next.js layout patterns. Sidebar state in context or URL.",
+              "phase": "ui"
             },
             {
               "id": "0.4.2",
@@ -1111,7 +1258,8 @@
                 "Loading skeleton state",
                 "Empty state with custom message"
               ],
-              "technical_notes": "Use @tanstack/react-table for headless table logic."
+              "technical_notes": "Use @tanstack/react-table for headless table logic.",
+              "phase": "ui"
             },
             {
               "id": "0.4.3",
@@ -1130,7 +1278,8 @@
                 "Multi-step form component for wizards",
                 "Form submission loading state"
               ],
-              "technical_notes": "Use shadcn/ui Form components. Create reusable zod schemas."
+              "technical_notes": "Use shadcn/ui Form components. Create reusable zod schemas.",
+              "phase": "ui"
             },
             {
               "id": "0.4.4",
@@ -1149,7 +1298,8 @@
                 "Backdrop click to close (configurable)",
                 "Modal context for global modal management"
               ],
-              "technical_notes": "Use shadcn/ui Dialog and AlertDialog components."
+              "technical_notes": "Use shadcn/ui Dialog and AlertDialog components.",
+              "phase": "ui"
             },
             {
               "id": "0.4.5",
@@ -1167,7 +1317,8 @@
                 "Toast notifications for success/error/info messages",
                 "Empty state component with icon, message, action button"
               ],
-              "technical_notes": "Use shadcn/ui Skeleton and Sonner for toasts."
+              "technical_notes": "Use shadcn/ui Skeleton and Sonner for toasts.",
+              "phase": "ui"
             },
             {
               "id": "0.4.6",
@@ -1185,7 +1336,8 @@
                 "Card hover states and click handling",
                 "Responsive grid layout for card lists"
               ],
-              "technical_notes": "Use shadcn/ui Card as base. Keep cards consistent height."
+              "technical_notes": "Use shadcn/ui Card as base. Keep cards consistent height.",
+              "phase": "ui"
             },
             {
               "id": "0.4.7",
@@ -1204,7 +1356,8 @@
                 "Badge variants: solid, outline, subtle",
                 "Tooltip on hover for full status description"
               ],
-              "technical_notes": "Use shadcn/ui Badge. Define color palette in tailwind config."
+              "technical_notes": "Use shadcn/ui Badge. Define color palette in tailwind config.",
+              "phase": "ui"
             },
             {
               "id": "0.4.8",
@@ -1224,7 +1377,8 @@
                 "Add usage examples",
                 "Accessible at localhost:6006"
               ],
-              "technical_notes": "Optional but helpful. Can defer if time-constrained."
+              "technical_notes": "Optional but helpful. Can defer if time-constrained.",
+              "phase": "ui"
             }
           ],
           "review_points": {
@@ -1275,7 +1429,8 @@
                 "Check size range: min and max inputs (USD)",
                 "Form validation with zod schema"
               ],
-              "technical_notes": "Use shadcn/ui Select with multiple=true. Load taxonomy from taxonomy.json."
+              "technical_notes": "Use shadcn/ui Select with multiple=true. Load taxonomy from taxonomy.json.",
+              "phase": "ui"
             },
             {
               "id": "0.5.2",
@@ -1293,7 +1448,8 @@
                 "RLS ensures users can only modify their own org's profile",
                 "Return 404 if no profile exists yet"
               ],
-              "technical_notes": "Use Next.js route handlers. Validate with zod before saving."
+              "technical_notes": "Use Next.js route handlers. Validate with zod before saving.",
+              "phase": "backend"
             },
             {
               "id": "0.5.3",
@@ -1311,7 +1467,8 @@
                 "Preview how weights affect sample matches",
                 "Reset to defaults button"
               ],
-              "technical_notes": "Default weights: industry=0.4, stage=0.3, geography=0.2, check_size=0.1"
+              "technical_notes": "Default weights: industry=0.4, stage=0.3, geography=0.2, check_size=0.1",
+              "phase": "ui"
             },
             {
               "id": "0.5.4",
@@ -1328,7 +1485,8 @@
                 "Cache taxonomy data (static import or React context)",
                 "Helper functions: getIndustryLabel(), getSectorsByIndustry()"
               ],
-              "technical_notes": "Taxonomy.json is in koder/docs/. Import as static JSON."
+              "technical_notes": "Taxonomy.json is in koder/docs/. Import as static JSON.",
+              "phase": "backend"
             },
             {
               "id": "0.5.5",
@@ -1336,7 +1494,8 @@
               "description": "Read-only view of investor profile for other features",
               "time_hours": 2,
               "dependencies": [
-                "0.5.1"
+                "0.5.1",
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1345,7 +1504,8 @@
                 "Check size range formatted as currency",
                 "Used in deal review to show alignment context"
               ],
-              "technical_notes": "Reusable component for dashboard and deal review pages."
+              "technical_notes": "Reusable component for dashboard and deal review pages.",
+              "phase": "ui"
             }
           ],
           "review_points": {
@@ -1391,7 +1551,8 @@
                 "Allowed types: PDF, PPTX, PPT",
                 "Generate signed URLs for secure download"
               ],
-              "technical_notes": "Use Supabase Storage RLS. Store files by deal_id."
+              "technical_notes": "Use Supabase Storage RLS. Store files by deal_id.",
+              "phase": "backend"
             },
             {
               "id": "0.6.2",
@@ -1410,7 +1571,8 @@
                 "Handle errors gracefully (corrupted PDFs, password-protected)",
                 "Unit tests with sample PDFs"
               ],
-              "technical_notes": "Start with pdf-parse. Consider pdf.js for better quality if needed."
+              "technical_notes": "Start with pdf-parse. Consider pdf.js for better quality if needed.",
+              "phase": "backend"
             },
             {
               "id": "0.6.3",
@@ -1429,7 +1591,8 @@
                 "Handle processing errors with retry logic",
                 "Webhook or polling for processing status"
               ],
-              "technical_notes": "Use Supabase Edge Functions or Next.js API routes. Consider queue library for scale."
+              "technical_notes": "Use Supabase Edge Functions or Next.js API routes. Consider queue library for scale.",
+              "phase": "backend"
             },
             {
               "id": "0.6.4",
@@ -1448,7 +1611,8 @@
                 "Full-screen mode",
                 "Loading state while PDF loads"
               ],
-              "technical_notes": "react-pdf wraps pdf.js. Handle CORS for Supabase Storage URLs."
+              "technical_notes": "react-pdf wraps pdf.js. Handle CORS for Supabase Storage URLs.",
+              "phase": "ui"
             },
             {
               "id": "0.6.5",
@@ -1466,7 +1630,8 @@
                 "Overlap chunks by 100 tokens for continuity",
                 "Return chunk metadata (page numbers, position)"
               ],
-              "technical_notes": "Use tiktoken for accurate token counting. Chunking strategy affects AI quality."
+              "technical_notes": "Use tiktoken for accurate token counting. Chunking strategy affects AI quality.",
+              "phase": "backend"
             },
             {
               "id": "0.6.6",
@@ -1486,7 +1651,8 @@
                 "User-friendly error messages",
                 "Logging for debugging processing failures"
               ],
-              "technical_notes": "CRITICAL: Test with real-world pitch decks. Many edge cases."
+              "technical_notes": "CRITICAL: Test with real-world pitch decks. Many edge cases.",
+              "phase": "backend"
             }
           ],
           "review_points": {
@@ -1533,7 +1699,8 @@
                 "Dev mode: log emails to console instead of sending",
                 "Verify sender domain in Resend dashboard"
               ],
-              "technical_notes": "Use environment check to avoid sending in dev. Resend free tier: 100 emails/day."
+              "technical_notes": "Use environment check to avoid sending in dev. Resend free tier: 100 emails/day.",
+              "phase": "backend"
             },
             {
               "id": "0.7.2",
@@ -1552,7 +1719,8 @@
                 "Consistent branding (logo, colors, footer)",
                 "Preview emails at /api/email-preview (dev only)"
               ],
-              "technical_notes": "Use React Email for type-safe templates. Test with Resend's preview feature."
+              "technical_notes": "Use React Email for type-safe templates. Test with Resend's preview feature.",
+              "phase": "backend"
             },
             {
               "id": "0.7.3",
@@ -1570,7 +1738,8 @@
                 "All functions log to email_logs table",
                 "Error handling and retry logic"
               ],
-              "technical_notes": "Track email delivery in email_logs table for debugging."
+              "technical_notes": "Track email delivery in email_logs table for debugging.",
+              "phase": "backend"
             },
             {
               "id": "0.7.4",
@@ -1588,7 +1757,8 @@
                 "POST /api/notifications - create notification (internal)",
                 "RLS: users can only see their own notifications"
               ],
-              "technical_notes": "Start with polling. Supabase Realtime can be added later."
+              "technical_notes": "Start with polling. Supabase Realtime can be added later.",
+              "phase": "backend"
             },
             {
               "id": "0.7.5",
@@ -1596,7 +1766,7 @@
               "description": "Notification dropdown in header with unread count",
               "time_hours": 3,
               "dependencies": [
-                "0.7.4",
+                "0.0.3",
                 "0.4.1"
               ],
               "agent_friendly": true,
@@ -1608,7 +1778,8 @@
                 "Mark all as read button",
                 "Empty state when no notifications"
               ],
-              "technical_notes": "Use shadcn/ui Popover for dropdown. Polling every 30s for updates."
+              "technical_notes": "Use shadcn/ui Popover for dropdown. Polling every 30s for updates.",
+              "phase": "ui"
             }
           ],
           "review_points": {

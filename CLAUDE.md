@@ -126,11 +126,41 @@ node koder/scripts/validate-dependencies.js # Circular deps, missing refs
 node koder/scripts/validate-integrity.js    # Counts, checksums
 ```
 
+## Phase-Based Development
+
+Tasks are tagged with `phase: "ui"` or `phase: "backend"`:
+
+- **UI phase**: Can be built with mock data (forms, components, layouts)
+- **Backend phase**: Requires Supabase (APIs, auth, database, storage)
+
+### UI-First Workflow
+
+Build all UI first with mock data, get stakeholder feedback, then integrate backend:
+
+```bash
+# 1. See phase breakdown
+node koder/scripts/status.js
+
+# 2. Work on UI tasks only
+node koder/scripts/next-tasks.js --phase ui
+
+# 3. When UI complete, switch to backend
+node koder/scripts/next-tasks.js --phase backend
+```
+
+### Why UI-First?
+
+- Faster stakeholder feedback (2-3 weeks vs 8+ weeks)
+- Validate UX before backend work
+- Lower cost of change (no DB migrations)
+- Mock data acts as API contract
+
 ## Workflow: Implement a Task
 
 ```bash
-# 1. Check what's ready
+# 1. Check what's ready (optionally filter by phase)
 node koder/scripts/next-tasks.js
+node koder/scripts/next-tasks.js --phase ui
 
 # 2. Mark as in_progress (edit progress.json)
 # {"tasks": {"0.1.1": "in_progress"}}
@@ -212,11 +242,14 @@ node koder/scripts/next-tasks.js
   "name": "Initialize Next.js project",
   "description": "...",
   "time_hours": 2,
+  "phase": "ui",
   "agent_friendly": true,
   "acceptance_criteria": ["..."],
   "technical_notes": "..."
 }
 ```
+
+Phase values: `ui` (mock data OK) | `backend` (needs Supabase)
 
 ### progress.json
 
@@ -235,8 +268,10 @@ Omit pending tasks (default state).
 
 | Command | Purpose |
 |---------|---------|
-| `node koder/scripts/status.js` | Current progress overview |
-| `node koder/scripts/next-tasks.js` | Find ready tasks |
+| `node koder/scripts/status.js` | Current progress + phase breakdown |
+| `node koder/scripts/next-tasks.js` | Find ready tasks (all phases) |
+| `node koder/scripts/next-tasks.js --phase ui` | Find ready UI tasks only |
+| `node koder/scripts/next-tasks.js --phase backend` | Find ready backend tasks only |
 | `node koder/scripts/validate-specs.js` | Validate spec structure |
 | `node koder/scripts/validate-dependencies.js` | Check dependency graph |
 | `node koder/scripts/validate-integrity.js` | Verify counts/checksums |
