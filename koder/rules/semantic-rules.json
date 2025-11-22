@@ -1,0 +1,50 @@
+{
+  "version": "1.1",
+  "description": "Semantic validation rules for spec.json",
+  "rules": [
+    {
+      "id": "ui-data-display-needs-mock-repo",
+      "name": "UI data display tasks need mock repository",
+      "description": "UI page tasks that display entity data should depend on 0.0.3",
+      "severity": "warning",
+      "phase": "ui",
+      "criteria_patterns": ["page.tsx", "deals dashboard", "investments list", "portfolio"],
+      "required_dependency": "0.0.3",
+      "exceptions": ["0.0.1", "0.0.2", "0.0.3", "0.0.4", "0.4.1", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.4.7", "0.4.8", "1.1.1"]
+    },
+    {
+      "id": "layout-needs-auth-context",
+      "name": "App layout needs auth context",
+      "description": "Main app layout with user avatar should depend on 0.0.4",
+      "severity": "warning",
+      "phase": "ui",
+      "criteria_patterns": ["app layout", "user avatar", "logout"],
+      "required_dependency": "0.0.4",
+      "exceptions": ["0.0.1", "0.0.2", "0.0.3", "0.0.4", "0.4.2", "0.4.3", "0.4.4", "0.4.5", "0.4.6", "0.4.7", "0.4.8"]
+    },
+    {
+      "id": "api-is-backend",
+      "name": "API route tasks must be backend phase",
+      "description": "Tasks creating API routes should be phase: backend",
+      "severity": "error",
+      "criteria_patterns": ["POST /api", "GET /api", "PUT /api", "DELETE /api", "/api/"],
+      "required_phase": "backend"
+    },
+    {
+      "id": "supabase-client-is-backend",
+      "name": "Supabase client tasks must be backend phase",
+      "description": "Tasks using Supabase client should be phase: backend",
+      "severity": "error",
+      "criteria_patterns": ["supabase client", "@supabase/", "RLS:", "row level security", "supabase migration"],
+      "required_phase": "backend"
+    },
+    {
+      "id": "storage-is-backend",
+      "name": "File storage tasks must be backend phase",
+      "description": "Tasks with file upload to storage should be phase: backend",
+      "severity": "error",
+      "criteria_patterns": ["supabase storage", "upload to bucket", "storage bucket"],
+      "required_phase": "backend"
+    }
+  ]
+}

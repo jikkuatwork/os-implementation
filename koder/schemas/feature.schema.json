@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "feature.schema.json",
+  "title": "Feature",
+  "description": "A feature within a specification",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$",
+      "description": "Feature ID in X.Y or X.Y.Z format"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 100,
+      "description": "Feature name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Feature description"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether feature is active"
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "effort": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"]
+        },
+        "time_weeks": {
+          "type": "string"
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "business_priority": {
+          "type": "string",
+          "enum": ["Critical", "High", "Medium", "Low"]
+        },
+        "risk_level": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"]
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Feature IDs this depends on"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "task.schema.json"
+      },
+      "description": "Tasks within this feature"
+    },
+    "sub_features": {
+      "type": "array",
+      "items": {
+        "$ref": "feature.schema.json"
+      },
+      "description": "Nested sub-features"
+    }
+  },
+  "additionalProperties": true
+}
