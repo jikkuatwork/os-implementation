@@ -1,169 +1,250 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project Overview
-
-This is a **features specification and visualization tool** for the Onesource platform (a deal flow and portfolio management system for VCs). The project uses the **Koder Protocol** for agent-driven development.
-
-## Quick Start
+## Bootstrap
 
 ```bash
-# Bootstrap for agents
-cat koder/start.md
-
-# Run the dashboard
-cd koder/dashboard && python3 -m http.server 8000
-# Open http://localhost:8000
-
-# Check project status
+# 1. Get current state
 node koder/scripts/status.js
 
-# Find next tasks
+# 2. Find next task
 node koder/scripts/next-tasks.js
+
+# 3. Read task details from spec
+cat koder/versions/v0.010/spec.json | jq '.feature_categories.foundation.features[0]'
 ```
 
-## File Structure
+## Core Mental Model
 
 ```
-/
-├── CLAUDE.md                    # This file (agent instructions)
-├── README.md                    # Project overview
-└── koder/                       # All project content
-    ├── start.md                 # Agent bootstrap entry point
-    ├── versions/
-    │   ├── index.json           # Version registry + current pointer
-    │   ├── v0.010/
-    │   │   ├── spec.json        # Feature specifications (frozen)
-    │   │   ├── progress.json    # Task completion status (mutable)
-    │   │   └── artefacts/       # Schema, diagrams, etc.
-    │   ├── v0.020/ ... v0.050/
-    │   ├── deferred/            # Evaluated but not scheduled
-    │   └── ideas/               # Raw concepts pipeline
-    ├── scripts/                 # Validation and utility scripts
-    ├── dashboard/               # Web-based spec viewer
-    ├── docs/
-    │   ├── protocol/            # Koder Protocol documentation
-    │   ├── product/             # Product specifications
-    │   └── requirements/        # Original requirements (brain-dump, taxonomy)
-    └── plans/                   # Implementation plans
+SPEC (frozen)     →  WHAT to build
+PROGRESS (mutable) →  STATUS of work
 ```
 
-## Validation Scripts
+**Golden Rule:** Never edit `spec.json`. Only edit `progress.json`.
 
-```bash
-# Validate all specs
-node koder/scripts/validate-specs.js
-
-# Check dependency graph
-node koder/scripts/validate-dependencies.js
-
-# Check data integrity
-node koder/scripts/validate-integrity.js
-
-# View progress status
-node koder/scripts/status.js
-
-# Find next tasks to work on
-node koder/scripts/next-tasks.js
-```
-
-## Koder Protocol
-
-The Koder Protocol separates **specifications** (frozen) from **progress** (mutable):
-
-- `spec.json` - Feature definitions, tasks, acceptance criteria (immutable once released)
-- `progress.json` - Task status tracking (pending → in_progress → completed)
-- `index.json` - Version registry with `current` pointer
-
-### Version Pipeline
+## File Locations
 
 ```
-ideas/ → deferred/ → v0.XXX/
-(raw)    (evaluated)  (scheduled)
+koder/
+├── versions/
+│   ├── index.json           ← {"current": "v0.010", "versions": [...]}
+│   ├── v0.010/
+│   │   ├── spec.json        ← Features + tasks + acceptance criteria (FROZEN)
+│   │   ├── progress.json    ← Task status tracking (MUTABLE)
+│   │   └── artefacts/       ← Schema, diagrams, outputs
+│   ├── deferred/            ← Evaluated, not scheduled
+│   └── ideas/               ← Raw concepts
+├── scripts/                 ← Validation + utilities
+└── dashboard/               ← Web viewer
 ```
 
-### Task Status
+## Operations
+
+### 1. Update Task Status
+
+Edit `koder/versions/v0.010/progress.json`:
 
 ```json
 {
   "tasks": {
-    "0.1.1": "completed",
-    "0.1.2": "in_progress",
-    "0.1.3": "pending"
+    "0.1.1": "in_progress"
   }
 }
 ```
 
-Default status is `pending` (omit from JSON).
+Status values: `pending` (default, omit) | `in_progress` | `completed`
 
-## Data Structure
+### 2. Find Task Spec
 
-### spec.json Format
-
-Features use nested structure with tasks:
+Task specs live in `spec.json` under features:
 
 ```json
 {
-  "id": "0.1",
-  "name": "Project Setup",
-  "tasks": [
+  "id": "0.1.1",
+  "name": "Initialize Next.js 14 project",
+  "time_hours": 2,
+  "agent_friendly": true,
+  "acceptance_criteria": [
+    "Next.js 14+ project created",
+    "TypeScript configured with strict mode",
+    "App Router enabled"
+  ],
+  "technical_notes": "Use npx create-next-app@latest"
+}
+```
+
+**Implement against `acceptance_criteria`**. Each criterion = a requirement to satisfy.
+
+### 3. Add an Idea
+
+Edit `koder/versions/ideas/spec.json`:
+
+```json
+{
+  "items": [
     {
-      "id": "0.1.1",
-      "name": "Initialize Next.js project",
-      "time_hours": 2,
-      "agent_friendly": true,
-      "acceptance_criteria": ["..."]
+      "id": "idea-001",
+      "name": "AI-powered deal scoring",
+      "description": "Use LLM to score deals based on thesis fit",
+      "source": "user-request",
+      "added": "2025-11-22"
     }
   ]
 }
 ```
 
-### Key Concepts
+### 4. Disable a Feature (Don't Delete)
 
-1. **Parent Features** - Use `is_parent: true` with `sub_features` array
-2. **Version Scheme** - v0.010, v0.020, etc. (10-increment spacing)
-3. **Dependencies** - Reference feature IDs (e.g., "0.2", "1.1")
-4. **Agent-friendly** - Tasks marked for autonomous execution
+In `spec.json`, add `"enabled": false`:
 
-## Dashboard
+```json
+{
+  "id": "1.5",
+  "name": "Feature to disable",
+  "enabled": false
+}
+```
 
-The dashboard (`koder/dashboard/`) provides:
+## ID Hierarchy
 
-- **Tabs**: Versions | Deferred | Ideas
-- **Version selector** for switching between v0.010-v0.050
-- **Search** across all feature properties
-- **Filters** by priority, phase, risk level
-- **Task status** visualization from progress.json
+```
+Feature:     X.Y       (0.1, 1.3, 2.1)
+Sub-feature: X.Y.Z     (1.3.1, 1.3.2)
+Task:        X.Y.Z     (0.1.1, 0.1.2 under feature 0.1)
+             X.Y.Z.W   (1.3.1.1 under sub-feature 1.3.1)
+```
 
-### Keyboard Shortcuts
+Tasks inherit parent's first two segments: Feature `0.1` → Tasks `0.1.1`, `0.1.2`, etc.
 
-- `/` - Focus search bar
-- `Escape` - Clear search
+## Validation
 
-### Query Parameters
+Run before committing:
 
-- `?show-time-estimates` - Show time/effort badges
-- `?run-tests` - Run in-browser test suite
+```bash
+node koder/scripts/validate-specs.js        # ID format, required fields
+node koder/scripts/validate-dependencies.js # Circular deps, missing refs
+node koder/scripts/validate-integrity.js    # Counts, checksums
+```
 
-## Important Constraints
+## Workflow: Implement a Task
 
-### Spec Modifications
+```bash
+# 1. Check what's ready
+node koder/scripts/next-tasks.js
 
-1. **Specs are frozen** - Once released, only fix typos
-2. **Progress is mutable** - Update task status freely
-3. **Never reuse version numbers** - Versions are immutable
-4. **Use `enabled: false`** to disable features, don't delete
+# 2. Mark as in_progress (edit progress.json)
+# {"tasks": {"0.1.1": "in_progress"}}
 
-### Dashboard Modifications
+# 3. Read acceptance criteria from spec.json
 
-1. **Maintain design language** - Consistent card styling
-2. **Whole card clickable** - No separate expand buttons
-3. **No layout shifts** - Use `display: none/block`
-4. **Preserve keyboard shortcuts**
+# 4. Implement until all criteria met
 
-## Technology Stack
+# 5. Mark as completed (edit progress.json)
+# {"tasks": {"0.1.1": "completed"}}
 
-- **Dashboard:** Vanilla JavaScript, Tailwind CSS, Lucide Icons
-- **Data:** JSON (spec.json, progress.json)
-- **Target Product:** Next.js 14+, Supabase, Vercel
+# 6. Validate
+node koder/scripts/validate-specs.js
+```
+
+## Workflow: Resume Session
+
+```bash
+# What's the current state?
+node koder/scripts/status.js
+
+# Any tasks in_progress?
+cat koder/versions/v0.010/progress.json
+
+# What's next?
+node koder/scripts/next-tasks.js
+```
+
+## Constraints
+
+| DO | DON'T |
+|----|-------|
+| Edit `progress.json` for status | Edit `spec.json` (frozen) |
+| Use `enabled: false` to disable | Delete features/tasks |
+| Reference existing IDs in deps | Create circular dependencies |
+| Follow ID hierarchy | Reuse version numbers |
+| Validate before commit | Skip validation |
+
+## Data Schemas
+
+### spec.json (Top Level)
+
+```json
+{
+  "version": "v0.010",
+  "label": "Core Deal Flow",
+  "estimated_hours": 266,
+  "feature_categories": {
+    "foundation": {
+      "name": "Foundation",
+      "features": [...]
+    }
+  }
+}
+```
+
+### Feature
+
+```json
+{
+  "id": "0.1",
+  "name": "Project Setup",
+  "description": "...",
+  "evaluation": {
+    "business_priority": "Critical",
+    "complexity": "Low",
+    "risk_level": "Low"
+  },
+  "dependencies": [],
+  "tasks": [...]
+}
+```
+
+### Task
+
+```json
+{
+  "id": "0.1.1",
+  "name": "Initialize Next.js project",
+  "description": "...",
+  "time_hours": 2,
+  "agent_friendly": true,
+  "acceptance_criteria": ["..."],
+  "technical_notes": "..."
+}
+```
+
+### progress.json
+
+```json
+{
+  "tasks": {
+    "0.1.1": "completed",
+    "0.1.2": "in_progress"
+  }
+}
+```
+
+Omit pending tasks (default state).
+
+## Quick Reference
+
+| Command | Purpose |
+|---------|---------|
+| `node koder/scripts/status.js` | Current progress overview |
+| `node koder/scripts/next-tasks.js` | Find ready tasks |
+| `node koder/scripts/validate-specs.js` | Validate spec structure |
+| `node koder/scripts/validate-dependencies.js` | Check dependency graph |
+| `node koder/scripts/validate-integrity.js` | Verify counts/checksums |
+
+## Target Stack (for implementation)
+
+- **Framework:** Next.js 14+ (App Router)
+- **Database:** Supabase (PostgreSQL)
+- **Auth:** Supabase Auth
+- **Deployment:** Vercel
+- **Styling:** Tailwind CSS
