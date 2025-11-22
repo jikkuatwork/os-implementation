@@ -56,7 +56,16 @@ function analyzeProgress(spec, progress) {
     agent_friendly: 0,
     needs_review: 0,
     blocked: 0,
-    ready: 0
+    ready: 0,
+    // Phase breakdown
+    ui_total: 0,
+    ui_completed: 0,
+    ui_hours: 0,
+    ui_completed_hours: 0,
+    backend_total: 0,
+    backend_completed: 0,
+    backend_hours: 0,
+    backend_completed_hours: 0
   };
 
   const allTaskIds = new Set();
@@ -72,17 +81,32 @@ function analyzeProgress(spec, progress) {
       stats.total_hours += task.time_hours || 0;
 
       const status = getTaskStatus(task.id, progress);
+      const phase = task.phase || 'backend';
+      const hours = task.time_hours || 0;
+
+      // Track phase stats
+      if (phase === 'ui') {
+        stats.ui_total++;
+        stats.ui_hours += hours;
+      } else {
+        stats.backend_total++;
+        stats.backend_hours += hours;
+      }
 
       if (status === 'completed') {
         stats.completed++;
-        stats.completed_hours += task.time_hours || 0;
+        stats.completed_hours += hours;
         completedTaskIds.add(task.id);
+        if (phase === 'ui') stats.ui_completed++;
+        else stats.backend_completed++;
+        if (phase === 'ui') stats.ui_completed_hours += hours;
+        else stats.backend_completed_hours += hours;
       } else if (status === 'in_progress') {
         stats.in_progress++;
-        stats.remaining_hours += task.time_hours || 0;
+        stats.remaining_hours += hours;
       } else {
         stats.pending++;
-        stats.remaining_hours += task.time_hours || 0;
+        stats.remaining_hours += hours;
       }
 
       if (task.agent_friendly === true) stats.agent_friendly++;
@@ -164,11 +188,23 @@ function main() {
   console.log(`  [${progressBar}] ${formatPercent(stats.completed, stats.total_tasks)}`);
   console.log('');
 
+  console.log('--- PHASE BREAKDOWN ---');
+  console.log(`  UI Phase (mock data):     ${stats.ui_total} tasks, ${formatHours(stats.ui_hours)}`);
+  console.log(`    Completed: ${stats.ui_completed}/${stats.ui_total} (${formatPercent(stats.ui_completed, stats.ui_total)})`);
+  console.log(`  Backend Phase (Supabase): ${stats.backend_total} tasks, ${formatHours(stats.backend_hours)}`);
+  console.log(`    Completed: ${stats.backend_completed}/${stats.backend_total} (${formatPercent(stats.backend_completed, stats.backend_total)})`);
+  console.log('');
+
   console.log('--- AGENT WORKFLOW ---');
   console.log(`  Agent-friendly: ${stats.agent_friendly}/${stats.total_tasks} (${formatPercent(stats.agent_friendly, stats.total_tasks)})`);
   console.log(`  Needs review:   ${stats.needs_review}/${stats.total_tasks}`);
   console.log(`  Ready to start: ${stats.ready} tasks`);
   console.log(`  Blocked:        ${stats.blocked} tasks`);
+  console.log('');
+
+  console.log('--- USAGE ---');
+  console.log('  To see UI-only tasks:      node koder/scripts/next-tasks.js --phase ui');
+  console.log('  To see backend-only tasks: node koder/scripts/next-tasks.js --phase backend');
   console.log('');
 
   console.log('=== END STATUS ===');
