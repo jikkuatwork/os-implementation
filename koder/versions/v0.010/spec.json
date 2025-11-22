@@ -1,7 +1,7 @@
 {
   "version": "v0.010",
   "label": "Core Deal Flow + Portfolio Basics",
-  "estimated_hours": 266,
+  "estimated_hours": 277,
   "feature_categories": {
     "deal_flow": {
       "name": "Deal Flow Engine",
@@ -116,7 +116,7 @@
               "description": "Let startups view and manage their submitted deals",
               "time_hours": 4,
               "dependencies": [
-                "1.1.2",
+                "0.0.3",
                 "0.4.2"
               ],
               "agent_friendly": true,
@@ -187,7 +187,7 @@
               "time_hours": 6,
               "dependencies": [
                 "0.4.2",
-                "1.1.2"
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -472,7 +472,8 @@
               "time_hours": 7,
               "dependencies": [
                 "3.1.3",
-                "0.4.1"
+                "0.4.1",
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -553,6 +554,105 @@
       "name": "Foundation",
       "description": "Core infrastructure required for all features",
       "features": [
+        {
+          "id": "0.0",
+          "name": "Mock Data Infrastructure",
+          "description": "TypeScript types, mock data, and repository abstraction for UI-first development",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "0.5",
+            "complexity": "Low",
+            "order": 0,
+            "business_priority": "Critical",
+            "risk_level": "Low"
+          },
+          "dependencies": [],
+          "tasks": [
+            {
+              "id": "0.0.1",
+              "name": "Generate TypeScript types from database schema",
+              "description": "Create TypeScript interfaces matching the database schema for type-safe development",
+              "time_hours": 2,
+              "dependencies": [],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create types/database.ts with all entity interfaces",
+                "Types for: User, Organization, Deal, Investment, InvestmentRound",
+                "Types for: InvestorProfile, Fund, DealDocument, Notification",
+                "Enum types for deal_status, investment_type, notification_type",
+                "All fields match database schema in artefacts/complete-schema.sql",
+                "Export all types from types/index.ts"
+              ],
+              "technical_notes": "Reference koder/versions/v0.010/artefacts/complete-schema.sql for exact field names and types.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.2",
+              "name": "Create mock data JSON files",
+              "description": "Realistic sample data for all entities to use during UI development",
+              "time_hours": 3,
+              "dependencies": [
+                "0.0.1"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create lib/mock-data/users.json with 5 sample users (2 startups, 2 VCs, 1 admin)",
+                "Create lib/mock-data/organizations.json with 3 orgs (2 startups, 1 VC fund)",
+                "Create lib/mock-data/deals.json with 10 sample deals in various statuses",
+                "Create lib/mock-data/investments.json with 5 sample investments",
+                "Create lib/mock-data/notifications.json with 8 sample notifications",
+                "All data is realistic and internally consistent (foreign keys match)",
+                "Include edge cases: draft deals, rejected deals, large investments"
+              ],
+              "technical_notes": "Use realistic company names and valuations. Ensure referential integrity between files.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.3",
+              "name": "Implement mock data repository layer",
+              "description": "Repository abstraction that can swap between mock data and Supabase",
+              "time_hours": 4,
+              "dependencies": [
+                "0.0.1",
+                "0.0.2"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create lib/repositories/types.ts with repository interfaces",
+                "Create lib/repositories/mock/deals.ts implementing DealsRepository",
+                "Create lib/repositories/mock/investments.ts implementing InvestmentsRepository",
+                "Create lib/repositories/mock/users.ts implementing UsersRepository",
+                "Create lib/repositories/mock/notifications.ts implementing NotificationsRepository",
+                "Create lib/repositories/index.ts that exports mock implementations",
+                "All repository methods return typed data from mock JSON files",
+                "Support basic filtering, sorting, and pagination"
+              ],
+              "technical_notes": "Use async/await pattern even for mock data. This makes the Supabase swap seamless later.",
+              "phase": "ui"
+            },
+            {
+              "id": "0.0.4",
+              "name": "Create mock auth context",
+              "description": "Authentication context for UI development without Supabase Auth",
+              "time_hours": 2,
+              "dependencies": [
+                "0.0.1",
+                "0.0.2"
+              ],
+              "agent_friendly": true,
+              "acceptance_criteria": [
+                "Create contexts/MockAuthContext.tsx with user state",
+                "Provide currentUser, signIn(email), signOut functions",
+                "Store selected user in localStorage for persistence",
+                "Create hooks/useAuth.ts that returns auth context",
+                "Dropdown to switch between mock users during development",
+                "Works with role-based UI (show/hide based on user.role)"
+              ],
+              "technical_notes": "This will be replaced by Supabase Auth context in backend phase. Keep interface compatible.",
+              "phase": "ui"
+            }
+          ]
+        },
         {
           "id": "0.1",
           "name": "Project Setup & Infrastructure",
@@ -1125,7 +1225,8 @@
               "description": "Build the main app shell with sidebar, header, and content area",
               "time_hours": 4,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.0.4"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1393,7 +1494,8 @@
               "description": "Read-only view of investor profile for other features",
               "time_hours": 2,
               "dependencies": [
-                "0.5.1"
+                "0.5.1",
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1664,7 +1766,7 @@
               "description": "Notification dropdown in header with unread count",
               "time_hours": 3,
               "dependencies": [
-                "0.7.4",
+                "0.0.3",
                 "0.4.1"
               ],
               "agent_friendly": true,

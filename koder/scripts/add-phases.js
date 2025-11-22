@@ -17,6 +17,12 @@ const SPEC_PATH = path.resolve(__dirname, '../versions/v0.010/spec.json');
 // Define which tasks are UI-only (can be done with mock data)
 // Everything else defaults to 'backend'
 const UI_TASKS = new Set([
+  // Mock Data Infrastructure (all UI)
+  '0.0.1',  // TypeScript types from schema
+  '0.0.2',  // Mock data JSON files
+  '0.0.3',  // Mock data repository layer
+  '0.0.4',  // Mock auth context
+
   // Project Setup (UI parts)
   '0.1.1',  // Initialize Next.js
   '0.1.2',  // Tailwind + shadcn/ui

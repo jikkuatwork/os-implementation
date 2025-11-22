@@ -116,6 +116,15 @@ function validateTask(task, version, featureId, allIds) {
   if (task.agent_friendly !== undefined && typeof task.agent_friendly !== 'boolean') {
     errors.push(`${context}: agent_friendly must be boolean`);
   }
+
+  // Validate phase field if present
+  if (task.phase !== undefined) {
+    if (task.phase !== 'ui' && task.phase !== 'backend') {
+      errors.push(`${context}: phase must be 'ui' or 'backend', got "${task.phase}"`);
+    }
+  } else {
+    warnings.push(`${context}: Missing "phase" field (should be 'ui' or 'backend')`);
+  }
 }
 
 function validateSpec(version, spec, allIds) {
