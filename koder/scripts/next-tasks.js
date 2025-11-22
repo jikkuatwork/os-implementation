@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+
+/**
+ * next-tasks.js
+ *
+ * Lists tasks ready to start (all dependencies satisfied).
+ * Run from repo root: node koder/scripts/next-tasks.js
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const VERSIONS_DIR = path.resolve(__dirname, '../versions');
+
+function loadIndex() {
+  const indexPath = path.join(VERSIONS_DIR, 'index.json');
+  return JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+}
+
+function loadSpec(version) {
+  const specPath = path.join(VERSIONS_DIR, version, 'spec.json');
+  if (!fs.existsSync(specPath)) return null;
+  return JSON.parse(fs.readFileSync(specPath, 'utf8'));
+}
+
+function loadProgress(version) {
+  const progressPath = path.join(VERSIONS_DIR, version, 'progress.json');
+  if (!fs.existsSync(progressPath)) return { tasks: {} };
+  return JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+}
+
+function extractFeatures(spec) {
+  if (spec.feature_categories) {
+    return Object.values(spec.feature_categories).flatMap(c => c.features || []);
+  } else if (spec.features) {
+    return spec.features;
+  }
+  return [];
+}
+
+function getTaskStatus(taskId, progress) {
+  return progress.tasks[taskId] || 'pending';
+}
+
+function findReadyTasks(spec, progress) {
+  const features = extractFeatures(spec);
+  const completedTasks = new Set();
+  const allTasks = [];
+
+  // First pass: collect completed tasks and all tasks
+  for (const feature of features) {
+    if (!feature.tasks) continue;
+
+    for (const task of feature.tasks) {
+      const status = getTaskStatus(task.id, progress);
+
+      if (status === 'completed') {
+        completedTasks.add(task.id);
+      }
+
+      allTasks.push({
+        ...task,
+        feature_id: feature.id,
+        feature_name: feature.name,
+        status
+      });
+    }
+  }
+
+  // Second pass: find tasks ready to start
+  const readyTasks = [];
+
+  for (const task of allTasks) {
+    if (task.status === 'completed') continue;
+
+    const deps = task.dependencies || [];
+    const allDepsMet = deps.every(d => completedTasks.has(d));
+
+    if (allDepsMet) {
+      readyTasks.push(task);
+    }
+  }
+
+  // Sort by: in_progress first, then by feature order
+  readyTasks.sort((a, b) => {
+    if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
+    if (b.status === 'in_progress' && a.status !== 'in_progress') return 1;
+    return a.id.localeCompare(b.id);
+  });
+
+  return readyTasks;
+}
+
+function formatTask(task) {
+  const agentIcon = task.agent_friendly ? '🤖' : '👤';
+  const statusIcon = task.status === 'in_progress' ? '▶' : '○';
+
+  let output = '';
+  output += `${statusIcon} ${task.id}: ${task.name} ${agentIcon}\n`;
+  output += `   Feature: ${task.feature_name} (${task.feature_id})\n`;
+  output += `   Hours: ${task.time_hours}h\n`;
+
+  if (task.dependencies && task.dependencies.length > 0) {
+    output += `   Deps: ${task.dependencies.join(', ')} ✓\n`;
+  }
+
+  if (task.acceptance_criteria && task.acceptance_criteria.length > 0) {
+    output += `   Criteria:\n`;
+    for (const criterion of task.acceptance_criteria.slice(0, 3)) {
+      output += `     - ${criterion}\n`;
+    }
+    if (task.acceptance_criteria.length > 3) {
+      output += `     ... and ${task.acceptance_criteria.length - 3} more\n`;
+    }
+  }
+
+  return output;
+}
+
+function main() {
+  console.log('=== NEXT TASKS ===\n');
+
+  const index = loadIndex();
+  const currentVersion = index.current;
+
+  console.log(`Version: ${currentVersion}\n`);
+
+  const spec = loadSpec(currentVersion);
+  if (!spec) {
+    console.log(`No spec.json found for ${currentVersion}`);
+    process.exit(1);
+  }
+
+  const progress = loadProgress(currentVersion);
+  const readyTasks = findReadyTasks(spec, progress);
+
+  if (readyTasks.length === 0) {
+    console.log('No tasks ready to start.');
+    console.log('Either all tasks are completed, or remaining tasks have unmet dependencies.');
+    process.exit(0);
+  }
+
+  // Separate in_progress and ready
+  const inProgress = readyTasks.filter(t => t.status === 'in_progress');
+  const ready = readyTasks.filter(t => t.status !== 'in_progress');
+
+  if (inProgress.length > 0) {
+    console.log(`--- IN PROGRESS (${inProgress.length}) ---\n`);
+    for (const task of inProgress) {
+      console.log(formatTask(task));
+    }
+  }
+
+  console.log(`--- READY TO START (${ready.length}) ---\n`);
+
+  // Show first 10 ready tasks
+  const toShow = ready.slice(0, 10);
+  for (const task of toShow) {
+    console.log(formatTask(task));
+  }
+
+  if (ready.length > 10) {
+    console.log(`... and ${ready.length - 10} more tasks ready\n`);
+  }
+
+  // Summary
+  console.log('--- SUMMARY ---');
+  console.log(`  In Progress: ${inProgress.length}`);
+  console.log(`  Ready: ${ready.length}`);
+
+  const agentFriendly = readyTasks.filter(t => t.agent_friendly).length;
+  console.log(`  Agent-friendly: ${agentFriendly}/${readyTasks.length}`);
+
+  const totalHours = readyTasks.reduce((sum, t) => sum + (t.time_hours || 0), 0);
+  console.log(`  Total hours (ready): ${totalHours}h`);
+
+  console.log('\n=== END ===');
+}
+
+main();

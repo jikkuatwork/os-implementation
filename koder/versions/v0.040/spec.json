@@ -1,0 +1,54 @@
+{
+  "version": "v0.040",
+  "label": "Portfolio Management",
+  "estimated_hours": 160,
+  "feature_categories": {
+    "portfolio_management": {
+      "name": "Portfolio Management",
+      "description": "Tools for VCs and investors to track and manage portfolio companies",
+      "features": [
+        {
+          "id": "3.2",
+          "name": "Portfolio Valuation Tracking",
+          "description": "Monitor the current value of portfolio investments",
+          "evaluation": {
+            "effort": "Medium-High",
+            "time_weeks": "2-3",
+            "complexity": "Medium-High",
+            "order": 17,
+            "business_priority": "High",
+            "risk_level": "Medium"
+          },
+          "dependencies": [
+            "3.1"
+          ],
+          "notes": "Valuation calculations, multiple scenarios. Extends investment tracking. Financial calculations, cap table math. Calculations must be accurate",
+          "recommendation": "Include in portfolio management phase. Critical for fund managers.",
+          "recommendation_phase": "v0.040",
+          "enabled": true
+        },
+        {
+          "id": "3.3",
+          "name": "Portfolio Dashboard",
+          "description": "Single view of entire portfolio performance",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2-3",
+            "complexity": "Medium",
+            "order": 18,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "3.1",
+            "3.2"
+          ],
+          "notes": "Aggregation queries, charts, filters. Dashboard + visualizations. Performance optimization for aggregations. Standard dashboard patterns",
+          "recommendation": "Include in portfolio management phase. Ties everything together for VCs.",
+          "recommendation_phase": "v0.040",
+          "enabled": true
+        }
+      ]
+    }
+  }
+}

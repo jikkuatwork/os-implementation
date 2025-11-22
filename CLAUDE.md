@@ -13,15 +13,32 @@ This is a **features specification and visualization tool** for the Onesource pl
 
 ## Development Commands
 
-### Running the Web Application
+### Running the Dashboard (Koder Protocol)
 
 ```bash
-# Serve the web app locally (any static server works)
+# Serve the dashboard from koder/dashboard
+cd koder/dashboard
 python3 -m http.server 8000
-# or
-npx serve
-
 # Open browser to http://localhost:8000
+```
+
+### Validation Scripts
+
+```bash
+# Validate all specs
+node koder/scripts/validate-specs.js
+
+# Check dependency graph
+node koder/scripts/validate-dependencies.js
+
+# Check data integrity
+node koder/scripts/validate-integrity.js
+
+# View progress status
+node koder/scripts/status.js
+
+# Find next tasks to work on
+node koder/scripts/next-tasks.js
 ```
 
 ### Query Features Data
@@ -61,17 +78,25 @@ node query-features.js --summary | head -20
 ### File Structure
 
 ```
-specs/
-├── index.html           # Web app entry point (143 lines, minimal HTML)
-├── app.js              # All application logic (~460 lines)
-├── styles.css          # Custom CSS styles (badges, tooltips, layout)
-├── tailwind.local.js   # Tailwind CSS (398KB, local copy for offline use)
-├── features-evaluation.json  # Main data source (nested structure)
-├── query-features.js   # CLI query tool
-├── docs/               # Product & technical specifications
-├── koder/              # Original requirements & taxonomy
-├── scripts/            # Utility scripts (refactor-json.js)
-└── backups/            # Backup files
+/
+├── koder/                      # Koder Protocol (agent-driven development)
+│   ├── start.md               # Bootstrap entry point for agents
+│   ├── versions/
+│   │   ├── index.json         # Version registry + current pointer
+│   │   ├── v0.010/
+│   │   │   ├── spec.json      # Feature specifications
+│   │   │   ├── progress.json  # Task completion status
+│   │   │   └── artefacts/     # Schema, diagrams, etc.
+│   │   ├── v0.020/
+│   │   └── deferred/
+│   ├── scripts/               # Validation and utility scripts
+│   ├── dashboard/             # Web-based spec viewer
+│   ├── docs/                  # Protocol documentation
+│   └── plans/                 # Implementation plans
+├── docs/                      # Product specifications
+├── query-features.js          # CLI query tool (legacy)
+├── features-evaluation.json   # Master data (legacy - use koder/versions/)
+└── backups/                   # Backup files
 ```
 
 ### Data Structure - features-evaluation.json

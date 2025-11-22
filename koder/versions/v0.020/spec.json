@@ -1,0 +1,114 @@
+{
+  "version": "v0.020",
+  "label": "AI & Insights",
+  "estimated_hours": 160,
+  "feature_categories": {
+    "deal_flow": {
+      "name": "Deal Flow Engine",
+      "description": "Features for collecting, evaluating, and classifying startup applications",
+      "features": [
+        {
+          "id": "1.3",
+          "name": "Automated Deal Classification (Taxonomy)",
+          "description": "AI-powered classification of startups across multiple dimensions using LLM",
+          "is_parent": true,
+          "sub_features": [
+            {
+              "id": "1.3.1",
+              "name": "AI Classification Engine",
+              "description": "Core LLM-based classification across industries, business models, revenue models, technologies, and funding stage",
+              "evaluation": {
+                "effort": "High",
+                "time_weeks": "3-4",
+                "complexity": "High",
+                "order": 3,
+                "business_priority": "High",
+                "risk_level": "Medium"
+              },
+              "dependencies": [
+                "1.1",
+                "0.6"
+              ],
+              "notes": "Use taxonomy.json structure for classification. LLM prompt engineering with examples. Multi-label classification with confidence scores. Store classifications in startup_classifications table. Initial accuracy target: 75-80%, improve over time with feedback.",
+              "recommendation": "The core AI engine. Use GPT-4 or Claude for best accuracy, can downgrade to GPT-3.5 if cost is concern. Implement caching to avoid re-classifying unchanged pitch decks.",
+              "recommendation_phase": "v0.020"
+            },
+            {
+              "id": "1.3.2",
+              "name": "Lens Manual Review (Investigate VC)",
+              "description": "Intermediary step for Investigate VC to review and adjust AI classifications before finalization",
+              "evaluation": {
+                "effort": "Low",
+                "time_weeks": "1",
+                "complexity": "Low",
+                "order": 4,
+                "business_priority": "High",
+                "risk_level": "Low"
+              },
+              "dependencies": [
+                "1.3.1"
+              ],
+              "notes": "Investigate VC-specific feature. Shows AI suggestions with confidence scores. Allows manual override/adjustment. Approve/reject workflow. Can be bypassed by other funds (auto-approve setting). Temporary feature until AI confidence increases. UI: side-by-side view of AI suggestions vs manual selection.",
+              "recommendation": "Build as toggleable feature. Configuration per fund: require_manual_review (boolean). Investigate VC sets to true, others set to false. This satisfies the 'Lens' requirement without forcing all customers to use it.",
+              "recommendation_phase": "v0.020"
+            }
+          ],
+          "evaluation": {
+            "business_priority": "High",
+            "has_sub_features": true
+          },
+          "recommendation_phase": "v0.020",
+          "dependencies": [],
+          "enabled": true
+        },
+        {
+          "id": "1.6",
+          "name": "Investor Theme Alignment",
+          "description": "Match startups with investors whose thesis they fit",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2",
+            "complexity": "Medium",
+            "order": 5,
+            "business_priority": "High",
+            "risk_level": "Low-Medium"
+          },
+          "dependencies": [
+            "1.3.1",
+            "0.5"
+          ],
+          "notes": "Matching algorithm, scoring logic. Algorithmic matching, potentially LLM-assisted",
+          "recommendation": "Include in MVP. Relatively straightforward and high value for filtering deal flow.",
+          "recommendation_phase": "v0.020",
+          "enabled": true
+        },
+        {
+          "id": "1.10",
+          "name": "Pitch Deck Quality Assessment",
+          "description": "Evaluate pitch deck completeness and provide improvement suggestions",
+          "evaluation": {
+            "effort": "Medium-High",
+            "time_weeks": "2-3",
+            "complexity": "Medium-High",
+            "order": 4,
+            "business_priority": "High",
+            "risk_level": "Medium"
+          },
+          "dependencies": [
+            "0.6",
+            "1.3.1"
+          ],
+          "notes": "Document analysis, section detection, feedback generation. Overlaps with classification work. Helps both investors and startups. Semantic group: Advanced Startup Analysis.",
+          "recommendation": "Include in MVP. Helps investors quickly assess applications and helps startups improve. Can start simple and enhance over time.",
+          "recommendation_phase": "v0.020",
+          "semantic_group": "Advanced Startup Analysis",
+          "related_features": [
+            "1.9",
+            "1.11"
+          ],
+          "enabled": true
+        }
+      ]
+    }
+  }
+}

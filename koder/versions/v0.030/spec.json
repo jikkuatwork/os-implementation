@@ -1,0 +1,87 @@
+{
+  "version": "v0.030",
+  "label": "Startup Dashboard",
+  "estimated_hours": 80,
+  "feature_categories": {
+    "startup_dashboard": {
+      "name": "Startup Dashboard",
+      "description": "Tools for startups to track performance and communicate with investors",
+      "features": [
+        {
+          "id": "2.2",
+          "name": "Monthly Investor Reporting",
+          "description": "Streamline the monthly update process to investors",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "2",
+            "complexity": "Medium",
+            "order": 13,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "2.1.1"
+          ],
+          "notes": "Template system, PDF generation, email delivery. Report builder + distribution. Standard functionality",
+          "recommendation": "Include in same phase as KPI tracking. High value for startup users.",
+          "recommendation_phase": "v0.030",
+          "enabled": true
+        },
+        {
+          "id": "2.1",
+          "name": "KPI & Metrics Tracking",
+          "description": "Comprehensive system for startups to track and report key performance indicators",
+          "is_parent": true,
+          "sub_features": [
+            {
+              "id": "2.1.1",
+              "name": "Standard KPI Tracking",
+              "description": "Track essential financial and growth metrics all investors expect",
+              "evaluation": {
+                "effort": "Medium",
+                "time_weeks": "2-3",
+                "complexity": "Medium",
+                "order": 11,
+                "business_priority": "High",
+                "risk_level": "Low"
+              },
+              "dependencies": [
+                "1.1",
+                "0.2"
+              ],
+              "notes": "Forms, validation, storage, charts. Time-series data, chart libraries. Well-understood problem",
+              "recommendation": "Phase 2 priority after core deal flow. Essential for startup retention and investor value.",
+              "recommendation_phase": "v0.030"
+            },
+            {
+              "id": "2.1.2",
+              "name": "Custom KPI Definition",
+              "description": "Allow startups to track metrics specific to their business model",
+              "evaluation": {
+                "effort": "Low-Medium",
+                "time_weeks": "1",
+                "complexity": "Low-Medium",
+                "order": 12,
+                "business_priority": "Medium",
+                "risk_level": "Low"
+              },
+              "dependencies": [
+                "2.1.1"
+              ],
+              "notes": "Extends standard KPI system. Incremental to 2.1.1. Dynamic schema, JSON storage",
+              "recommendation": "Include with standard KPIs. Small effort for significant flexibility.",
+              "recommendation_phase": "v0.030"
+            }
+          ],
+          "evaluation": {
+            "business_priority": "High",
+            "has_sub_features": true
+          },
+          "recommendation_phase": "v0.030",
+          "dependencies": [],
+          "enabled": true
+        }
+      ]
+    }
+  }
+}
