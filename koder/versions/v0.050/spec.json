@@ -1,0 +1,160 @@
+{
+  "version": "v0.050",
+  "label": "Enhancements",
+  "estimated_hours": 360,
+  "feature_categories": {
+    "deal_flow": {
+      "name": "Deal Flow Engine",
+      "description": "Features for collecting, evaluating, and classifying startup applications",
+      "features": [
+        {
+          "id": "1.2",
+          "name": "Antler-Specific Deal Flow",
+          "description": "Specialized workflow for Antler portfolio companies with verification requirements",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "1",
+            "complexity": "Low",
+            "order": 6,
+            "business_priority": "High",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.1"
+          ],
+          "notes": "Conditional workflow on top of base system. Specifically mentioned in requirements with 'High' priority",
+          "recommendation": "Build after core deal flow is proven. Important for Antler partnership but not blocking other features.",
+          "recommendation_phase": "v0.050",
+          "enabled": true
+        },
+        {
+          "id": "1.4",
+          "name": "Startup Feedback Loop (Taxonomy)",
+          "description": "Allow startups to review and suggest corrections to their classifications",
+          "evaluation": {
+            "effort": "Low",
+            "time_weeks": "1",
+            "complexity": "Low",
+            "order": 7,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.3"
+          ],
+          "notes": "Simple UI for review and feedback. CRUD operations on classifications",
+          "recommendation": "Include in same phase as classification but can be simplified for v1. Focus on collection, not immediate model improvement.",
+          "recommendation_phase": "v0.050",
+          "enabled": true
+        },
+        {
+          "id": "1.7",
+          "name": "Alternative Investor Suggestions",
+          "description": "Suggest better-fit investors for startups that don't match current fund",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-2",
+            "complexity": "Medium",
+            "order": 10,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.6",
+            "0.5"
+          ],
+          "notes": "Investor database + matching algorithm. Can reuse alignment logic from 1.6. Network effects require investor database",
+          "recommendation": "v2 feature. Requires critical mass of investor profiles to be valuable. Can manually suggest alternatives in v1.",
+          "recommendation_phase": "v0.050",
+          "enabled": true
+        },
+        {
+          "id": "1.11",
+          "name": "Fundraising Round Benchmarking",
+          "description": "Compare startup's valuation and terms against market benchmarks",
+          "evaluation": {
+            "effort": "High",
+            "time_weeks": "3-4",
+            "complexity": "High",
+            "order": 9,
+            "business_priority": "High",
+            "risk_level": "Medium-High"
+          },
+          "dependencies": [
+            "1.1",
+            "3.1"
+          ],
+          "external_dependencies": [
+            "Crunchbase or PitchBook subscription",
+            "Market benchmark data API"
+          ],
+          "notes": "Data sourcing, integration, statistical analysis. Data quality, normalization, statistical methods. Data availability and cost uncertain. Requires Crunchbase/PitchBook subscription. Semantic group: Advanced Startup Analysis.",
+          "recommendation": "High value but can wait for v2. Focus MVP on core deal flow. Benchmark data may be expensive or hard to source.",
+          "recommendation_phase": "v0.050",
+          "semantic_group": "Advanced Startup Analysis",
+          "related_features": [
+            "1.9",
+            "1.10"
+          ],
+          "enabled": true
+        }
+      ]
+    },
+    "startup_dashboard": {
+      "name": "Startup Dashboard",
+      "description": "Tools for startups to track performance and communicate with investors",
+      "features": [
+        {
+          "id": "2.3",
+          "name": "Startup Benchmarking",
+          "description": "Help startups understand how they compare to peers",
+          "evaluation": {
+            "effort": "Medium",
+            "time_weeks": "1-2",
+            "complexity": "Medium",
+            "order": 14,
+            "business_priority": "Medium",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "2.1.1",
+            "1.11"
+          ],
+          "notes": "Reuses benchmark data from 1.11. Comparison logic + UI. Statistical comparisons. Marked as '<IMP>' (important?) in requirements",
+          "recommendation": "Include if fundraising benchmarking (1.11) is built. Otherwise defer to v2.",
+          "recommendation_phase": "v0.050",
+          "enabled": true
+        }
+      ]
+    },
+    "future_opportunities": {
+      "name": "Future Opportunities",
+      "description": "Valuable additions not prioritized in initial roadmap",
+      "features": [
+        {
+          "id": "4.2",
+          "name": "Domain Property Scoring",
+          "description": "Evaluate quality of startup's digital presence and domain assets",
+          "evaluation": {
+            "effort": "Low-Medium",
+            "time_weeks": "2-3",
+            "complexity": "Low-Medium",
+            "order": 19,
+            "business_priority": "Low",
+            "risk_level": "Low"
+          },
+          "dependencies": [
+            "1.1"
+          ],
+          "external_dependencies": [
+            "Domain/SEO data APIs (Moz, SEMrush, etc.)"
+          ],
+          "notes": "API integrations for domain/SEO data. Extends existing social media scoring. API integration, scoring algorithm. Straightforward APIs. LinkedIn/Twitter scoring already exists",
+          "recommendation": "v2 feature. Quick win if time permits. Mentioned that LinkedIn/Twitter scoring already exists, so this extends that work.",
+          "recommendation_phase": "v0.050",
+          "enabled": true
+        }
+      ]
+    }
+  }
+}

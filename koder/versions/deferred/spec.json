@@ -1,0 +1,43 @@
+{
+  "version": "deferred",
+  "label": "Future / Low Priority",
+  "estimated_hours": null,
+  "description": "Features not scheduled for initial phases, pending business validation or technical feasibility",
+  "features": [
+    {
+      "id": "1.9",
+      "name": "Team Skill Mapping",
+      "reason": "Requires LinkedIn API access which may be restricted. Manual team entry is acceptable for MVP.",
+      "reconsider_when": "After v0.040 if investors specifically request automated skill analysis",
+      "enabled": true
+    },
+    {
+      "id": "2.4",
+      "name": "Accounting Integration (QuickBooks/Xero)",
+      "reason": "Very high complexity and risk. OAuth maintenance, data normalization across platforms is ongoing burden.",
+      "reconsider_when": "After v0.050 if multiple customers request it and are willing to pay premium",
+      "enabled": true
+    },
+    {
+      "id": "3.4",
+      "name": "AI Company Intelligence",
+      "reason": "Web scraping is brittle. Manual company entry is acceptable initially.",
+      "reconsider_when": "After portfolio management is stable and customers request automation",
+      "enabled": true
+    },
+    {
+      "id": "4.1",
+      "name": "IP Review Module",
+      "reason": "Requires specialized legal/patent expertise. Very niche use case.",
+      "reconsider_when": "If deep tech/biotech funds become major customer segment",
+      "enabled": true
+    },
+    {
+      "id": "4.3",
+      "name": "AI-Generated Pitch Materials",
+      "reason": "Quality expectations will be extremely high. Complex design + AI generation.",
+      "reconsider_when": "Consider partnership with Pitch or Beautiful.ai instead of building",
+      "enabled": true
+    }
+  ]
+}

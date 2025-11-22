@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onesource - Features Overview</title>
+
+    <!-- Tailwind CSS -->
+    <script src="./tailwind.local.js"></script>
+    <script>
+        // Tailwind configuration
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', 'sans-serif'],
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="box" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Onesource</h1>
+                        <p class="text-sm text-gray-500">Features Overview</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Version Selector -->
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="git-branch" class="w-4 h-4 text-violet-500"></i>
+                        <select id="filter-version" class="text-sm font-medium border-violet-200 rounded-lg focus:ring-2 focus:ring-violet-500 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 cursor-pointer">
+                            <!-- Populated by JavaScript -->
+                        </select>
+                    </div>
+                    <div class="h-4 w-px bg-gray-200"></div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span id="feature-count">0 features</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span id="progress-summary"></span>
+                    </div>
+                    <button id="expand-all" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-violet-600 hover:bg-violet-50 rounded-lg transition-colors">
+                        <i data-lucide="expand" class="w-4 h-4"></i>
+                        Expand All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="bg-white border-b border-gray-200 sticky top-[73px] z-40 shadow-sm backdrop-blur-sm bg-white/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center gap-4 flex-wrap">
+                <!-- Search -->
+                <div class="relative flex-1 min-w-[240px]">
+                    <input
+                        type="text"
+                        id="filter-search"
+                        placeholder="Search features, IDs, dependencies... (Press / to focus)"
+                        class="w-full text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-4 py-2 bg-gray-50 hover:bg-white transition-colors shadow-sm"
+                    />
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+
+                <!-- Filters Group -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Priority Filter -->
+                    <div class="relative">
+                        <select id="filter-priority" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Priorities</option>
+                            <option value="Critical">Critical</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Phase Filter -->
+                    <div class="relative">
+                        <select id="filter-phase" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Versions</option>
+                            <option value="v0.010">v0.010 - Core Deal Flow</option>
+                            <option value="v0.020">v0.020 - AI & Insights</option>
+                            <option value="v0.030">v0.030 - Startup Dashboard</option>
+                            <option value="v0.040">v0.040 - Portfolio Management</option>
+                            <option value="v0.050">v0.050 - Enhancements</option>
+                            <option value="Deferred">Deferred</option>
+                        </select>
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Risk Filter -->
+                    <div class="relative">
+                        <select id="filter-risk" class="text-sm border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent pl-9 pr-8 py-2 bg-gray-50 hover:bg-white transition-colors appearance-none cursor-pointer shadow-sm">
+                            <option value="">All Risk Levels</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Clear Button -->
+                <button id="clear-filters" class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors ml-auto">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="features-container" class="space-y-4">
+            <!-- Features will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Loading State -->
+    <div id="loading" class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600"></div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="./app.js"></script>
+</body>
+</html>
