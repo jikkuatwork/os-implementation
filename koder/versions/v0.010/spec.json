@@ -229,7 +229,8 @@
               "time_hours": 8,
               "dependencies": [
                 "1.8.1",
-                "0.6.4"
+                "0.6.4",
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1416,7 +1417,7 @@
               "time_hours": 5,
               "dependencies": [
                 "0.4.3",
-                "0.2.5"
+                "0.0.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
