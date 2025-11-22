@@ -12,6 +12,7 @@ let showTimeEstimates = false;
 let versionsIndex = null;
 let currentVersion = null;
 let progressData = { tasks: {} };
+let currentTab = 'versions'; // 'versions', 'deferred', 'ideas'
 
 // Check query string for show-time-estimates
 const urlParams = new URLSearchParams(window.location.search);
@@ -59,6 +60,63 @@ async function loadProgress(version) {
         // Progress file doesn't exist
     }
     return { tasks: {} };
+}
+
+// Get versions filtered by type
+function getVersionsByType(type) {
+    if (!versionsIndex) return [];
+
+    if (type === 'versions') {
+        // Return actual versioned releases (v0.XXX format)
+        return versionsIndex.versions.filter(v => /^v\d+\.\d+/.test(v));
+    } else if (type === 'deferred') {
+        return ['deferred'];
+    } else if (type === 'ideas') {
+        return ['ideas'];
+    }
+    return [];
+}
+
+// Switch tab
+window.switchTab = async function(tab) {
+    currentTab = tab;
+
+    // Update tab button styles
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'border-violet-500', 'text-violet-600');
+        btn.classList.add('border-transparent', 'text-gray-500');
+    });
+
+    const activeBtn = document.getElementById(`tab-${tab}`);
+    if (activeBtn) {
+        activeBtn.classList.add('active', 'border-violet-500', 'text-violet-600');
+        activeBtn.classList.remove('border-transparent', 'text-gray-500');
+    }
+
+    // Show/hide version selector (only for versions tab)
+    const versionSelector = document.getElementById('version-selector-container');
+    if (versionSelector) {
+        versionSelector.style.display = tab === 'versions' ? 'flex' : 'none';
+    }
+
+    // Update version dropdown and load appropriate version
+    if (tab === 'versions') {
+        populateVersionSelector();
+        // Load current version (or first available)
+        const versions = getVersionsByType('versions');
+        if (versions.length > 0) {
+            const targetVersion = versionsIndex.current && versions.includes(versionsIndex.current)
+                ? versionsIndex.current
+                : versions[0];
+            await switchVersion(targetVersion);
+        }
+    } else if (tab === 'deferred') {
+        await switchVersion('deferred');
+    } else if (tab === 'ideas') {
+        await switchVersion('ideas');
+    }
+
+    lucide.createIcons();
 }
 
 // Switch to a different version
@@ -126,6 +184,16 @@ function flattenFeatures() {
                 category_key: 'deferred',
                 category_name: 'Deferred',
                 category_description: 'Features deferred for future consideration'
+            });
+        });
+    } else if (featuresData.items) {
+        // Ideas version has items array
+        featuresData.items.forEach(item => {
+            allFeatures.push({
+                ...item,
+                category_key: 'ideas',
+                category_name: 'Ideas',
+                category_description: 'Raw concepts and exploration for future consideration'
             });
         });
     }
@@ -197,13 +265,14 @@ async function loadFeatures() {
     }
 }
 
-// Populate version dropdown
+// Populate version dropdown (only shows actual versions, not deferred/ideas)
 function populateVersionSelector() {
     const selector = document.getElementById('filter-version');
     if (!selector || !versionsIndex) return;
 
     selector.innerHTML = '';
-    versionsIndex.versions.forEach(version => {
+    const versions = getVersionsByType('versions');
+    versions.forEach(version => {
         const option = document.createElement('option');
         option.value = version;
         option.textContent = version;
@@ -285,6 +354,26 @@ function displayFeatures(filters = {}) {
             };
             const categoryCard = createCategoryCard('deferred', deferredCategory, features);
             container.appendChild(categoryCard);
+        } else {
+            container.appendChild(createEmptyState('deferred'));
+        }
+    } else if (featuresData.items !== undefined) {
+        // Ideas version has items array
+        let items = featuresData.items || [];
+
+        if (filters.search) {
+            items = items.filter(f => matchesSearch(f, filters.search));
+        }
+
+        if (items.length > 0) {
+            const ideasCategory = {
+                name: 'Ideas & Exploration',
+                description: featuresData.description || 'Raw concepts and exploration for future consideration'
+            };
+            const categoryCard = createCategoryCard('ideas', ideasCategory, items);
+            container.appendChild(categoryCard);
+        } else {
+            container.appendChild(createEmptyState('ideas'));
         }
     }
 
@@ -296,6 +385,41 @@ function displayFeatures(filters = {}) {
     }
 
     lucide.createIcons();
+}
+
+// Create empty state display
+function createEmptyState(type) {
+    const card = document.createElement('div');
+    card.className = 'bg-white rounded-xl border border-gray-200 p-8 text-center';
+
+    const configs = {
+        ideas: {
+            icon: 'lightbulb',
+            title: 'No Ideas Yet',
+            description: 'Ideas are raw concepts and explorations. Add your first idea to start building the pipeline.',
+            color: 'yellow'
+        },
+        deferred: {
+            icon: 'pause-circle',
+            title: 'No Deferred Features',
+            description: 'Features that are evaluated but not yet scheduled will appear here.',
+            color: 'amber'
+        }
+    };
+
+    const config = configs[type] || configs.ideas;
+
+    card.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-8">
+            <div class="w-16 h-16 bg-${config.color}-100 rounded-full flex items-center justify-center mb-4">
+                <i data-lucide="${config.icon}" class="w-8 h-8 text-${config.color}-500"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">${config.title}</h3>
+            <p class="text-sm text-gray-600 max-w-md">${config.description}</p>
+        </div>
+    `;
+
+    return card;
 }
 
 function createCategoryCard(catKey, category, features) {

@@ -48,14 +48,6 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
-                    <!-- Version Selector -->
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="git-branch" class="w-4 h-4 text-violet-500"></i>
-                        <select id="filter-version" class="text-sm font-medium border-violet-200 rounded-lg focus:ring-2 focus:ring-violet-500 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 cursor-pointer">
-                            <!-- Populated by JavaScript -->
-                        </select>
-                    </div>
-                    <div class="h-4 w-px bg-gray-200"></div>
                     <div class="flex items-center gap-2 text-sm text-gray-600">
                         <i data-lucide="layers" class="w-4 h-4"></i>
                         <span id="feature-count">0 features</span>
@@ -68,6 +60,27 @@
                         <i data-lucide="expand" class="w-4 h-4"></i>
                         Expand All
                     </button>
+                </div>
+            </div>
+            <!-- Tabs Navigation -->
+            <div class="flex items-center gap-1 mt-4 border-b border-gray-200 -mb-4">
+                <button id="tab-versions" class="tab-btn active flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-violet-500 text-violet-600 -mb-px" onclick="switchTab('versions')">
+                    <i data-lucide="git-branch" class="w-4 h-4"></i>
+                    Versions
+                </button>
+                <button id="tab-deferred" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 -mb-px" onclick="switchTab('deferred')">
+                    <i data-lucide="pause-circle" class="w-4 h-4"></i>
+                    Deferred
+                </button>
+                <button id="tab-ideas" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 -mb-px" onclick="switchTab('ideas')">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    Ideas
+                </button>
+                <!-- Version Selector (only visible on versions tab) -->
+                <div id="version-selector-container" class="flex items-center gap-2 ml-auto">
+                    <select id="filter-version" class="text-sm font-medium border-violet-200 rounded-lg focus:ring-2 focus:ring-violet-500 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 cursor-pointer">
+                        <!-- Populated by JavaScript -->
+                    </select>
                 </div>
             </div>
         </div>

@@ -33,10 +33,30 @@ function collectAllIds(specs) {
     const features = extractFeatures(spec);
     for (const feature of features) {
       ids.set(feature.id, version);
+
+      // Also collect sub_feature IDs
+      if (feature.sub_features) {
+        for (const subFeature of feature.sub_features) {
+          ids.set(subFeature.id, version);
+          if (subFeature.tasks) {
+            for (const task of subFeature.tasks) {
+              ids.set(task.id, version);
+            }
+          }
+        }
+      }
+
       if (feature.tasks) {
         for (const task of feature.tasks) {
           ids.set(task.id, version);
         }
+      }
+    }
+
+    // Also handle items array (for ideas)
+    if (spec.items) {
+      for (const item of spec.items) {
+        ids.set(item.id, version);
       }
     }
   }

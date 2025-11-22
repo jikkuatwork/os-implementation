@@ -41,62 +41,80 @@ function extractFeatures(spec) {
   return [];
 }
 
+function validateTasks(tasks, version, stats) {
+  for (const task of tasks) {
+    stats.taskCount++;
+
+    // Validate task has time_hours
+    if (typeof task.time_hours !== 'number') {
+      errors.push(`[${version}] Task ${task.id}: time_hours must be a number`);
+    } else {
+      stats.totalHours += task.time_hours;
+    }
+
+    // Count agent-friendly
+    if (task.agent_friendly === true) stats.agentFriendly++;
+    if (task.agent_friendly === false) stats.needsReview++;
+
+    // Check acceptance criteria
+    if (!task.acceptance_criteria || task.acceptance_criteria.length === 0) {
+      warnings.push(`[${version}] Task ${task.id}: No acceptance criteria`);
+    }
+  }
+}
+
+function validateFeatureRecursive(feature, version, stats) {
+  // Check feature has expected structure
+  if (!feature.id || !feature.name) {
+    errors.push(`[${version}] Feature missing id or name`);
+  }
+
+  // Handle sub_features recursively
+  if (feature.sub_features && Array.isArray(feature.sub_features)) {
+    for (const subFeature of feature.sub_features) {
+      validateFeatureRecursive(subFeature, version, stats);
+    }
+  }
+
+  // Validate tasks
+  if (feature.tasks && Array.isArray(feature.tasks)) {
+    validateTasks(feature.tasks, version, stats);
+  }
+}
+
 function validateSpec(version, spec) {
   console.log(`\n${version}:`);
 
   const features = extractFeatures(spec);
-  let taskCount = 0;
-  let totalHours = 0;
-  let agentFriendly = 0;
-  let needsReview = 0;
+  const stats = {
+    taskCount: 0,
+    totalHours: 0,
+    agentFriendly: 0,
+    needsReview: 0
+  };
 
   for (const feature of features) {
-    // Check feature has expected structure
-    if (!feature.id || !feature.name) {
-      errors.push(`[${version}] Feature missing id or name`);
-    }
-
-    if (feature.tasks && Array.isArray(feature.tasks)) {
-      taskCount += feature.tasks.length;
-
-      for (const task of feature.tasks) {
-        // Validate task has time_hours
-        if (typeof task.time_hours !== 'number') {
-          errors.push(`[${version}] Task ${task.id}: time_hours must be a number`);
-        } else {
-          totalHours += task.time_hours;
-        }
-
-        // Count agent-friendly
-        if (task.agent_friendly === true) agentFriendly++;
-        if (task.agent_friendly === false) needsReview++;
-
-        // Check acceptance criteria
-        if (!task.acceptance_criteria || task.acceptance_criteria.length === 0) {
-          warnings.push(`[${version}] Task ${task.id}: No acceptance criteria`);
-        }
-      }
-    }
+    validateFeatureRecursive(feature, version, stats);
   }
 
   const checksum = computeChecksum(spec);
 
   console.log(`  Features: ${features.length}`);
-  console.log(`  Tasks: ${taskCount}`);
-  console.log(`  Hours: ${totalHours}`);
-  if (taskCount > 0) {
-    console.log(`  Agent-friendly: ${agentFriendly}/${taskCount} (${Math.round(agentFriendly/taskCount*100)}%)`);
+  console.log(`  Tasks: ${stats.taskCount}`);
+  console.log(`  Hours: ${stats.totalHours}`);
+  if (stats.taskCount > 0) {
+    console.log(`  Agent-friendly: ${stats.agentFriendly}/${stats.taskCount} (${Math.round(stats.agentFriendly/stats.taskCount*100)}%)`);
   }
   console.log(`  Checksum: ${checksum}`);
 
   // Validate estimated_hours matches computed
-  if (spec.estimated_hours && taskCount > 0) {
-    if (Math.abs(spec.estimated_hours - totalHours) > 1) {
-      warnings.push(`[${version}] estimated_hours (${spec.estimated_hours}) differs from computed (${totalHours})`);
+  if (spec.estimated_hours && stats.taskCount > 0) {
+    if (Math.abs(spec.estimated_hours - stats.totalHours) > 1) {
+      warnings.push(`[${version}] estimated_hours (${spec.estimated_hours}) differs from computed (${stats.totalHours})`);
     }
   }
 
-  return { features: features.length, tasks: taskCount, hours: totalHours, checksum };
+  return { features: features.length, tasks: stats.taskCount, hours: stats.totalHours, checksum };
 }
 
 function main() {

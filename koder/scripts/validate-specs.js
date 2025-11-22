@@ -74,6 +74,13 @@ function validateFeature(feature, version, allIds) {
     allIds.add(feature.id);
   }
 
+  // Validate sub_features if present (parent features)
+  if (feature.sub_features && Array.isArray(feature.sub_features)) {
+    for (const subFeature of feature.sub_features) {
+      validateFeature(subFeature, version, allIds);
+    }
+  }
+
   // Validate tasks if present
   if (feature.tasks && Array.isArray(feature.tasks)) {
     for (const task of feature.tasks) {
@@ -135,6 +142,17 @@ function validateSpec(version, spec, allIds) {
     // Deferred has flat features array
     for (const feature of spec.features) {
       validateFeature(feature, version, allIds);
+    }
+  } else if (spec.items && Array.isArray(spec.items)) {
+    // Ideas has items array (can be empty)
+    for (const item of spec.items) {
+      if (item.id) {
+        if (allIds.has(item.id)) {
+          errors.push(`[${version}]: Duplicate item ID "${item.id}"`);
+        } else {
+          allIds.add(item.id);
+        }
+      }
     }
   }
 }
