@@ -1,246 +1,148 @@
-# Onesource Documentation
+# OneSource
 
-This directory contains comprehensive specifications and planning documents for the Onesource platform.
+A deal flow and portfolio management platform for venture capital investors.
 
-## Documents
+--------------------------------------------------------------------------------
 
-### 📄 Core Specifications
+## Quick Start
 
-1. **[01-feature-specification.md](./01-feature-specification.md)**
-   - User-friendly feature descriptions (no technical jargon)
-   - What gets built and why
-   - User journeys and success metrics
-   - Competitive differentiation
-
-2. **[02-technical-implementation-plan.md](./02-technical-implementation-plan.md)**
-   - Technical architecture and technology stack
-   - Database schema design
-   - Implementation phases with timelines
-   - Resource requirements and team composition
-   - Risk assessment and mitigation strategies
-
-3. **[03-feature-evaluation-matrix.md](./03-feature-evaluation-matrix.md)**
-   - Feature-by-feature analysis
-   - Effort, time, complexity, and priority ratings
-   - Risk vs. value matrix
-   - Recommended implementation sequence
-
-### 📊 Structured Data
-
-4. **[features-evaluation.json](./features-evaluation.json)**
-   - Machine-readable version of feature evaluation
-   - Queryable data structure for programmatic use
-   - Can be used for building dashboards, filtering, reporting
-
-### 🛠️ Utility Scripts
-
-5. **[query-features.js](./query-features.js)**
-   - Command-line tool to query the feature data
-   - See usage examples below
-
-### 📁 Source Documents
-
-- **[koder/docs/brain-dump.csv](./koder/docs/brain-dump.csv)** - Original requirements
-- **[koder/docs/taxonomy.json](./koder/docs/taxonomy.json)** - Startup classification taxonomy
-
----
-
-## Quick Reference
-
-### MVP Timeline
-
-**Total Duration:** ~31 weeks (7-8 months) sequential, or ~20-24 weeks (5-6 months) with parallel development
-
-| Phase | Duration | Focus |
-|-------|----------|-------|
-| Phase 1 | 16 weeks | Foundation + Core Deal Flow + Investment Tracking |
-| Phase 2 | 8 weeks | AI Classification & Insights |
-| Phase 3 | 5 weeks | Startup Dashboard & KPIs |
-| Phase 4 | 5 weeks | Portfolio Management |
-
-### Critical Features (Must Have)
-
-- ✅ Universal Deal Submission (1.1)
-- ✅ Investment Entry Tracking (3.1.2)
-- ✅ AI Classification (1.3) - marked "ASAP"
-- ✅ Pitch Deck Assessment (1.5.2)
-- ✅ Investor Theme Alignment (1.6)
-- ✅ KPI Tracking (2.1.1)
-- ✅ Monthly Reporting (2.2)
-- ✅ Portfolio Valuation (3.2)
-- ✅ Portfolio Dashboard (3.3)
-
-### Features to Defer or Cut
-
-- 🔴 Accounting Integration (2.1.3) - Too complex
-- 🔴 Team Skill Mapping (1.5.1) - Medium value, high effort
-- 🔴 AI Company Intelligence (3.1.1) - Can start manual
-- 🔴 IP Review Module (4.1) - Very specialized
-- 🔴 AI-Generated Presentations (4.3) - Too complex
-
----
-
-## Using the Query Tool
-
-### Installation
-
-No installation needed! Just make sure you have Node.js installed, then run:
+**For LLM agents**: See [CLAUDE.md](./CLAUDE.md) for detailed instructions.
 
 ```bash
-chmod +x query-features.js
+# Check project status
+node koder/scripts/status.js
+
+# Find tasks to work on (UI-first development)
+node koder/scripts/next-tasks.js --phase ui
+
+# Read a specific task's requirements
+cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "0.0.1")'
 ```
 
-### Usage Examples
+--------------------------------------------------------------------------------
 
-**Show all features in MVP Phase 1:**
-```bash
-node query-features.js --phase "MVP Phase 1"
+## What is OneSource?
+
+OneSource helps VCs manage their investment workflow:
+
+| Module              | Purpose                                        |
+|---------------------|------------------------------------------------|
+| Deal Flow Engine    | Collect, evaluate, and classify startup deals  |
+| Investment Tracking | Record and manage portfolio investments        |
+| Startup Dashboard   | Portfolio company metrics and reporting        |
+| AI Classification   | Automated deal analysis and thesis matching    |
+
+--------------------------------------------------------------------------------
+
+## Project Structure
+
+```
+os-specs/
+├── koder/                      # Specification system
+│   ├── versions/
+│   │   └── v0.010/
+│   │       ├── spec.json       # Features & tasks (frozen)
+│   │       ├── progress.json   # Task status (mutable)
+│   │       └── artefacts/      # Schema, diagrams
+│   ├── scripts/                # Validation & utilities
+│   └── plans/                  # Implementation decisions
+├── CLAUDE.md                   # Agent instructions
+└── README.md                   # This file
 ```
 
-**Find all Critical priority features:**
-```bash
-node query-features.js --priority Critical
+--------------------------------------------------------------------------------
+
+## Koder Spec System
+
+This project uses a **spec-driven development** approach:
+
+| File            | Purpose               | Mutability |
+|-----------------|-----------------------|------------|
+| `spec.json`     | What to build         | FROZEN     |
+| `progress.json` | Status of work        | MUTABLE    |
+
+**Key principle**: The spec defines tasks with acceptance criteria. Agents
+implement tasks by satisfying all criteria, then mark tasks as completed.
+
+--------------------------------------------------------------------------------
+
+## Development Phases
+
+The project follows a **UI-first approach**:
+
+```
+Phase 1: UI (37 tasks, 144h)     Phase 2: Backend (36 tasks, 133h)
+─────────────────────────────    ──────────────────────────────────
+• TypeScript types               • Supabase setup
+• Mock data infrastructure       • Database migrations
+• UI components                  • API routes
+• Forms and layouts              • Authentication
+• Stakeholder feedback           • File storage
 ```
 
-**Find high-risk features:**
-```bash
-node query-features.js --risk High
-```
+**Why UI-first?**
+- Get stakeholder feedback in weeks, not months
+- Validate UX before building backend
+- Lower cost of change (no DB migrations during iteration)
 
-**Show all deal flow features:**
-```bash
-node query-features.js --category deal_flow
-```
-
-**Find quick wins (≤2 weeks):**
-```bash
-node query-features.js --max-weeks 2
-```
-
-**Show comprehensive summary:**
-```bash
-node query-features.js --summary
-```
-
-**Show risk-value matrix:**
-```bash
-node query-features.js --risk-value
-```
-
-### Available Categories
-
-- `foundation` - Core infrastructure
-- `deal_flow` - Deal flow engine features
-- `startup_dashboard` - Startup dashboard features
-- `portfolio_management` - Portfolio management features
-- `future_opportunities` - Future enhancement ideas
-
----
+--------------------------------------------------------------------------------
 
 ## Technology Stack
 
-### Core
-- **Frontend:** Next.js 14+, React 18+, TypeScript, Tailwind CSS
-- **Backend:** Supabase (PostgreSQL + Auth + Storage + Edge Functions)
-- **Deployment:** Vercel
+| Layer      | Technology                          |
+|------------|-------------------------------------|
+| Framework  | Next.js 14+ (App Router)            |
+| Database   | Supabase (PostgreSQL)               |
+| Auth       | Supabase Auth                       |
+| Storage    | Supabase Storage                    |
+| Styling    | Tailwind CSS + shadcn/ui            |
+| Deployment | Vercel                              |
 
-### AI/ML
-- **LLM:** OpenAI GPT-4 / Anthropic Claude
-- **Document Processing:** OpenAI Vision API / Claude Vision
-- **Vector Search:** Supabase pgvector
+--------------------------------------------------------------------------------
 
-### Integrations (Future)
-- QuickBooks API, Xero API (Phase 2+)
-- Crunchbase, LinkedIn API
-- Email: Resend/SendGrid
+## Spec Metrics
 
----
+| Metric           | Value        |
+|------------------|--------------|
+| Total tasks      | 73           |
+| UI phase         | 37 tasks     |
+| Backend phase    | 36 tasks     |
+| Agent-friendly   | 93%          |
+| Total hours      | 277          |
 
-## Cost Estimates
+--------------------------------------------------------------------------------
 
-### Monthly Operating Costs (at scale)
+## Commands Reference
 
-| Service | Estimated Cost |
-|---------|---------------|
-| Supabase | $25-$100 |
-| Vercel | $20-$150 |
-| OpenAI API | $500-$2,000 |
-| Data Services (Crunchbase, etc.) | $300-$1,000 |
-| Email & Monitoring | $60-$250 |
-| **Total** | **$900-$3,500/month** |
+| Command                                      | Purpose                    |
+|----------------------------------------------|----------------------------|
+| `node koder/scripts/status.js`               | Project progress overview  |
+| `node koder/scripts/next-tasks.js`           | Find ready tasks           |
+| `node koder/scripts/next-tasks.js --phase ui`| UI tasks only              |
+| `node koder/scripts/validate-specs.js`       | Validate spec structure    |
+| `node koder/scripts/validate-dependencies.js`| Check dependency graph     |
+| `node koder/scripts/validate-integrity.js`   | Verify counts/checksums    |
 
----
+--------------------------------------------------------------------------------
 
-## Key Stakeholder Questions
+## Documentation
 
-Before proceeding, clarify:
+| Document                              | Purpose                          |
+|---------------------------------------|----------------------------------|
+| [CLAUDE.md](./CLAUDE.md)              | LLM agent instructions           |
+| [koder/plans/](./koder/plans/)        | Implementation decisions         |
+| [spec.json](./koder/versions/v0.010/spec.json) | Full task specifications |
 
-1. **Is Antler partnership critical for launch?** (Affects 1.2 priority)
-2. **Do you have access to benchmark data?** (Affects 1.5.3 feasibility)
-3. **Is accounting integration required?** (Affects 2.1.3 decision)
-4. **Primary user: VCs or startups?** (Affects feature sequencing)
-5. **Target launch date?** (Affects scope)
-6. **Budget for external services?** (Affects AI usage)
-7. **Is "Lens" review temporary or permanent?** (Affects AI design)
+--------------------------------------------------------------------------------
 
----
+## Contributing
 
-## Next Steps
+1. Read [CLAUDE.md](./CLAUDE.md) for workflow details
+2. Run `node koder/scripts/next-tasks.js --phase ui` to find work
+3. Implement tasks against their acceptance criteria
+4. Validate with `node koder/scripts/validate-specs.js`
+5. Mark tasks complete in `progress.json`
 
-1. ✅ Review and approve specifications
-2. ⬜ Answer stakeholder questions
-3. ⬜ Assemble development team
-4. ⬜ Set up development environments
-5. ⬜ Begin Phase 1: Foundation
+--------------------------------------------------------------------------------
 
----
-
-## JSON Schema Reference
-
-The `features-evaluation.json` file has the following structure:
-
-```javascript
-{
-  "metadata": { /* project info */ },
-  "evaluation_criteria": { /* definitions of rating scales */ },
-  "feature_categories": {
-    "category_name": {
-      "name": "Display Name",
-      "description": "...",
-      "features": [
-        {
-          "id": "1.1",
-          "name": "Feature Name",
-          "description": "...",
-          "evaluation": {
-            "effort": "Medium",
-            "time_weeks": "2-3",
-            "complexity": "Medium",
-            "order": 1,
-            "business_priority": "Critical",
-            "risk_level": "Low"
-          },
-          "dependencies": ["..."],
-          "notes": "...",
-          "recommendation": "...",
-          "recommendation_phase": "MVP Phase 1"
-        }
-      ]
-    }
-  },
-  "implementation_phases": [ /* ... */ ],
-  "risk_value_matrix": { /* ... */ },
-  "cost_considerations": { /* ... */ },
-  "stakeholder_questions": [ /* ... */ ]
-}
-```
-
----
-
-## Contact & Feedback
-
-For questions or suggestions about these specifications, please contact the product team.
-
----
-
-*Last updated: 2025-11-18*
+*Last updated: 2025-11-22*
