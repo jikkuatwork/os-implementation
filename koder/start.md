@@ -1,55 +1,123 @@
 # OneSource Agent Bootstrap
 
-> **TL;DR**: Ask user for agent ID, then implement tasks in your folder.
+> **TL;DR**: Get agent ID → Complete foundation milestone → Stop at showcase for review.
 
 ---
 
-## 0. STOP — ASK FOR AGENT ID FIRST
+## 0. AGENT ID (Required First)
 
-**Before doing anything else, ask the user:**
+**Check if user provided an agent ID in their message** (e.g., "agent_id=opus" or "use opus").
 
-> "What agent ID should I use for this session? (e.g., opus, gemini, claude, gpt)"
+| Scenario | Action |
+|----------|--------|
+| User provided ID | Use it (e.g., `opus`, `gemini`, `claude`) |
+| No ID provided | Generate random: `agent_` + 7 random lowercase alphanumeric chars (e.g., `agent_3ngddju`) |
 
-**WAIT for the user's response.** Do not proceed until you have an agent ID.
+**Once you have your agent ID, set up immediately:**
+```bash
+# Create working directory
+mkdir -p implementations/{AGENT_ID}
 
-Once assigned, use your agent ID throughout:
+# Create progress file (if missing)
+test -f koder/versions/v0.010/progress-{AGENT_ID}.json || \
+  cp koder/versions/v0.010/progress.json koder/versions/v0.010/progress-{AGENT_ID}.json
+```
+
+**Use your agent ID throughout:**
 - **Working directory:** `implementations/{AGENT_ID}/`
 - **Progress file:** `koder/versions/v0.010/progress-{AGENT_ID}.json`
 - **Scripts:** `--agent {AGENT_ID}`
 
-**Setup after receiving ID:**
-1. Create folder: `mkdir -p implementations/{AGENT_ID}`
-2. Create progress file (if missing):
-   ```bash
-   cp koder/versions/v0.010/progress.json koder/versions/v0.010/progress-{AGENT_ID}.json
-   ```
+---
+
+## 1. YOUR GOAL: Foundation Milestone
+
+**Complete these 7 tasks in order, then STOP for review:**
+
+| Order | Task | Name | Hours | Creates |
+|-------|------|------|-------|---------|
+| 1 | 0.1.1 | Initialize Next.js 14 | 2h | Project structure |
+| 2 | 0.1.2 | Tailwind + shadcn/ui + next-themes | 3h | Styling system |
+| 3 | 0.0.1 | Define TypeScript types | 2h | `src/types/database.ts` |
+| 4 | 0.0.2 | Create mock data JSON | 3h | `src/lib/mock-data/` |
+| 5 | 0.0.3 | Mock data repository layer | 4h | `src/lib/repositories/` |
+| 6 | 0.0.4 | Mock auth context | 2h | `src/contexts/auth.tsx` |
+| 7 | 0.4.0 | Component showcase page | 4h | `/showcase` route |
+
+**Total: 20 hours of work**
+
+**After completing 0.4.0 (showcase): STOP and wait for user review.**
+
+The showcase page at `http://localhost:3000/showcase` is the checkpoint where the user will review your implementation before you continue.
 
 ---
 
-## 1. EXECUTE NOW
+## 2. AUTONOMOUS MODE NOTES
 
-**Do these immediately (replace `{AGENT_ID}` with your ID):**
+### Non-Interactive Commands
 
-1. **Check your status:**
+Some commands prompt for input. Use these flags to run autonomously:
+
+**Task 0.1.1 - Next.js initialization:**
+```bash
+cd implementations/{AGENT_ID}
+npx create-next-app@latest . \
+  --typescript \
+  --tailwind \
+  --eslint \
+  --app \
+  --src-dir \
+  --import-alias "@/*" \
+  --use-npm \
+  --yes
+```
+The `--yes` flag accepts all defaults and skips prompts.
+
+**Task 0.1.2 - shadcn/ui initialization:**
+```bash
+npx shadcn@latest init -y
+npx shadcn@latest add button card input label -y
+```
+The `-y` flag skips confirmation prompts.
+
+### Reading Task Details (No jq)
+
+If `jq` is not installed, use node:
+```bash
+node -e "
+const spec = require('./koder/versions/v0.010/spec.json');
+const find = (o, id) => {
+  if (o?.id === id) return o;
+  for (const v of Object.values(o || {}))
+    if (typeof v === 'object') { const r = find(v, id); if (r) return r; }
+  return null;
+};
+console.log(JSON.stringify(find(spec, 'TASK_ID'), null, 2));
+"
+```
+
+---
+
+## 3. EXECUTE NOW
+
+**Do these immediately:**
+
+1. **Set up your environment** (from Section 0)
+
+2. **Check your status:**
    ```bash
    node koder/scripts/status.js --agent {AGENT_ID}
-   ```
-
-2. **Find available tasks:**
-   ```bash
-   node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
    ```
 
 3. **Read essential files** (in order):
    - `CLAUDE.md` - Agent instructions and workflow
    - `koder/ui/aesthetic-preferences.md` - UI patterns (before any UI work)
-   - `koder/MULTI_MODEL_DEV.md` - Parallel development protocol
 
-4. **Implement tasks** in `implementations/{AGENT_ID}/`
+4. **Start implementing** the foundation milestone tasks (Section 1)
 
 ---
 
-## 2. What You're Building
+## 4. What You're Building
 
 **OneSource** is a VC deal flow platform. You're implementing a spec-driven UI-first approach:
 - Build all UI with mock data first (43 tasks, 159 hours)
@@ -58,7 +126,7 @@ Once assigned, use your agent ID throughout:
 
 ---
 
-## 3. Essential Files Reference
+## 5. Essential Files Reference
 
 | File | Purpose | When to Read |
 |------|---------|--------------|
@@ -70,31 +138,10 @@ Once assigned, use your agent ID throughout:
 
 ---
 
-## 4. Quick Start Commands
+## 6. Task Execution Workflow
 
-```bash
-# See project status (replace {AGENT_ID} with your ID)
-node koder/scripts/status.js --agent {AGENT_ID}
-
-# Find tasks ready to implement (UI phase)
-node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
-
-# Get details for a specific task
-cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "0.1.1")'
-
-# Validate before committing
-node koder/scripts/validate-all.js
-```
-
----
-
-## 5. Task Execution Workflow
-
-### Step 1: Pick a Task
-```bash
-node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
-```
-Choose a task marked with 🤖 (agent-friendly).
+### Step 1: Pick Next Task
+Follow the order in Section 1 (Foundation Milestone).
 
 ### Step 2: Mark In Progress
 Edit `koder/versions/v0.010/progress-{AGENT_ID}.json`:
@@ -109,14 +156,10 @@ Edit `koder/versions/v0.010/progress-{AGENT_ID}.json`:
 ### Step 3: Read Acceptance Criteria
 Every task has explicit acceptance criteria. **ALL criteria must be met.**
 
-```bash
-cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "TASK_ID")'
-```
-
 ### Step 4: Implement
+- Work in `implementations/{AGENT_ID}/`
 - Follow patterns in `koder/ui/aesthetic-preferences.md`
 - Use `data-testid` attributes on all interactive elements
-- Reference existing code for patterns
 
 ### Step 5: Mark Complete
 ```json
@@ -127,31 +170,15 @@ cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "TASK_ID")'
 }
 ```
 
-### Step 6: Validate
-```bash
-node koder/scripts/validate-all.js
-```
-
----
-
-## 6. Current State
-
-Run this to see exactly where things stand:
-```bash
-node koder/scripts/status.js --agent {AGENT_ID}
-```
-
-**Starting tasks** (no dependencies, ready now):
-- `0.0.1` - Define TypeScript types (2h) - creates `src/types/database.ts`
-- `0.1.1` - Initialize Next.js project (2h) - creates project structure
-
-**Recommended first task**: `0.1.1` (Initialize Next.js) - everything else depends on this.
+### Step 6: Continue or Stop
+- If more tasks remain in foundation milestone → Continue to next task
+- If 0.4.0 (showcase) is complete → **STOP for user review**
 
 ---
 
 ## 7. Key Conventions
 
-### File Paths
+### File Paths (inside implementations/{AGENT_ID}/)
 ```
 src/app/(dashboard)/       # Authenticated pages
 src/app/(auth)/           # Login, signup, etc.
@@ -178,55 +205,42 @@ Every interactive element needs `data-testid`:
 
 ---
 
-## 8. Testing (Feature 0.8)
+## 8. Do NOT Do
 
-Once implemented, tests run via curl:
-```bash
-# Start dev server
-npm run dev
-
-# Keep test runner tab open
-# http://localhost:3000/__test__
-
-# Run a test suite
-curl -X POST http://localhost:3000/__test__/queue \
-  -H "Content-Type: application/json" \
-  -d @test/suites/showcase.json
-```
-
-Tasks with `test_criteria` field have automated verification.
-
----
-
-## 9. Do NOT Do
-
-- **Never edit `spec.json`** - It's frozen. Only edit `progress.json`.
+- **Never edit `spec.json`** - It's frozen. Only edit `progress-{AGENT_ID}.json`.
 - **Never skip acceptance criteria** - All must be met.
 - **Never create backend tasks during UI phase** - Use mock data.
 - **Never add features not in spec** - Stay focused.
+- **Never continue past showcase (0.4.0)** - Stop for review.
 
 ---
 
-## 10. Reference Documents
+## 9. Reference Documents
 
 | Document | Use When |
 |----------|----------|
 | `koder/plans/03_testing-infrastructure.md` | Implementing test harness (0.8.x tasks) |
 | `koder/versions/v0.010/artefacts/complete-schema.sql` | Generating TypeScript types |
 | `koder/docs/taxonomy.json` | Building industry/sector selectors |
-| `koder/analysis/opus-4.5-spec-redesign.md` | Understanding test infrastructure design |
 
 ---
 
-## 11. Immediate Next Steps
+## 10. Quick Commands Reference
 
-1. **Read** `CLAUDE.md` for full agent instructions
-2. **Run** `node koder/scripts/next-tasks.js --phase ui`
-3. **Pick** task `0.1.1` (Initialize Next.js) or `0.0.1` (TypeScript types)
-4. **Implement** following acceptance criteria exactly
-5. **Update** `progress.json` to mark complete
-6. **Repeat**
+```bash
+# See project status
+node koder/scripts/status.js --agent {AGENT_ID}
+
+# Find tasks ready to implement
+node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
+
+# Validate before committing
+node koder/scripts/validate-all.js
+
+# Run dev server (after 0.1.1 complete)
+cd implementations/{AGENT_ID} && npm run dev
+```
 
 ---
 
-*Start building. The spec is bulletproof. Trust it.*
+*Foundation milestone → Showcase → Review → Continue. Trust the spec.*
