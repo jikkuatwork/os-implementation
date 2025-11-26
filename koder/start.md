@@ -323,4 +323,129 @@ ls implementations/ && cat implementations/*/PORT 2>/dev/null
 
 ---
 
+## 13. Task Execution Workflow
+
+### Starting a Task
+
+```bash
+# 1. Find ready tasks
+node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
+
+# 2. Read acceptance criteria
+cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "0.0.1")'
+```
+
+### Mark task as in_progress
+
+Edit your `implementations/{AGENT_ID}/progress.json`:
+```json
+{
+  "tasks": {
+    "0.0.1": "in_progress"
+  }
+}
+```
+
+### Implement and complete
+
+1. Implement until ALL acceptance criteria are met
+2. Mark as completed in progress.json:
+```json
+{
+  "tasks": {
+    "0.0.1": "completed"
+  }
+}
+```
+
+---
+
+## 14. Spec System Mental Model
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           KODER SPEC SYSTEM                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   spec.json (FROZEN)              progress.json (MUTABLE)                   │
+│   ─────────────────               ──────────────────────                    │
+│   • Features & tasks              • Task status only                        │
+│   • Acceptance criteria           • pending → in_progress → completed       │
+│   • Dependencies                  • Edit this to track work                 │
+│   • DO NOT EDIT                                                             │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│   DEVELOPMENT PHASES                                                        │
+│   ──────────────────                                                        │
+│                                                                             │
+│   UI Phase (43 tasks, 159h)  ──→  Backend Phase (36 tasks, 133h)            │
+│   • Mock data + types             • Supabase integration                    │
+│   • Components + layouts          • APIs + auth                             │
+│   • Forms + interactions          • Database + storage                      │
+│   • Stakeholder feedback          • Production deployment                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Golden Rule**: Never edit `spec.json`. Only edit your `progress.json`.
+
+---
+
+## 15. Why UI-First Development?
+
+| Benefit                      | Explanation                                  |
+|------------------------------|----------------------------------------------|
+| Faster stakeholder feedback  | Clickable prototype in days, not weeks       |
+| Lower cost of change         | No DB migrations when UI changes             |
+| Validates UX before backend  | Don't build APIs for features users reject   |
+| Mock data = API contract     | TypeScript types define the data shape       |
+
+**Phase progression:**
+```
+UI Phase (mock data) → Stakeholder Review → Lock Spec → Backend Phase
+```
+
+---
+
+## 16. Repository Structure
+
+```
+/                                 # Repository root
+├── koder/                        # META FOLDER - specs, scripts, docs
+│   ├── versions/v0.010/
+│   │   ├── spec.json             # Features + tasks (FROZEN)
+│   │   └── artefacts/schema.sql  # Database schema reference
+│   ├── scripts/                  # status.js, next-tasks.js, etc.
+│   ├── ui/                       # aesthetic-preferences.md
+│   └── dashboard/                # Progress dashboard
+│
+└── implementations/              # ACTUAL APP CODE - one per agent
+    ├── opus/
+    ├── gemini/
+    └── {YOUR_AGENT_ID}/
+        ├── src/
+        ├── package.json
+        ├── progress.json         # YOUR task tracking
+        └── PORT                  # YOUR dev server port
+```
+
+**Key distinction:**
+- `koder/` = Shared meta folder (specs, scripts, docs)
+- `implementations/{agent}/` = Isolated Next.js app per agent
+
+---
+
+## 17. Delight Anti-patterns (AVOID)
+
+- ❌ Blank pages with just "Welcome"
+- ❌ Gray/neutral color schemes that feel corporate
+- ❌ Static, boring component listings
+- ❌ No personality in copy or interactions
+- ❌ Missing context about what the user is looking at
+- ❌ Components without skeleton/loading states
+- ❌ No theme switching capability
+
+---
+
 *Build to delight → Foundation milestone → Design System → Review → Continue.*
