@@ -44,8 +44,23 @@ function loadSpec(version) {
 }
 
 function loadProgress(version) {
-  const filename = OPTIONS.agent ? `progress-${OPTIONS.agent}.json` : 'progress.json';
-  const progressPath = path.join(VERSIONS_DIR, version, filename);
+  // If agent specified, look in implementations/{agent}/progress.json
+  // Otherwise fall back to koder/versions/{version}/progress.json
+  if (OPTIONS.agent) {
+    const implProgressPath = path.resolve(__dirname, '../../implementations', OPTIONS.agent, 'progress.json');
+    if (fs.existsSync(implProgressPath)) {
+      return JSON.parse(fs.readFileSync(implProgressPath, 'utf8'));
+    }
+    // Fallback to legacy location
+    const legacyPath = path.join(VERSIONS_DIR, version, `progress-${OPTIONS.agent}.json`);
+    if (fs.existsSync(legacyPath)) {
+      return JSON.parse(fs.readFileSync(legacyPath, 'utf8'));
+    }
+    return { tasks: {} };
+  }
+
+  // Default progress file (no agent specified)
+  const progressPath = path.join(VERSIONS_DIR, version, 'progress.json');
   if (!fs.existsSync(progressPath)) return { tasks: {} };
   return JSON.parse(fs.readFileSync(progressPath, 'utf8'));
 }
@@ -180,7 +195,7 @@ function main() {
 
   console.log(`Current Version: ${currentVersion}`);
   if (OPTIONS.agent) {
-    console.log(`Progress File: progress-${OPTIONS.agent}.json`);
+    console.log(`Progress File: implementations/${OPTIONS.agent}/progress.json`);
   }
   console.log('');
 
