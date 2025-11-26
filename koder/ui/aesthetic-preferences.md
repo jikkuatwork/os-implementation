@@ -75,199 +75,151 @@
 
 ## 4. Theme System
 
-### Structure
+Uses **shadcn/ui's official theming** with next-themes for light/dark mode.
 
-```
-src/styles/themes/
-├── classic-trust.json    # Default theme - Royal blue + gold
-├── ocean-breeze.json     # Fresh teal + coral
-├── forest-dawn.json      # Natural green + warm amber
-├── midnight-aurora.json  # Deep purple + electric cyan
-└── index.ts              # Theme loader with switcher
-```
+### Setup
 
-### Available Themes
+shadcn/ui initialization creates the theme structure automatically:
 
-#### 1. Classic Trust (Default)
-```json
-{
-  "name": "Classic Trust",
-  "description": "Elegant banking with deep royal blue and champagne gold",
-  "light": {
-    "primary": "#1A4D8F",
-    "primary-foreground": "#FFFFFF",
-    "secondary": "#C5A572",
-    "secondary-foreground": "#1A1A1A",
-    "accent": "#3B82F6",
-    "accent-foreground": "#FFFFFF",
-    "background": "#FFFFFF",
-    "foreground": "#1A1A1A",
-    "muted": "#F3F4F6",
-    "muted-foreground": "#6B7280",
-    "border": "#E5E7EB",
-    "success": "#10B981",
-    "warning": "#F59E0B",
-    "error": "#EF4444"
-  },
-  "dark": {
-    "primary": "#3A6DB5",
-    "primary-foreground": "#FFFFFF",
-    "secondary": "#D4B483",
-    "secondary-foreground": "#1A1A1A",
-    "accent": "#60A5FA",
-    "accent-foreground": "#000000",
-    "background": "#0F172A",
-    "foreground": "#F1F5F9",
-    "muted": "#1E293B",
-    "muted-foreground": "#94A3B8",
-    "border": "#334155",
-    "success": "#34D399",
-    "warning": "#FBBF24",
-    "error": "#F87171"
-  }
-}
+```bash
+# During shadcn init, select a base color (recommended: Slate)
+npx shadcn@latest init --style new-york --base-color slate -y
+
+# Install next-themes for dark mode
+npm install next-themes
 ```
 
-#### 2. Ocean Breeze
-```json
-{
-  "name": "Ocean Breeze",
-  "description": "Fresh and energetic with teal waters and coral accents",
-  "light": {
-    "primary": "#0D9488",
-    "primary-foreground": "#FFFFFF",
-    "secondary": "#F97316",
-    "secondary-foreground": "#FFFFFF",
-    "accent": "#06B6D4",
-    "accent-foreground": "#FFFFFF",
-    "background": "#FAFAFA",
-    "foreground": "#18181B",
-    "muted": "#F4F4F5",
-    "muted-foreground": "#71717A",
-    "border": "#E4E4E7",
-    "success": "#22C55E",
-    "warning": "#EAB308",
-    "error": "#EF4444"
-  },
-  "dark": {
-    "primary": "#2DD4BF",
-    "primary-foreground": "#042F2E",
-    "secondary": "#FB923C",
-    "secondary-foreground": "#431407",
-    "accent": "#22D3EE",
-    "accent-foreground": "#083344",
-    "background": "#09090B",
-    "foreground": "#FAFAFA",
-    "muted": "#27272A",
-    "muted-foreground": "#A1A1AA",
-    "border": "#3F3F46",
-    "success": "#4ADE80",
-    "warning": "#FACC15",
-    "error": "#F87171"
-  }
-}
+### Theme Selection
+
+Use a pre-built theme from `koder/docs/libraries/themes/`:
+
+| Theme | File | Personality |
+|-------|------|-------------|
+| **Yellow** | `yellow.css` | Warm, inviting, delightful ✨ |
+
+**Recommendation for OneSource:** Use **Yellow** - warm and welcoming for a VC platform.
+
+```bash
+# After shadcn init, copy the theme
+cp koder/docs/libraries/themes/yellow.css src/app/globals.css
 ```
 
-#### 3. Forest Dawn
-```json
-{
-  "name": "Forest Dawn",
-  "description": "Natural and grounded with forest greens and warm amber sunrise",
-  "light": {
-    "primary": "#166534",
-    "primary-foreground": "#FFFFFF",
-    "secondary": "#D97706",
-    "secondary-foreground": "#FFFFFF",
-    "accent": "#65A30D",
-    "accent-foreground": "#FFFFFF",
-    "background": "#FEFCE8",
-    "foreground": "#1C1917",
-    "muted": "#FEF9C3",
-    "muted-foreground": "#78716C",
-    "border": "#E7E5E4",
-    "success": "#16A34A",
-    "warning": "#CA8A04",
-    "error": "#DC2626"
-  },
-  "dark": {
-    "primary": "#4ADE80",
-    "primary-foreground": "#052E16",
-    "secondary": "#FBBF24",
-    "secondary-foreground": "#451A03",
-    "accent": "#A3E635",
-    "accent-foreground": "#1A2E05",
-    "background": "#0C0A09",
-    "foreground": "#FAFAF9",
-    "muted": "#292524",
-    "muted-foreground": "#A8A29E",
-    "border": "#44403C",
-    "success": "#22C55E",
-    "warning": "#EAB308",
-    "error": "#F87171"
-  }
-}
-```
+*More themes (blue, green, orange) can be added from [ui.shadcn.com/themes](https://ui.shadcn.com/themes)*
 
-#### 4. Midnight Aurora
-```json
-{
-  "name": "Midnight Aurora",
-  "description": "Bold and modern with deep purple and electric cyan northern lights",
-  "light": {
-    "primary": "#7C3AED",
-    "primary-foreground": "#FFFFFF",
-    "secondary": "#06B6D4",
-    "secondary-foreground": "#FFFFFF",
-    "accent": "#EC4899",
-    "accent-foreground": "#FFFFFF",
-    "background": "#FFFFFF",
-    "foreground": "#1E1B4B",
-    "muted": "#EDE9FE",
-    "muted-foreground": "#6B7280",
-    "border": "#DDD6FE",
-    "success": "#10B981",
-    "warning": "#F59E0B",
-    "error": "#EF4444"
-  },
-  "dark": {
-    "primary": "#A78BFA",
-    "primary-foreground": "#1E1B4B",
-    "secondary": "#22D3EE",
-    "secondary-foreground": "#083344",
-    "accent": "#F472B6",
-    "accent-foreground": "#500724",
-    "background": "#0F0D1A",
-    "foreground": "#F5F3FF",
-    "muted": "#1E1B4B",
-    "muted-foreground": "#A5B4FC",
-    "border": "#312E81",
-    "success": "#34D399",
-    "warning": "#FBBF24",
-    "error": "#F87171"
-  }
-}
-```
+### CSS Variables (OKLCH Format)
 
-### Theme Switcher Component
-
-The showcase MUST include a prominent theme switcher that:
-1. Shows all 4 themes as clickable options
-2. Applies theme changes instantly (no page reload)
-3. Persists selection in localStorage
-4. Shows a preview swatch for each theme
-
-### CSS Variables
-
-Map theme JSON to Tailwind CSS variables in `globals.css`:
+shadcn uses OKLCH color format in `globals.css`. Here's the Yellow theme:
 
 ```css
+/* See koder/docs/libraries/themes/yellow.css for full theme */
 :root {
-  --primary: 213 68% 33%;          /* #1A4D8F */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 37 35% 61%;          /* #C5A572 */
-  /* ... etc */
+  --radius: 0.65rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.852 0.199 91.936);        /* Yellow/amber */
+  --primary-foreground: oklch(0.421 0.095 57.708);
+  --destructive: oklch(0.577 0.245 27.325);
+  /* ... see themes/yellow.css for complete variables */
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --primary: oklch(0.795 0.184 86.047);
+  --primary-foreground: oklch(0.421 0.095 57.708);
+  /* ... see themes/yellow.css for complete variables */
 }
 ```
+
+### Adding Custom Colors
+
+To add status colors (success, warning, error), extend the theme:
+
+```css
+/* Add to globals.css */
+:root {
+  --success: oklch(0.627 0.194 149.214);
+  --success-foreground: oklch(0.982 0.018 155.826);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-foreground: oklch(0.279 0.077 45.635);
+  --error: oklch(0.577 0.245 27.325);
+  --error-foreground: oklch(0.985 0 0);
+}
+
+.dark {
+  --success: oklch(0.765 0.177 163.223);
+  --success-foreground: oklch(0.179 0.05 158.254);
+  --warning: oklch(0.852 0.199 91.936);
+  --warning-foreground: oklch(0.279 0.077 45.635);
+  --error: oklch(0.704 0.191 22.216);
+  --error-foreground: oklch(0.985 0 0);
+}
+
+/* Register with Tailwind v4 */
+@theme inline {
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+}
+```
+
+### Theme Provider Setup
+
+```tsx
+// app/layout.tsx
+import { ThemeProvider } from 'next-themes'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+### Theme Toggle Component
+
+```tsx
+'use client'
+import { useTheme } from 'next-themes'
+import { Moon, Sun } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+export function ThemeToggle() {
+  const { theme, setTheme } = useTheme()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+    >
+      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+      <span className="sr-only">Toggle theme</span>
+    </Button>
+  )
+}
+```
+
+### Documentation Reference
+
+See `koder/docs/libraries/` for detailed documentation:
+- `shadcn-theming-official.md` - Complete CSS variables for all base colors
+- `next-themes.md` - Theme provider setup and hooks
 
 --------------------------------------------------------------------------------
 

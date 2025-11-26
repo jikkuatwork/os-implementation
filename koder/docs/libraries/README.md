@@ -14,6 +14,7 @@ This directory contains documentation for the core libraries used in the OneSour
 | Styling | Tailwind CSS | [tailwindcss.md](./tailwindcss.md) |
 | Theming | next-themes | [next-themes.md](./next-themes.md) |
 | Components | shadcn/ui | [shadcn-ui.md](./shadcn-ui.md) |
+| Theme Presets | OKLCH CSS Variables | [themes/](./themes/) (use yellow.css) |
 | Primitives | Radix UI | [radix-ui.md](./radix-ui.md) |
 | Backend | Supabase | [supabase.md](./supabase.md) |
 
@@ -33,6 +34,7 @@ This directory contains documentation for the core libraries used in the OneSour
 - Copy-paste component library
 - Install with: `npx shadcn@latest add <component>`
 - Built on Radix UI + Tailwind CSS
+- Use `themes/yellow.css` for warm, delightful colors
 
 ### React
 - `useState` for state management

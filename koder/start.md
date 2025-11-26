@@ -91,7 +91,7 @@ This is where you demonstrate delight AND set up the component development pipel
 **Design System (`/design-system`):**
 - Index page listing all registered components with status badges
 - Component status: `skeleton` | `draft` | `ready`
-- Full theme picker with all 4 preset themes
+- Light/dark mode toggle prominently displayed
 - Search/filter components by name or status
 
 **Component Registry (`src/lib/design-system/registry.ts`):**
@@ -207,7 +207,7 @@ delightful implementation. Make yours stand out.
 | File | Purpose | When to Read |
 |------|---------|--------------|
 | `CLAUDE.md` | Complete agent instructions, workflow, delight principles | **Immediately** |
-| `koder/ui/aesthetic-preferences.md` | UI patterns, 4 theme presets, delight philosophy | **Before UI work** |
+| `koder/ui/aesthetic-preferences.md` | UI patterns, theme setup, delight philosophy | **Before UI work** |
 | `koder/docs/libraries/` | Stack documentation (Next.js, Tailwind, shadcn, Supabase, React, Radix) | When implementing |
 | `koder/versions/v0.010/spec.json` | All features and tasks with acceptance criteria | Per-task lookup |
 | `koder/versions/v0.010/artefacts/schema.sql` | Database schema for TypeScript types | Task 0.0.1 only |
@@ -236,19 +236,28 @@ Status values: `pending` (omit) | `in_progress` | `completed`
 
 ## 8. Theme System
 
-You MUST implement the theme system from `aesthetic-preferences.md`.
+Use **shadcn/ui's official theming** with next-themes for light/dark mode.
 
-**4 preset themes:**
-1. **Classic Trust** - Royal blue + champagne gold (default)
-2. **Ocean Breeze** - Teal + coral
-3. **Forest Dawn** - Green + amber
-4. **Midnight Aurora** - Purple + cyan
+**Setup (Task 0.1.2):**
+```bash
+# shadcn init with Slate base color (recommended for VC platform)
+npx shadcn@latest init --style new-york --base-color slate -y
 
-Your design-system must have a prominent theme picker that:
-- Shows all 4 themes as clickable options with preview swatches
-- Applies instantly without page reload
-- Persists to localStorage
-- Works with light/dark mode toggle
+# Install theme dependencies
+npm install next-themes lucide-react
+```
+
+**Your design-system must include:**
+- Light/dark mode toggle (Sun/Moon icon button)
+- System preference detection (`defaultTheme="system"`)
+- Instant switching without page reload
+- Persists to localStorage automatically
+
+> **Note on spec.json**: The frozen spec mentions "4 preset themes" - this is superseded by
+> shadcn's standard light/dark theming. Light + dark modes with system detection satisfies
+> the acceptance criteria. Focus on polish over theme quantity.
+
+See `koder/ui/aesthetic-preferences.md` Section 4 for complete setup code.
 
 ---
 
