@@ -208,6 +208,7 @@ delightful implementation. Make yours stand out.
 |------|---------|--------------|
 | `CLAUDE.md` | Complete agent instructions, workflow, delight principles | **Immediately** |
 | `koder/ui/aesthetic-preferences.md` | UI patterns, 4 theme presets, delight philosophy | **Before UI work** |
+| `koder/docs/libraries/` | Stack documentation (Next.js, Tailwind, shadcn, Supabase, React, Radix) | When implementing |
 | `koder/versions/v0.010/spec.json` | All features and tasks with acceptance criteria | Per-task lookup |
 | `koder/versions/v0.010/artefacts/schema.sql` | Database schema for TypeScript types | Task 0.0.1 only |
 | `implementations/{AGENT_ID}/progress.json` | Your task completion tracking | Update after each task |
@@ -426,6 +427,7 @@ UI Phase (mock data) → Stakeholder Review → Lock Spec → Backend Phase
 │   │   └── artefacts/schema.sql  # Database schema reference
 │   ├── scripts/                  # status.js, next-tasks.js, etc.
 │   ├── ui/                       # aesthetic-preferences.md
+│   ├── docs/libraries/           # Stack docs (Next.js, Tailwind, shadcn, Supabase, React, Radix)
 │   └── dashboard/                # Progress dashboard
 │
 └── implementations/              # ACTUAL APP CODE - one per agent
