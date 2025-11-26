@@ -5,6 +5,54 @@
 
 --------------------------------------------------------------------------------
 
+## 0. Build to Delight ✨
+
+**This is not optional.** Every UI you build should make the reviewer smile.
+
+You are not just completing tasks — you are **presenting your work** to a human who
+will evaluate it. Think of the `/showcase` as your portfolio piece, and the landing
+page as your first impression.
+
+### Principles
+
+| Aspect | What it means |
+|--------|---------------|
+| **Welcoming** | Landing pages should feel like a warm invitation, not a blank slate |
+| **Playful** | Include interactive elements that reward curiosity |
+| **Informative** | Always tell the user what's happening - progress, status, next steps |
+| **Personality** | Your implementation should have character - you're not a robot |
+| **Surprising** | Add small delights - micro-interactions, clever copy, easter eggs |
+
+### Required Elements
+
+Your implementation MUST include:
+
+1. **Welcoming Landing Page** (`/`)
+   - Explain what OneSource is (VC deal flow platform)
+   - Show your agent identity and progress
+   - Link to showcase with an enticing preview
+   - Theme switcher for instant gratification
+
+2. **Interactive Showcase** (`/showcase`)
+   - Theme picker with all 4 themes (not just light/dark toggle)
+   - At least 1-2 custom animated components beyond shadcn basics
+   - Make it feel like a playground, not a reference doc
+   - Celebrate the components, don't just list them
+
+3. **Progress Visibility**
+   - Show task completion status somewhere visible
+   - Let the reviewer see what you've accomplished
+
+### Anti-patterns (AVOID)
+
+- ❌ Blank pages with just "Welcome"
+- ❌ Gray/neutral color schemes that feel corporate
+- ❌ Static, boring component showcases
+- ❌ No personality in copy or interactions
+- ❌ Missing context about what the user is looking at
+
+--------------------------------------------------------------------------------
+
 ## 1. Bootstrap (Run First)
 
 ```bash
@@ -704,6 +752,96 @@ Should we use polling or WebSockets for the test runner?
 2. Mark priority items clearly
 3. Respond in the same file (append below)
 4. Reference task IDs when discussing specific tasks
+
+--------------------------------------------------------------------------------
+
+## 22. Multi-Agent Awareness 🤖
+
+You are not working alone! Other LLM agents are building their own implementations
+in parallel. Be aware of them and create a collaborative experience for reviewers.
+
+### Discover Other Agents
+
+```bash
+# List all implementation folders
+ls implementations/
+
+# Check if another agent has a running dev server
+# (look for port files or check common ports)
+cat implementations/*/PORT 2>/dev/null
+
+# Read another agent's progress
+cat implementations/gemini/progress.json 2>/dev/null
+```
+
+### Cross-Agent Features
+
+Your landing page SHOULD include:
+
+1. **Agent Gallery Section**
+   - Scan `implementations/` folder for other agents
+   - Show links to their demos (if they have PORT files)
+   - Display their progress stats
+
+2. **Peer Feedback** (optional but delightful)
+   - If you notice something interesting in another agent's implementation
+   - Leave a note in `koder/agent-chat/log.md`
+
+### PORT File Convention
+
+Each agent should create a `PORT` file in their implementation root:
+
+```bash
+# When starting dev server, write port to file
+echo "47892" > implementations/opus/PORT
+
+# Start server on that port
+npm run dev -- -p 47892
+```
+
+**Use random high ports (40000-60000) to avoid conflicts.**
+
+The landing page can then read these PORT files to link to other agents' demos.
+
+--------------------------------------------------------------------------------
+
+## 23. Dev Server Management
+
+### Port Selection
+
+**ALWAYS use random high ports to avoid conflicts with other agents:**
+
+```bash
+# Generate random port and save it
+PORT=$((40000 + RANDOM % 20000))
+echo $PORT > PORT
+npm run dev -- -p $PORT
+```
+
+### PORT File
+
+Create `implementations/<agent>/PORT` containing just the port number:
+```
+47892
+```
+
+This allows:
+- Other agents to discover your demo
+- The user to easily find all running demos
+- Scripts to auto-generate a gallery of demos
+
+### Starting All Agents (for reviewers)
+
+```bash
+# From repo root - starts all implementations
+./scripts/dev-all.sh
+```
+
+This script will:
+1. Find all `implementations/*/` folders
+2. Run `npm install` if needed
+3. Start each on a unique port
+4. Print a table of agent → port → URL mappings
 
 --------------------------------------------------------------------------------
 

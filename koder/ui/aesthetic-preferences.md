@@ -7,6 +7,8 @@
 
 ## 1. Philosophy
 
+### Core Principles
+
 | Principle | Meaning |
 |-----------|---------|
 | Minimal | Remove everything that isn't essential |
@@ -14,6 +16,33 @@
 | Beautiful | Attention to spacing, alignment, typography |
 | Form follows function | UI serves the task, never the other way around |
 | Native feel | Should feel like a desktop app, not a website |
+
+### Build to Delight ✨
+
+**This is the most important principle.** Every UI you build should make the user smile.
+
+| Aspect | What it means |
+|--------|---------------|
+| **Welcoming** | Landing pages should feel like a warm invitation, not a blank slate |
+| **Playful** | Include interactive elements that reward curiosity (theme switchers, animations) |
+| **Informative** | Always tell the user what's happening - progress, status, next steps |
+| **Personality** | Each agent's implementation should have character - you're not robots |
+| **Surprising** | Add small delights - micro-interactions, easter eggs, clever copy |
+
+**Examples of delight:**
+- A landing page that explains what we're building with enthusiasm
+- A showcase that feels like a playground, not a reference doc
+- Progress indicators that celebrate milestones
+- Theme switcher that lets users play with colors instantly
+- Animated transitions that feel satisfying
+- 1-2 custom components that show creativity beyond the basics
+
+**Anti-patterns (avoid these):**
+- Blank pages with just "Welcome"
+- Gray/neutral color schemes that feel corporate and lifeless
+- Static, boring component showcases
+- No personality in copy or interactions
+- Missing context about what the user is looking at
 
 --------------------------------------------------------------------------------
 
@@ -50,12 +79,16 @@
 
 ```
 src/styles/themes/
-├── classic-trust.json    # Default theme
-└── index.ts              # Theme loader
+├── classic-trust.json    # Default theme - Royal blue + gold
+├── ocean-breeze.json     # Fresh teal + coral
+├── forest-dawn.json      # Natural green + warm amber
+├── midnight-aurora.json  # Deep purple + electric cyan
+└── index.ts              # Theme loader with switcher
 ```
 
-### Theme Format
+### Available Themes
 
+#### 1. Classic Trust (Default)
 ```json
 {
   "name": "Classic Trust",
@@ -94,6 +127,134 @@ src/styles/themes/
   }
 }
 ```
+
+#### 2. Ocean Breeze
+```json
+{
+  "name": "Ocean Breeze",
+  "description": "Fresh and energetic with teal waters and coral accents",
+  "light": {
+    "primary": "#0D9488",
+    "primary-foreground": "#FFFFFF",
+    "secondary": "#F97316",
+    "secondary-foreground": "#FFFFFF",
+    "accent": "#06B6D4",
+    "accent-foreground": "#FFFFFF",
+    "background": "#FAFAFA",
+    "foreground": "#18181B",
+    "muted": "#F4F4F5",
+    "muted-foreground": "#71717A",
+    "border": "#E4E4E7",
+    "success": "#22C55E",
+    "warning": "#EAB308",
+    "error": "#EF4444"
+  },
+  "dark": {
+    "primary": "#2DD4BF",
+    "primary-foreground": "#042F2E",
+    "secondary": "#FB923C",
+    "secondary-foreground": "#431407",
+    "accent": "#22D3EE",
+    "accent-foreground": "#083344",
+    "background": "#09090B",
+    "foreground": "#FAFAFA",
+    "muted": "#27272A",
+    "muted-foreground": "#A1A1AA",
+    "border": "#3F3F46",
+    "success": "#4ADE80",
+    "warning": "#FACC15",
+    "error": "#F87171"
+  }
+}
+```
+
+#### 3. Forest Dawn
+```json
+{
+  "name": "Forest Dawn",
+  "description": "Natural and grounded with forest greens and warm amber sunrise",
+  "light": {
+    "primary": "#166534",
+    "primary-foreground": "#FFFFFF",
+    "secondary": "#D97706",
+    "secondary-foreground": "#FFFFFF",
+    "accent": "#65A30D",
+    "accent-foreground": "#FFFFFF",
+    "background": "#FEFCE8",
+    "foreground": "#1C1917",
+    "muted": "#FEF9C3",
+    "muted-foreground": "#78716C",
+    "border": "#E7E5E4",
+    "success": "#16A34A",
+    "warning": "#CA8A04",
+    "error": "#DC2626"
+  },
+  "dark": {
+    "primary": "#4ADE80",
+    "primary-foreground": "#052E16",
+    "secondary": "#FBBF24",
+    "secondary-foreground": "#451A03",
+    "accent": "#A3E635",
+    "accent-foreground": "#1A2E05",
+    "background": "#0C0A09",
+    "foreground": "#FAFAF9",
+    "muted": "#292524",
+    "muted-foreground": "#A8A29E",
+    "border": "#44403C",
+    "success": "#22C55E",
+    "warning": "#EAB308",
+    "error": "#F87171"
+  }
+}
+```
+
+#### 4. Midnight Aurora
+```json
+{
+  "name": "Midnight Aurora",
+  "description": "Bold and modern with deep purple and electric cyan northern lights",
+  "light": {
+    "primary": "#7C3AED",
+    "primary-foreground": "#FFFFFF",
+    "secondary": "#06B6D4",
+    "secondary-foreground": "#FFFFFF",
+    "accent": "#EC4899",
+    "accent-foreground": "#FFFFFF",
+    "background": "#FFFFFF",
+    "foreground": "#1E1B4B",
+    "muted": "#EDE9FE",
+    "muted-foreground": "#6B7280",
+    "border": "#DDD6FE",
+    "success": "#10B981",
+    "warning": "#F59E0B",
+    "error": "#EF4444"
+  },
+  "dark": {
+    "primary": "#A78BFA",
+    "primary-foreground": "#1E1B4B",
+    "secondary": "#22D3EE",
+    "secondary-foreground": "#083344",
+    "accent": "#F472B6",
+    "accent-foreground": "#500724",
+    "background": "#0F0D1A",
+    "foreground": "#F5F3FF",
+    "muted": "#1E1B4B",
+    "muted-foreground": "#A5B4FC",
+    "border": "#312E81",
+    "success": "#34D399",
+    "warning": "#FBBF24",
+    "error": "#F87171"
+  }
+}
+```
+
+### Theme Switcher Component
+
+The showcase MUST include a prominent theme switcher that:
+1. Shows all 4 themes as clickable options
+2. Applies theme changes instantly (no page reload)
+3. Persists selection in localStorage
+4. Shows a preview swatch for each theme
 
 ### CSS Variables
 
