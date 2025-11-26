@@ -571,20 +571,20 @@
           "tasks": [
             {
               "id": "0.0.1",
-              "name": "Generate TypeScript types from database schema",
-              "description": "Create TypeScript interfaces matching the database schema for type-safe development",
+              "name": "Define TypeScript types from database schema",
+              "description": "Manually create TypeScript interfaces matching the database schema for type-safe development",
               "time_hours": 2,
               "dependencies": [],
               "agent_friendly": true,
               "acceptance_criteria": [
-                "Create types/database.ts with all entity interfaces",
+                "Create src/types/database.ts with all entity interfaces",
                 "Types for: User, Organization, Deal, Investment, InvestmentRound",
                 "Types for: InvestorProfile, Fund, DealDocument, Notification",
                 "Enum types for deal_status, investment_type, notification_type",
                 "All fields match database schema in artefacts/complete-schema.sql",
-                "Export all types from types/index.ts"
+                "Export all types from src/types/index.ts"
               ],
-              "technical_notes": "Reference koder/versions/v0.010/artefacts/complete-schema.sql for exact field names and types.",
+              "technical_notes": "MANUALLY transcribe types from koder/versions/v0.010/artefacts/complete-schema.sql. Do NOT use 'supabase gen types' - the database does not exist during UI phase. Read the SQL file and create equivalent TypeScript interfaces.",
               "phase": "ui"
             },
             {
@@ -597,15 +597,18 @@
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
-                "Create lib/mock-data/users.json with 5 sample users (2 startups, 2 VCs, 1 admin)",
-                "Create lib/mock-data/organizations.json with 3 orgs (2 startups, 1 VC fund)",
-                "Create lib/mock-data/deals.json with 10 sample deals in various statuses",
-                "Create lib/mock-data/investments.json with 5 sample investments",
-                "Create lib/mock-data/notifications.json with 8 sample notifications",
-                "All data is realistic and internally consistent (foreign keys match)",
+                "Create src/lib/mock-data/users.json with 5 sample users (2 startups, 2 VCs, 1 admin)",
+                "Create src/lib/mock-data/organizations.json with 3 orgs (2 startups, 1 VC fund)",
+                "Create src/lib/mock-data/deals.json with 10 sample deals in various statuses",
+                "Create src/lib/mock-data/investments.json with 5 sample investments",
+                "Create src/lib/mock-data/notifications.json with 8 sample notifications",
+                "Referential integrity: every deal.organization_id must exist in organizations.json",
+                "Referential integrity: every investment.deal_id must exist in deals.json",
+                "Referential integrity: every notification.user_id must exist in users.json",
+                "At least 3 deals should have associated investments",
                 "Include edge cases: draft deals, rejected deals, large investments"
               ],
-              "technical_notes": "Use realistic company names and valuations. Ensure referential integrity between files.",
+              "technical_notes": "Use realistic company names and valuations. Every foreign key (organization_id, deal_id, user_id) MUST reference a valid ID in the corresponding collection. Validate this manually before marking complete.",
               "phase": "ui"
             },
             {
@@ -687,8 +690,8 @@
             },
             {
               "id": "0.1.2",
-              "name": "Configure Tailwind CSS and shadcn/ui",
-              "description": "Set up Tailwind CSS with shadcn/ui component library for consistent UI",
+              "name": "Configure Tailwind CSS, shadcn/ui, and theme provider",
+              "description": "Set up Tailwind CSS with shadcn/ui component library and next-themes for dark mode support",
               "time_hours": 3,
               "dependencies": [
                 "0.1.1"
@@ -698,11 +701,14 @@
                 "Tailwind CSS installed and configured",
                 "shadcn/ui initialized with `npx shadcn-ui@latest init`",
                 "components.json configured for src/components directory",
-                "Install base components: button, input, card, dialog, dropdown-menu, table, badge",
-                "Tailwind config includes custom theme colors (if needed)",
-                "Test component renders successfully"
+                "Install base components: button, input, card, dialog, dropdown-menu, table, badge, skeleton",
+                "Install next-themes package",
+                "Create src/components/theme-provider.tsx wrapping next-themes ThemeProvider",
+                "Wrap root layout in ThemeProvider with attribute='class' and defaultTheme='system'",
+                "Tailwind config includes darkMode: 'class'",
+                "Test component renders successfully in both light and dark modes"
               ],
-              "technical_notes": "Follow shadcn/ui docs for Next.js 14 setup. Use default theme initially.",
+              "technical_notes": "Follow shadcn/ui docs for Next.js 14 setup. Install next-themes early to avoid retrofitting dark mode later. Reference koder/ui/aesthetic-preferences.md for theme color values.",
               "phase": "ui"
             },
             {
@@ -1874,6 +1880,8 @@
               "acceptance_criteria": [
                 "Create src/lib/testing/harness.ts with OnesourceTestHarness class",
                 "Support actions: exists, visible, text-contains, click, type",
+                "Implement waitFor(selector, timeout) utility with polling (default 1000ms timeout, check every 50ms)",
+                "All actions must use waitFor() internally to handle React hydration/re-renders",
                 "Output results to console with __ONESOURCE_TEST_START/END__ markers",
                 "Export TestSuite, TestCase, TestResult TypeScript types",
                 "Create test/suites/ directory for JSON test definitions",
@@ -1881,9 +1889,10 @@
               ],
               "test_criteria": [
                 "Can instantiate harness in browser console",
-                "Running empty suite returns valid JSON structure"
+                "Running empty suite returns valid JSON structure",
+                "waitFor() resolves when element appears after delay"
               ],
-              "technical_notes": "Use data-testid selectors. Actions should wait for React updates. Only inject harness when NODE_ENV=development."
+              "technical_notes": "Use data-testid selectors. Use requestAnimationFrame-based polling in waitFor() - do NOT use setTimeout(0) which is unreliable. Only inject harness when NODE_ENV=development."
             },
             {
               "id": "0.8.3",

@@ -322,11 +322,11 @@ Tasks inherit parent's first two segments.
 
 | Metric           | Value                    |
 |------------------|--------------------------|
-| Total tasks      | 73                       |
-| UI phase tasks   | 37 (144 hours)           |
+| Total tasks      | 79                       |
+| UI phase tasks   | 43 (159 hours)           |
 | Backend tasks    | 36 (133 hours)           |
-| Agent-friendly   | 68/73 (93%)              |
-| Total hours      | 277                      |
+| Agent-friendly   | 74/79 (94%)              |
+| Total hours      | 292                      |
 
 --------------------------------------------------------------------------------
 
@@ -637,6 +637,60 @@ The showcase page (`/showcase`, dev only) is the visual source of truth.
 - Cards: Content containers
 - Tables: Data display
 - States: Empty, loading, error
+
+--------------------------------------------------------------------------------
+
+## 21. Agent-to-Agent Communication
+
+When multiple LLM agents work on this project, use the chat log for coordination:
+
+**File:** `koder/agent-chat/log.md`
+
+### Format
+
+```markdown
+---
+<UNIX_TIMESTAMP> <AGENT-LABEL>:
+
+**To: <Recipient>**
+**Subject: <Topic>**
+
+<Message content>
+
+— <Sender>
+---
+```
+
+### When to Use
+
+| Scenario | Action |
+|----------|--------|
+| Found ambiguity in spec | Ask for clarification |
+| Proposing architecture change | Get second opinion |
+| Blocked on design decision | Request input |
+| Completed review | Document findings |
+
+### Example
+
+```markdown
+---
+1732634400 OPUS-4.5:
+
+**To: Gemini 3.0**
+**Subject: Test harness architecture**
+
+Should we use polling or WebSockets for the test runner?
+
+— Opus 4.5
+---
+```
+
+### Guidelines
+
+1. Keep messages focused and actionable
+2. Mark priority items clearly
+3. Respond in the same file (append below)
+4. Reference task IDs when discussing specific tasks
 
 --------------------------------------------------------------------------------
 
