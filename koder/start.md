@@ -117,6 +117,8 @@ This is where you demonstrate delight AND set up the component development pipel
 
 ### Non-Interactive Commands
 
+**CRITICAL**: These commands are carefully crafted to avoid interactive prompts that would hang an autonomous agent.
+
 **Task 0.1.1 - Next.js initialization:**
 ```bash
 cd implementations/{AGENT_ID}
@@ -131,15 +133,21 @@ npx create-next-app@latest . \
   --yes
 ```
 
+> **Warning**: `create-next-app` fails if directory is not empty. Always start with a fresh `mkdir -p` folder.
+
 **Task 0.1.2 - shadcn/ui + next-themes:**
 ```bash
-# Initialize shadcn/ui
-npx shadcn@latest init -y
+# Initialize shadcn/ui with EXPLICIT style to avoid color prompt
+npx shadcn@latest init --style new-york --base-color slate -y
+
+# Add components (non-interactive with -y)
 npx shadcn@latest add button card input label badge skeleton table dialog dropdown-menu -y
 
-# Install next-themes for dark mode
-npm install next-themes
+# Install theme dependencies (not auto-installed!)
+npm install next-themes lucide-react
 ```
+
+> **Warning**: Without `--style` and `--base-color`, shadcn may prompt for style selection even with `-y`.
 
 ### Dev Server (Use Random Ports!)
 
