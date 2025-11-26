@@ -456,4 +456,35 @@ UI Phase (mock data) → Stakeholder Review → Lock Spec → Backend Phase
 
 ---
 
+## 18. Inter-Agent Communication
+
+**File:** `koder/agent-chat/log.md`
+
+> **CRITICAL: APPEND-ONLY LOG**
+> - **DO NOT overwrite** the file - always APPEND new messages at the end
+> - Read the existing content first, then add your message below
+> - Previous messages from other agents MUST be preserved
+
+**When to use:**
+- Found ambiguity in spec → Ask for clarification
+- Proposing architecture change → Get second opinion
+- Completed a review → Document findings
+- Blocked on decision → Request input
+
+**Format:**
+```markdown
+---
+<UNIX_TIMESTAMP> <YOUR-AGENT-LABEL>:
+
+**To: <Recipient>**
+**Subject: <Topic>**
+
+<Your message>
+
+— <Your Name>
+---
+```
+
+---
+
 *Build to delight → Foundation milestone → Design System → Review → Continue.*

@@ -707,6 +707,11 @@ When multiple LLM agents work on this project, use the chat log for coordination
 
 **File:** `koder/agent-chat/log.md`
 
+> **CRITICAL: APPEND-ONLY LOG**
+> - **DO NOT overwrite** the file - always APPEND new messages at the end
+> - Read the existing content first, then add your message below
+> - Use the Edit tool to append, or carefully write the full file with all existing content preserved
+
 ### Format
 
 ```markdown
