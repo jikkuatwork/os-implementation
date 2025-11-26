@@ -330,4 +330,314 @@ Tasks inherit parent's first two segments.
 
 --------------------------------------------------------------------------------
 
-*Last updated: 2025-11-22*
+## 15. Project Structure (Source Code)
+
+When building the application, use this directory structure:
+
+```
+src/
+├── app/                          # Next.js App Router
+│   ├── (auth)/                   # Auth pages (login, signup) - no layout
+│   ├── (dashboard)/              # Authenticated pages - with sidebar layout
+│   │   ├── deals/                # Deal management pages
+│   │   ├── investments/          # Investment tracking pages
+│   │   ├── settings/             # User settings pages
+│   │   └── layout.tsx            # Dashboard layout with sidebar
+│   ├── (dev)/                    # Development-only pages
+│   │   ├── showcase/             # Component showcase (moodboard)
+│   │   └── __test__/             # Test runner pages
+│   ├── layout.tsx                # Root layout
+│   └── page.tsx                  # Landing page
+├── components/
+│   ├── ui/                       # Base UI components (shadcn/ui)
+│   │   ├── button.tsx
+│   │   ├── data-table.tsx
+│   │   └── ...
+│   ├── features/                 # Feature-specific components
+│   │   ├── deals/                # DealCard, DealForm, etc.
+│   │   ├── investments/          # InvestmentCard, etc.
+│   │   └── ...
+│   ├── forms/                    # Form components
+│   └── layouts/                  # Layout components (Sidebar, Header)
+├── lib/
+│   ├── mock-data/                # Mock JSON data files
+│   │   ├── deals.json
+│   │   ├── users.json
+│   │   └── ...
+│   ├── repositories/             # Data access layer
+│   │   ├── deals.ts              # IDealRepository interface + mock impl
+│   │   └── ...
+│   ├── testing/                  # Test harness
+│   │   └── harness.ts
+│   └── utils/                    # Utility functions
+├── contexts/                     # React context providers
+│   ├── auth-context.tsx          # Mock auth context
+│   └── ...
+├── hooks/                        # Custom React hooks
+├── types/                        # TypeScript types
+│   ├── database.ts               # Generated from schema
+│   └── index.ts
+└── styles/                       # Global styles, themes
+    └── themes/                   # Theme JSON files
+
+test/
+├── setup.ts                      # Vitest setup
+├── utils/                        # Test utilities
+│   ├── render.tsx                # Custom render with providers
+│   └── fixtures.ts               # Test data factories
+└── suites/                       # Browser test suite definitions
+    ├── deals-list.json
+    └── ...
+
+e2e/                              # End-to-end tests (if needed)
+```
+
+--------------------------------------------------------------------------------
+
+## 16. Test-Driven Verification
+
+Every UI task should be verifiable through tests. The system supports two types:
+
+### Unit Tests (Vitest)
+
+For component logic, utilities, and isolated behavior:
+
+```bash
+# Run all tests
+npm run test
+
+# Run specific test
+npm run test -- data-table
+
+# Watch mode
+npm run test:watch
+```
+
+### Browser Tests (In-App Harness)
+
+For UI integration tests that need real browser rendering:
+
+1. **Keep test runner open**: `http://localhost:3000/__test__`
+2. **Run tests via curl**:
+   ```bash
+   curl -X POST http://localhost:3000/__test__/queue \
+     -H "Content-Type: application/json" \
+     -d @test/suites/deals-list.json
+   ```
+3. **Results returned as JSON** with pass/fail for each test
+
+### Test Suite Format
+
+```json
+{
+  "name": "Deals List Page",
+  "url": "/deals",
+  "tests": [
+    {
+      "id": "deals-1",
+      "name": "Table renders",
+      "action": "exists",
+      "selector": "[data-testid='deals-table']"
+    },
+    {
+      "id": "deals-2",
+      "name": "Shows deal count",
+      "action": "text-contains",
+      "selector": "[data-testid='deals-count']",
+      "value": "deals"
+    }
+  ]
+}
+```
+
+### Test Actions
+
+| Action | Description | Parameters |
+|--------|-------------|------------|
+| `exists` | Element exists in DOM | `selector` |
+| `visible` | Element is visible (has dimensions) | `selector` |
+| `text-contains` | Element contains text | `selector`, `value` |
+| `click` | Click element | `selector` |
+| `type` | Type into input | `selector`, `value` |
+
+--------------------------------------------------------------------------------
+
+## 17. LLM Task Execution Protocol
+
+### Step 1: Read Task
+
+```bash
+# Get task details
+cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "0.4.2")'
+
+# Check dependencies
+cat koder/versions/v0.010/progress.json | jq '.tasks'
+```
+
+### Step 2: Mark In Progress
+
+Edit `progress.json`:
+```json
+{ "tasks": { "0.4.2": "in_progress" } }
+```
+
+### Step 3: Implement
+
+For each acceptance criterion:
+1. Create/modify files as specified
+2. Add `data-testid` attributes to all interactive/queryable elements
+3. Follow patterns from `/showcase` page
+
+### Step 4: Write Tests
+
+If task has `test_criteria`:
+1. Create unit test: `src/components/ui/data-table.test.tsx`
+2. Create browser test: `test/suites/data-table.json`
+
+### Step 5: Verify
+
+```bash
+# Run unit tests
+npm run test -- data-table
+
+# Run browser tests (if applicable)
+curl -X POST http://localhost:3000/__test__/queue \
+  -H "Content-Type: application/json" \
+  -d @test/suites/data-table.json
+
+# Check build
+npm run build
+```
+
+**All tests must pass before marking complete.**
+
+### Step 6: Mark Complete
+
+Edit `progress.json`:
+```json
+{ "tasks": { "0.4.2": "completed" } }
+```
+
+### Step 7: Commit
+
+```bash
+git add .
+git commit -m "Complete 0.4.2: Build data table component"
+```
+
+--------------------------------------------------------------------------------
+
+## 18. Testability Conventions
+
+### data-testid Patterns
+
+Every testable element must have a `data-testid` attribute:
+
+```tsx
+// Page containers
+<div data-testid="deals-page">
+
+// Tables
+<table data-testid="deals-table">
+
+// Rows (with index)
+<tr data-testid="deal-row-0">
+
+// Buttons
+<button data-testid="submit-button">
+
+// Forms
+<form data-testid="deal-form">
+
+// Form steps
+<div data-testid="deal-form-step-1">
+
+// Inputs (use name or purpose)
+<input data-testid="company-name-input">
+
+// Counts/stats
+<span data-testid="deals-count">10 deals</span>
+
+// Filters
+<select data-testid="status-filter">
+
+// Empty states
+<div data-testid="empty-state">
+
+// Loading states
+<div data-testid="loading-skeleton">
+```
+
+### Naming Rules
+
+1. Use `kebab-case` for all testid values
+2. Include element type: `submit-button`, `company-name-input`
+3. Include index for lists: `deal-row-0`, `deal-row-1`
+4. Be specific: `deals-table` not just `table`
+
+--------------------------------------------------------------------------------
+
+## 19. Regeneration Protocol
+
+When rebuilding after spec/feedback changes:
+
+### Before Regeneration
+
+```bash
+# 1. Run and save test baseline
+npm run test > test-baseline.txt
+
+# 2. Note all passing tests
+grep -E "^(✓|PASS)" test-baseline.txt > passing-tests.txt
+```
+
+### During Regeneration
+
+1. Make changes to implementation
+2. Run tests after each significant change
+3. If a baseline test fails → fix before continuing
+
+### After Regeneration
+
+```bash
+# 1. Run full test suite
+npm run test
+
+# 2. All baseline tests must still pass
+# 3. New functionality must have new tests
+# 4. Run browser tests for affected pages
+```
+
+### Handling Failures
+
+If regeneration breaks existing tests:
+1. Read the error message carefully
+2. Identify what change caused the failure
+3. Fix implementation to satisfy both old and new requirements
+4. If impossible, the spec change has a conflict → flag for review
+
+--------------------------------------------------------------------------------
+
+## 20. Component Showcase Reference
+
+The showcase page (`/showcase`, dev only) is the visual source of truth.
+
+**Before building any UI:**
+1. Open `http://localhost:3000/showcase`
+2. Find the component type you need
+3. Copy the pattern exactly
+4. Maintain visual consistency
+
+**Showcase sections:**
+- Colors: Theme color palette
+- Typography: Text styles
+- Buttons: All variants
+- Inputs: Form controls
+- Badges: Status indicators
+- Cards: Content containers
+- Tables: Data display
+- States: Empty, loading, error
+
+--------------------------------------------------------------------------------
+
+*Last updated: 2025-11-26*
