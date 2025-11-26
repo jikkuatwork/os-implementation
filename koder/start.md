@@ -1,19 +1,28 @@
 # OneSource Agent Bootstrap
 
-> **TL;DR**: Identify yourself, then implement tasks in your folder.
+> **TL;DR**: Ask user for agent ID, then implement tasks in your folder.
 
 ---
 
-## 0. IDENTIFY YOURSELF
+## 0. STOP — ASK FOR AGENT ID FIRST
 
-**What is your agent ID?** (Ask user if not provided)
+**Before doing anything else, ask the user:**
 
-Examples: `opus`, `gemini`, `claude`, `gpt`
+> "What agent ID should I use for this session? (e.g., opus, gemini, claude, gpt)"
 
-Once you have your agent ID, use it throughout:
+**WAIT for the user's response.** Do not proceed until you have an agent ID.
+
+Once assigned, use your agent ID throughout:
 - **Working directory:** `implementations/{AGENT_ID}/`
 - **Progress file:** `koder/versions/v0.010/progress-{AGENT_ID}.json`
 - **Scripts:** `--agent {AGENT_ID}`
+
+**Setup after receiving ID:**
+1. Create folder: `mkdir -p implementations/{AGENT_ID}`
+2. Create progress file (if missing):
+   ```bash
+   cp koder/versions/v0.010/progress.json koder/versions/v0.010/progress-{AGENT_ID}.json
+   ```
 
 ---
 
