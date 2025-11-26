@@ -107,23 +107,36 @@ get stuck trying to build UI that fetches from non-existent APIs.
 ## 5. File Structure
 
 ```
-koder/
-├── versions/
-│   ├── index.json              # {"current": "v0.010", "versions": [...]}
-│   └── v0.010/
-│       ├── spec.json           # Features + tasks (FROZEN - never edit)
-│       ├── progress.json       # Task status (MUTABLE - edit this)
-│       └── artefacts/
-│           └── complete-schema.sql  # Database schema for types
-├── scripts/
-│   ├── status.js               # Show progress + phase breakdown
-│   ├── next-tasks.js           # Find ready tasks (--phase ui|backend)
-│   ├── validate-specs.js       # Validate spec structure + phase field
-│   ├── validate-dependencies.js # Check circular deps
-│   └── validate-integrity.js   # Verify counts/checksums
-└── plans/
-    └── 02_ui-first-restructure.md  # Implementation rationale
+/                                 # Repository root
+├── koder/                        # META FOLDER - drives development, not the app
+│   ├── versions/
+│   │   ├── index.json            # {"current": "v0.010", "versions": [...]}
+│   │   └── v0.010/
+│   │       ├── spec.json         # Features + tasks (FROZEN - never edit)
+│   │       ├── progress.json     # Task status (MUTABLE - edit this)
+│   │       └── artefacts/
+│   │           └── complete-schema.sql
+│   ├── scripts/                  # Validation and utility scripts
+│   ├── plans/                    # Implementation plans
+│   ├── ui/                       # UI guidelines (aesthetic-preferences.md)
+│   ├── analysis/                 # Agent reviews and analysis
+│   ├── agent-chat/               # Inter-agent communication
+│   └── MULTI_MODEL_DEV.md        # Parallel development protocol
+│
+└── implementations/              # ACTUAL APP CODE - one folder per agent
+    ├── opus/                     # Opus 4.5's implementation
+    │   ├── src/
+    │   ├── package.json
+    │   └── ...
+    └── gemini/                   # Gemini 3.0's implementation
+        ├── src/
+        ├── package.json
+        └── ...
 ```
+
+**Key distinction:**
+- `koder/` = Meta folder (specs, scripts, docs) - shared across all implementations
+- `implementations/<agent>/` = Actual Next.js app code - isolated per agent
 
 --------------------------------------------------------------------------------
 

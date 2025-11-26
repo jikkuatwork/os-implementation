@@ -1,7 +1,7 @@
 # OneSource Agent Bootstrap
 
 > **TL;DR**: Run `node koder/scripts/next-tasks.js --phase ui` to find work.
-> Read the task, implement it, update progress.json, repeat.
+> Implement in `implementations/<your-agent>/`, update progress file, repeat.
 
 ---
 
@@ -9,21 +9,28 @@
 
 **Do these immediately upon reading this file:**
 
-1. **Run status check:**
+1. **Identify your working directory:**
+   ```
+   implementations/opus/    # If you are Opus
+   implementations/gemini/  # If you are Gemini
+   ```
+
+2. **Run status check:**
    ```bash
    node koder/scripts/status.js
    ```
 
-2. **Find available tasks:**
+3. **Find available tasks:**
    ```bash
    node koder/scripts/next-tasks.js --phase ui
    ```
 
-3. **Read these essential files** (in order):
+4. **Read these essential files** (in order):
    - `CLAUDE.md` - Agent instructions and workflow
    - `koder/ui/aesthetic-preferences.md` - UI patterns (before any UI work)
+   - `koder/MULTI_MODEL_DEV.md` - Parallel development protocol (if multi-agent)
 
-4. **Then proceed to implement** the first available task from step 2.
+5. **Then proceed to implement** the first available task in your folder.
 
 ---
 
