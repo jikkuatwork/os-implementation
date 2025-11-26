@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+out/
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent progress symlinks (created at runtime by agents)
+koder/dashboard/progress/*.json
+
+# Implementation artifacts (each agent manages their own)
+implementations/*/node_modules/
+implementations/*/.next/
+implementations/*/out/

@@ -51,7 +51,7 @@ async function loadSpec(version) {
     return response.json();
 }
 
-// Load agents index
+// Load agents index - gracefully handles missing/empty progress folder
 async function loadAgentsIndex() {
     try {
         const response = await fetch('./progress/index.json');
@@ -59,7 +59,7 @@ async function loadAgentsIndex() {
             return response.json();
         }
     } catch (e) {
-        // Agents index doesn't exist
+        // Agents index doesn't exist - that's OK
     }
     return { agents: [], current: null };
 }
@@ -73,7 +73,7 @@ async function loadAgentProgress(agentId) {
             return response.json();
         }
     } catch (e) {
-        // Agent progress file doesn't exist
+        // Agent progress file doesn't exist - that's OK
     }
     return { tasks: {} };
 }
@@ -300,7 +300,7 @@ async function loadFeatures() {
         versionsIndex = await loadVersionsIndex();
         currentVersion = versionsIndex.current;
 
-        // Load agents index
+        // Load agents index (gracefully handles missing progress folder)
         agentsIndex = await loadAgentsIndex();
         currentAgent = agentsIndex.current;
 
