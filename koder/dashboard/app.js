@@ -13,6 +13,8 @@ let versionsIndex = null;
 let currentVersion = null;
 let progressData = { tasks: {} };
 let currentTab = 'versions'; // 'versions', 'deferred', 'ideas'
+let agentsIndex = null;
+let currentAgent = null;
 
 // Check query string for show-time-estimates
 const urlParams = new URLSearchParams(window.location.search);
@@ -49,8 +51,41 @@ async function loadSpec(version) {
     return response.json();
 }
 
-// Load progress for a version (returns empty if not found)
+// Load agents index
+async function loadAgentsIndex() {
+    try {
+        const response = await fetch('./progress/index.json');
+        if (response.ok) {
+            return response.json();
+        }
+    } catch (e) {
+        // Agents index doesn't exist
+    }
+    return { agents: [], current: null };
+}
+
+// Load progress for an agent (from dashboard/progress/{agent}.json symlink)
+async function loadAgentProgress(agentId) {
+    if (!agentId) return { tasks: {} };
+    try {
+        const response = await fetch(`./progress/${agentId}.json`);
+        if (response.ok) {
+            return response.json();
+        }
+    } catch (e) {
+        // Agent progress file doesn't exist
+    }
+    return { tasks: {} };
+}
+
+// Load progress - now agent-aware
 async function loadProgress(version) {
+    // If an agent is selected, load their progress
+    if (currentAgent) {
+        return loadAgentProgress(currentAgent);
+    }
+
+    // Fallback to legacy version-based progress
     try {
         const response = await fetch(`./versions/${version}/progress.json`);
         if (response.ok) {
@@ -226,6 +261,38 @@ function updateProgressSummary() {
     }
 }
 
+// Populate agent selector dropdown
+function populateAgentSelector() {
+    const selector = document.getElementById('agent-selector');
+    if (!selector || !agentsIndex) return;
+
+    // Keep the "No Agent" option
+    selector.innerHTML = '<option value="">No Agent</option>';
+
+    agentsIndex.agents.forEach(agentId => {
+        const option = document.createElement('option');
+        option.value = agentId;
+        option.textContent = agentId;
+        if (agentId === currentAgent) {
+            option.selected = true;
+        }
+        selector.appendChild(option);
+    });
+}
+
+// Switch to a different agent
+async function switchAgent(agentId) {
+    currentAgent = agentId || null;
+
+    // Reload progress for new agent
+    progressData = await loadProgress(currentVersion);
+
+    // Re-display features with new progress
+    displayFeatures(getCurrentFilters());
+    updateProgressSummary();
+    lucide.createIcons();
+}
+
 // Load and display features
 async function loadFeatures() {
     try {
@@ -233,8 +300,13 @@ async function loadFeatures() {
         versionsIndex = await loadVersionsIndex();
         currentVersion = versionsIndex.current;
 
-        // Populate version selector
+        // Load agents index
+        agentsIndex = await loadAgentsIndex();
+        currentAgent = agentsIndex.current;
+
+        // Populate selectors
         populateVersionSelector();
+        populateAgentSelector();
 
         // Load current version's spec and progress
         featuresData = await loadSpec(currentVersion);
@@ -931,6 +1003,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Version change event
     document.getElementById('filter-version').addEventListener('change', (e) => {
         switchVersion(e.target.value);
+    });
+
+    // Agent change event
+    document.getElementById('agent-selector').addEventListener('change', (e) => {
+        switchAgent(e.target.value);
     });
 
     // Filter events

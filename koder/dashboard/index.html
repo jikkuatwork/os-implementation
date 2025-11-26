@@ -48,6 +48,16 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
+                    <!-- Agent Selector -->
+                    <div class="flex items-center gap-2">
+                        <div class="relative">
+                            <select id="agent-selector" class="text-sm font-medium border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-emerald-50 hover:bg-emerald-100 pl-8 pr-4 py-1.5 cursor-pointer appearance-none">
+                                <option value="">No Agent</option>
+                                <!-- Populated by JavaScript -->
+                            </select>
+                            <i data-lucide="bot" class="w-4 h-4 text-emerald-600 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
                     <div class="flex items-center gap-2 text-sm text-gray-600">
                         <i data-lucide="layers" class="w-4 h-4"></i>
                         <span id="feature-count">0 features</span>

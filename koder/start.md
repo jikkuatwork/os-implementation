@@ -34,12 +34,29 @@ mkdir -p implementations/{AGENT_ID}
 
 # Create progress file in your implementation folder
 echo '{"tasks":{}}' > implementations/{AGENT_ID}/progress.json
+
+# Register with dashboard (symlink + index update)
+ln -sf ../../implementations/{AGENT_ID}/progress.json koder/dashboard/progress/{AGENT_ID}.json
+
+# Add to dashboard agents index (creates if doesn't exist)
+node -e "
+const fs = require('fs');
+const indexPath = 'koder/dashboard/progress/index.json';
+const index = fs.existsSync(indexPath) ? JSON.parse(fs.readFileSync(indexPath)) : {agents:[], current:null};
+if (!index.agents.includes('{AGENT_ID}')) {
+  index.agents.push('{AGENT_ID}');
+  index.current = index.current || '{AGENT_ID}';
+  fs.writeFileSync(indexPath, JSON.stringify(index, null, 2));
+  console.log('Registered {AGENT_ID} with dashboard');
+}
+"
 ```
 
 **Your files:**
 - **Working directory:** `implementations/{AGENT_ID}/`
 - **Progress file:** `implementations/{AGENT_ID}/progress.json`
 - **Port file:** `implementations/{AGENT_ID}/PORT`
+- **Dashboard symlink:** `koder/dashboard/progress/{AGENT_ID}.json`
 
 ---
 
