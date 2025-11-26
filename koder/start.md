@@ -73,10 +73,14 @@ npx create-next-app@latest . \
 ```
 The `--yes` flag accepts all defaults and skips prompts.
 
-**Task 0.1.2 - shadcn/ui initialization:**
+**Task 0.1.2 - shadcn/ui + next-themes initialization:**
 ```bash
+# Initialize shadcn/ui
 npx shadcn@latest init -y
-npx shadcn@latest add button card input label -y
+npx shadcn@latest add button card input label badge skeleton -y
+
+# Install next-themes for dark mode
+npm install next-themes
 ```
 The `-y` flag skips confirmation prompts.
 
