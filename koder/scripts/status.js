@@ -5,11 +5,31 @@
  *
  * Shows progress dashboard for current version.
  * Run from repo root: node koder/scripts/status.js
+ *
+ * Options:
+ *   --agent opus     Use progress-opus.json (for multi-model dev)
+ *   --agent gemini   Use progress-gemini.json
  */
 
 const fs = require('fs');
 const path = require('path');
 
+// Parse command line arguments
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const options = { agent: null };
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--agent' && args[i + 1]) {
+      options.agent = args[i + 1].toLowerCase();
+      i++;
+    }
+  }
+
+  return options;
+}
+
+const OPTIONS = parseArgs();
 const VERSIONS_DIR = path.resolve(__dirname, '../versions');
 
 function loadIndex() {
@@ -24,7 +44,8 @@ function loadSpec(version) {
 }
 
 function loadProgress(version) {
-  const progressPath = path.join(VERSIONS_DIR, version, 'progress.json');
+  const filename = OPTIONS.agent ? `progress-${OPTIONS.agent}.json` : 'progress.json';
+  const progressPath = path.join(VERSIONS_DIR, version, filename);
   if (!fs.existsSync(progressPath)) return { tasks: {} };
   return JSON.parse(fs.readFileSync(progressPath, 'utf8'));
 }
@@ -151,12 +172,17 @@ function formatHours(hours) {
 }
 
 function main() {
-  console.log('=== PROJECT STATUS ===\n');
+  const agentLabel = OPTIONS.agent ? ` (${OPTIONS.agent.toUpperCase()})` : '';
+  console.log(`=== PROJECT STATUS${agentLabel} ===\n`);
 
   const index = loadIndex();
   const currentVersion = index.current;
 
-  console.log(`Current Version: ${currentVersion}\n`);
+  console.log(`Current Version: ${currentVersion}`);
+  if (OPTIONS.agent) {
+    console.log(`Progress File: progress-${OPTIONS.agent}.json`);
+  }
+  console.log('');
 
   const spec = loadSpec(currentVersion);
   if (!spec) {

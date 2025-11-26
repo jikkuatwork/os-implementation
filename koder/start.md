@@ -1,40 +1,46 @@
 # OneSource Agent Bootstrap
 
-> **TL;DR**: Run `node koder/scripts/next-tasks.js --phase ui` to find work.
-> Implement in `implementations/<your-agent>/`, update progress file, repeat.
+> **TL;DR**: Identify yourself, then implement tasks in your folder.
 
 ---
 
-## 0. EXECUTE NOW
+## 0. IDENTIFY YOURSELF
 
-**Do these immediately upon reading this file:**
+**What is your agent ID?** (Ask user if not provided)
 
-1. **Identify your working directory:**
-   ```
-   implementations/opus/    # If you are Opus
-   implementations/gemini/  # If you are Gemini
-   ```
+Examples: `opus`, `gemini`, `claude`, `gpt`
 
-2. **Run status check:**
+Once you have your agent ID, use it throughout:
+- **Working directory:** `implementations/{AGENT_ID}/`
+- **Progress file:** `koder/versions/v0.010/progress-{AGENT_ID}.json`
+- **Scripts:** `--agent {AGENT_ID}`
+
+---
+
+## 1. EXECUTE NOW
+
+**Do these immediately (replace `{AGENT_ID}` with your ID):**
+
+1. **Check your status:**
    ```bash
-   node koder/scripts/status.js
+   node koder/scripts/status.js --agent {AGENT_ID}
    ```
 
-3. **Find available tasks:**
+2. **Find available tasks:**
    ```bash
-   node koder/scripts/next-tasks.js --phase ui
+   node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
    ```
 
-4. **Read these essential files** (in order):
+3. **Read essential files** (in order):
    - `CLAUDE.md` - Agent instructions and workflow
    - `koder/ui/aesthetic-preferences.md` - UI patterns (before any UI work)
-   - `koder/MULTI_MODEL_DEV.md` - Parallel development protocol (if multi-agent)
+   - `koder/MULTI_MODEL_DEV.md` - Parallel development protocol
 
-5. **Then proceed to implement** the first available task in your folder.
+4. **Implement tasks** in `implementations/{AGENT_ID}/`
 
 ---
 
-## 1. What You're Building
+## 2. What You're Building
 
 **OneSource** is a VC deal flow platform. You're implementing a spec-driven UI-first approach:
 - Build all UI with mock data first (43 tasks, 159 hours)
@@ -43,7 +49,7 @@
 
 ---
 
-## 2. Essential Files Reference
+## 3. Essential Files Reference
 
 | File | Purpose | When to Read |
 |------|---------|--------------|
@@ -51,18 +57,18 @@
 | `koder/ui/aesthetic-preferences.md` | UI patterns, component usage, spacing, typography | **Before UI work** |
 | `koder/versions/v0.010/spec.json` | All features and tasks with acceptance criteria | Per-task lookup |
 | `koder/versions/v0.010/artefacts/complete-schema.sql` | Database schema for TypeScript types | Task 0.0.1 only |
-| `koder/versions/v0.010/progress.json` | Task completion tracking | Update after each task |
+| `koder/versions/v0.010/progress-{AGENT_ID}.json` | Your task completion tracking | Update after each task |
 
 ---
 
-## 3. Quick Start Commands
+## 4. Quick Start Commands
 
 ```bash
-# See project status
-node koder/scripts/status.js
+# See project status (replace {AGENT_ID} with your ID)
+node koder/scripts/status.js --agent {AGENT_ID}
 
 # Find tasks ready to implement (UI phase)
-node koder/scripts/next-tasks.js --phase ui
+node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
 
 # Get details for a specific task
 cat koder/versions/v0.010/spec.json | jq '.. | select(.id? == "0.1.1")'
@@ -73,16 +79,16 @@ node koder/scripts/validate-all.js
 
 ---
 
-## 4. Task Execution Workflow
+## 5. Task Execution Workflow
 
 ### Step 1: Pick a Task
 ```bash
-node koder/scripts/next-tasks.js --phase ui
+node koder/scripts/next-tasks.js --phase ui --agent {AGENT_ID}
 ```
 Choose a task marked with 🤖 (agent-friendly).
 
 ### Step 2: Mark In Progress
-Edit `koder/versions/v0.010/progress.json`:
+Edit `koder/versions/v0.010/progress-{AGENT_ID}.json`:
 ```json
 {
   "tasks": {
@@ -119,22 +125,22 @@ node koder/scripts/validate-all.js
 
 ---
 
-## 5. Current State
+## 6. Current State
 
 Run this to see exactly where things stand:
 ```bash
-node koder/scripts/status.js
+node koder/scripts/status.js --agent {AGENT_ID}
 ```
 
 **Starting tasks** (no dependencies, ready now):
-- `0.0.1` - Generate TypeScript types (2h) - creates `types/database.ts`
+- `0.0.1` - Define TypeScript types (2h) - creates `src/types/database.ts`
 - `0.1.1` - Initialize Next.js project (2h) - creates project structure
 
 **Recommended first task**: `0.1.1` (Initialize Next.js) - everything else depends on this.
 
 ---
 
-## 6. Key Conventions
+## 7. Key Conventions
 
 ### File Paths
 ```
@@ -163,7 +169,7 @@ Every interactive element needs `data-testid`:
 
 ---
 
-## 7. Testing (Feature 0.8)
+## 8. Testing (Feature 0.8)
 
 Once implemented, tests run via curl:
 ```bash
@@ -183,7 +189,7 @@ Tasks with `test_criteria` field have automated verification.
 
 ---
 
-## 8. Do NOT Do
+## 9. Do NOT Do
 
 - **Never edit `spec.json`** - It's frozen. Only edit `progress.json`.
 - **Never skip acceptance criteria** - All must be met.
@@ -192,7 +198,7 @@ Tasks with `test_criteria` field have automated verification.
 
 ---
 
-## 9. Reference Documents
+## 10. Reference Documents
 
 | Document | Use When |
 |----------|----------|
@@ -203,7 +209,7 @@ Tasks with `test_criteria` field have automated verification.
 
 ---
 
-## 10. Immediate Next Steps
+## 11. Immediate Next Steps
 
 1. **Read** `CLAUDE.md` for full agent instructions
 2. **Run** `node koder/scripts/next-tasks.js --phase ui`

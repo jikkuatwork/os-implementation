@@ -57,11 +57,22 @@ koder/versions/v0.010/
 └── progress-gemini.json    # Gemini's progress
 ```
 
-When starting work:
+**Scripts support `--agent` flag:**
 ```bash
-# Opus uses:
+# Opus checks their status
+node koder/scripts/status.js --agent opus
+node koder/scripts/next-tasks.js --phase ui --agent opus
+
+# Gemini checks their status
+node koder/scripts/status.js --agent gemini
+node koder/scripts/next-tasks.js --phase ui --agent gemini
+```
+
+**Setup:**
+```bash
+# Create agent-specific progress files
 cp koder/versions/v0.010/progress.json koder/versions/v0.010/progress-opus.json
-# Then edit progress-opus.json
+cp koder/versions/v0.010/progress.json koder/versions/v0.010/progress-gemini.json
 ```
 
 ---

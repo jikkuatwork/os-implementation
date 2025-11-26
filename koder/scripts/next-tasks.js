@@ -10,6 +10,8 @@
  *   --phase ui       Show only UI tasks (can be done with mock data)
  *   --phase backend  Show only backend tasks (need Supabase)
  *   --phase all      Show all tasks (default)
+ *   --agent opus     Use progress-opus.json (for multi-model dev)
+ *   --agent gemini   Use progress-gemini.json
  */
 
 const fs = require('fs');
@@ -18,11 +20,14 @@ const path = require('path');
 // Parse command line arguments
 function parseArgs() {
   const args = process.argv.slice(2);
-  const options = { phase: 'all' };
+  const options = { phase: 'all', agent: null };
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--phase' && args[i + 1]) {
       options.phase = args[i + 1].toLowerCase();
+      i++;
+    } else if (args[i] === '--agent' && args[i + 1]) {
+      options.agent = args[i + 1].toLowerCase();
       i++;
     }
   }
@@ -30,6 +35,7 @@ function parseArgs() {
   return options;
 }
 
+const OPTIONS = parseArgs();
 const VERSIONS_DIR = path.resolve(__dirname, '../versions');
 
 function loadIndex() {
@@ -44,7 +50,8 @@ function loadSpec(version) {
 }
 
 function loadProgress(version) {
-  const progressPath = path.join(VERSIONS_DIR, version, 'progress.json');
+  const filename = OPTIONS.agent ? `progress-${OPTIONS.agent}.json` : 'progress.json';
+  const progressPath = path.join(VERSIONS_DIR, version, filename);
   if (!fs.existsSync(progressPath)) return { tasks: {} };
   return JSON.parse(fs.readFileSync(progressPath, 'utf8'));
 }
@@ -155,17 +162,20 @@ function formatTask(task) {
 }
 
 function main() {
-  const options = parseArgs();
-  const phaseLabel = options.phase === 'all' ? 'All Phases' :
-                     options.phase === 'ui' ? 'UI Only (mock data)' :
+  const phaseLabel = OPTIONS.phase === 'all' ? 'All Phases' :
+                     OPTIONS.phase === 'ui' ? 'UI Only (mock data)' :
                      'Backend Only (Supabase)';
 
-  console.log('=== NEXT TASKS ===\n');
+  const agentLabel = OPTIONS.agent ? ` (${OPTIONS.agent.toUpperCase()})` : '';
+  console.log(`=== NEXT TASKS${agentLabel} ===\n`);
 
   const index = loadIndex();
   const currentVersion = index.current;
 
   console.log(`Version: ${currentVersion}`);
+  if (OPTIONS.agent) {
+    console.log(`Progress File: progress-${OPTIONS.agent}.json`);
+  }
   console.log(`Phase Filter: ${phaseLabel}\n`);
 
   const spec = loadSpec(currentVersion);
@@ -175,7 +185,7 @@ function main() {
   }
 
   const progress = loadProgress(currentVersion);
-  const readyTasks = findReadyTasks(spec, progress, options.phase);
+  const readyTasks = findReadyTasks(spec, progress, OPTIONS.phase);
 
   if (readyTasks.length === 0) {
     console.log('No tasks ready to start.');
