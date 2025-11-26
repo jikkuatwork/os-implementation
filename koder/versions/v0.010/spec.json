@@ -1228,9 +1228,9 @@
           "tasks": [
             {
               "id": "0.4.0",
-              "name": "Landing Page + Showcase (Build to Delight)",
-              "description": "Create a welcoming landing page and interactive component showcase that demonstrates personality and delight - this is your portfolio piece",
-              "time_hours": 4,
+              "name": "Landing Page + Design System Foundation",
+              "description": "Create welcoming landing page and design system with component registry, skeleton system, and individual component pages",
+              "time_hours": 6,
               "phase": "ui",
               "dependencies": ["0.1.2", "0.0.4"],
               "agent_friendly": true,
@@ -1239,41 +1239,55 @@
                 "- Warm welcome message explaining OneSource (VC deal flow platform)",
                 "- Agent identity prominently displayed (who built this)",
                 "- Progress indicator showing completed tasks (read from progress.json)",
-                "- Enticing link to showcase with visual preview",
+                "- Enticing link to design-system with visual preview",
                 "- Theme switcher (light/dark toggle) for instant gratification",
                 "- Links to other agents' demos (discover via implementations/*/PORT files)",
-                "- Make it feel welcoming, not like a blank slate",
                 "",
-                "SHOWCASE PAGE (src/app/(dev)/showcase/page.tsx):",
-                "- Theme picker with ALL 4 preset themes (Classic Trust, Ocean Breeze, Forest Dawn, Midnight Aurora)",
+                "DESIGN SYSTEM INDEX (src/app/(dev)/design-system/page.tsx):",
+                "- Overview page listing all registered components",
+                "- Component status badges: skeleton | draft | ready",
+                "- Search/filter components by name or status",
+                "- Theme picker with ALL 4 preset themes",
                 "- Light/dark mode toggle that works with each theme",
-                "- Interactive playground feel, NOT a boring reference doc",
-                "- At least 1-2 custom animated components beyond shadcn basics",
-                "- Personality in copy - be playful, not robotic",
                 "",
-                "COMPONENT SECTIONS (all required):",
+                "COMPONENT REGISTRY (src/lib/design-system/registry.ts):",
+                "- Central registry of all design system components",
+                "- Each component entry has: name, status, path, description, props schema",
+                "- Export function to check if component is ready vs skeleton",
+                "",
+                "SKELETON COMPONENT SYSTEM (src/components/ui/component-skeleton.tsx):",
+                "- Generic skeleton wrapper that shows placeholder for unbuilt components",
+                "- Displays: component name, expected dimensions, prop names",
+                "- Dashed border with 'Coming Soon' message (with delight!)",
+                "- SVG shape showing approximate layout",
+                "- Toggle to show/hide real component when ready",
+                "",
+                "BASE COMPONENT PAGES (src/app/(dev)/design-system/components/):",
+                "- [component]/page.tsx dynamic route for individual component docs",
+                "- Each page shows: description, props table, all states, usage examples",
+                "- Interactive playground to tweak props",
+                "- Copy code button for usage snippets",
+                "",
+                "FOUNDATION COMPONENTS (document these first):",
                 "- Colors: Theme palette with swatches and names",
                 "- Typography: h1-h6, body text, muted styles",
-                "- Buttons: all variants with hover states visible",
+                "- Buttons: all variants with hover states",
                 "- Inputs: text, select, checkbox, radio with states",
                 "- Badges: all status variants",
-                "- Cards: basic, clickable, with content",
-                "- Table: sample data table",
-                "- States: empty, loading, error",
                 "",
                 "TESTABILITY:",
-                "- Each section has data-testid (showcase-colors, showcase-buttons, etc.)",
-                "- Landing page has data-testid='landing-page'",
-                "- Theme picker has data-testid='theme-picker'"
+                "- data-testid='landing-page' on landing",
+                "- data-testid='design-system-index' on index page",
+                "- data-testid='component-page-{name}' on each component page"
               ],
               "test_criteria": [
                 "Landing page renders with data-testid='landing-page'",
-                "Landing page shows agent identity",
-                "Showcase page renders with data-testid='showcase-page'",
-                "Theme picker allows switching between 4 themes",
-                "Each component section exists and is interactive"
+                "Design system index lists components with status",
+                "Component pages render with props documentation",
+                "Skeleton system shows placeholder for 'skeleton' status components",
+                "Theme picker allows switching between 4 themes"
               ],
-              "technical_notes": "Reference koder/ui/aesthetic-preferences.md for themes and delight principles. This is your showcase - make reviewers smile!"
+              "technical_notes": "Reference koder/ui/aesthetic-preferences.md for themes. Design system replaces Storybook - more integrated, agent-friendly, and delightful!"
             },
             {
               "id": "0.4.1",
@@ -1303,7 +1317,8 @@
               "description": "Reusable table component for deals, investments, etc.",
               "time_hours": 5,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1313,18 +1328,26 @@
                 "Pagination with page size selector",
                 "Row selection with checkboxes",
                 "Loading skeleton state",
-                "Empty state with custom message"
+                "Empty state with custom message",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register in component registry with status 'ready'",
+                "- Create design-system/components/data-table/page.tsx",
+                "- Document all props with types and defaults",
+                "- Show all states: loading, empty, with data, with selection",
+                "- Include usage example with mock data"
               ],
-              "technical_notes": "Use @tanstack/react-table for headless table logic.",
+              "technical_notes": "Use @tanstack/react-table for headless table logic. Document in design system before marking complete.",
               "phase": "ui"
             },
             {
               "id": "0.4.3",
               "name": "Create form components with validation",
               "description": "Standardized form patterns using react-hook-form + zod",
-              "time_hours": 4,
+              "time_hours": 5,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1333,18 +1356,26 @@
                 "Error message display below fields",
                 "Support for: text, textarea, select, checkbox, radio, file upload",
                 "Multi-step form component for wizards",
-                "Form submission loading state"
+                "Form submission loading state",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register FormField and MultiStepForm in component registry",
+                "- Create design-system/components/form-field/page.tsx",
+                "- Create design-system/components/multi-step-form/page.tsx",
+                "- Document all field types with validation examples",
+                "- Show error states, loading states, disabled states"
               ],
-              "technical_notes": "Use shadcn/ui Form components. Create reusable zod schemas.",
+              "technical_notes": "Use shadcn/ui Form components. Create reusable zod schemas. Document in design system.",
               "phase": "ui"
             },
             {
               "id": "0.4.4",
               "name": "Build modal and dialog system",
               "description": "Confirmation dialogs, form modals, and full-screen modals",
-              "time_hours": 3,
+              "time_hours": 4,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1353,18 +1384,25 @@
                 "Full-screen modal for complex views (pitch deck viewer)",
                 "Keyboard support: Escape to close, Tab trapping",
                 "Backdrop click to close (configurable)",
-                "Modal context for global modal management"
+                "Modal context for global modal management",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register ConfirmDialog, FormModal, FullScreenModal in registry",
+                "- Create design-system/components/dialogs/page.tsx",
+                "- Document trigger patterns and accessibility features",
+                "- Show all modal types with interactive examples"
               ],
-              "technical_notes": "Use shadcn/ui Dialog and AlertDialog components.",
+              "technical_notes": "Use shadcn/ui Dialog and AlertDialog components. Document in design system.",
               "phase": "ui"
             },
             {
               "id": "0.4.5",
               "name": "Create loading and error state components",
               "description": "Consistent loading spinners, skeletons, and error displays",
-              "time_hours": 2,
+              "time_hours": 3,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1372,18 +1410,25 @@
                 "Skeleton components for cards, tables, forms",
                 "Error boundary component with retry button",
                 "Toast notifications for success/error/info messages",
-                "Empty state component with icon, message, action button"
+                "Empty state component with icon, message, action button",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register PageLoader, Skeleton variants, ErrorBoundary, EmptyState in registry",
+                "- Create design-system/components/states/page.tsx",
+                "- Document all state variants with when to use each",
+                "- Show loading → success and loading → error transitions"
               ],
-              "technical_notes": "Use shadcn/ui Skeleton and Sonner for toasts.",
+              "technical_notes": "Use shadcn/ui Skeleton and Sonner for toasts. Document in design system.",
               "phase": "ui"
             },
             {
               "id": "0.4.6",
               "name": "Build card components for features",
               "description": "Deal cards, startup cards, investment cards",
-              "time_hours": 3,
+              "time_hours": 4,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1391,18 +1436,26 @@
                 "StartupCard component with logo, name, one-liner, metrics",
                 "InvestmentCard component with amount, date, valuation",
                 "Card hover states and click handling",
-                "Responsive grid layout for card lists"
+                "Responsive grid layout for card lists",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register DealCard, StartupCard, InvestmentCard in registry",
+                "- Create design-system/components/deal-card/page.tsx",
+                "- Create design-system/components/startup-card/page.tsx",
+                "- Create design-system/components/investment-card/page.tsx",
+                "- Document all props and show skeleton variants for each"
               ],
-              "technical_notes": "Use shadcn/ui Card as base. Keep cards consistent height.",
+              "technical_notes": "Use shadcn/ui Card as base. Keep cards consistent height. Document in design system with skeleton mode.",
               "phase": "ui"
             },
             {
               "id": "0.4.7",
               "name": "Create badge and status indicator system",
               "description": "Consistent badges for status, priority, risk, etc.",
-              "time_hours": 2,
+              "time_hours": 3,
               "dependencies": [
-                "0.1.2"
+                "0.1.2",
+                "0.4.0"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
@@ -1411,30 +1464,42 @@
                 "RiskBadge for risk levels",
                 "StageBadge for funding stages",
                 "Badge variants: solid, outline, subtle",
-                "Tooltip on hover for full status description"
+                "Tooltip on hover for full status description",
+                "",
+                "DESIGN SYSTEM INTEGRATION:",
+                "- Register all badge types in component registry",
+                "- Create design-system/components/badges/page.tsx",
+                "- Document color meanings and when to use each badge type",
+                "- Show all variants side-by-side for comparison"
               ],
-              "technical_notes": "Use shadcn/ui Badge. Define color palette in tailwind config.",
+              "technical_notes": "Use shadcn/ui Badge. Define color palette in tailwind config. Document in design system.",
               "phase": "ui"
             },
             {
               "id": "0.4.8",
-              "name": "Document component library in Storybook (optional)",
-              "description": "Set up Storybook for component documentation",
-              "time_hours": 3,
+              "name": "Design system playground and code generation",
+              "description": "Interactive playground for components with live prop editing and code export",
+              "time_hours": 4,
               "dependencies": [
-                "0.4.1",
+                "0.4.0",
                 "0.4.2",
                 "0.4.3"
               ],
               "agent_friendly": true,
               "acceptance_criteria": [
-                "Install and configure Storybook for Next.js",
-                "Create stories for key components: DataTable, FormField, Modal",
-                "Document component props and variants",
-                "Add usage examples",
-                "Accessible at localhost:6006"
+                "Interactive prop editor for each component in design-system",
+                "Live preview updates as props change",
+                "Code snippet generation showing current prop configuration",
+                "Copy-to-clipboard for generated code",
+                "Permalink to specific prop configurations for sharing",
+                "Responsive preview toggle (mobile/tablet/desktop)",
+                "",
+                "SKELETON WORKFLOW ENHANCEMENT:",
+                "- Add 'Request Component' button for skeleton-status components",
+                "- Show estimated complexity and dependencies for skeletons",
+                "- Generate requirement template when requesting a new component"
               ],
-              "technical_notes": "Optional but helpful. Can defer if time-constrained.",
+              "technical_notes": "The playground IS the documentation. Make it delightful to explore components!",
               "phase": "ui"
             }
           ],

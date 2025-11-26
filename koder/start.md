@@ -1,6 +1,6 @@
 # OneSource Agent Bootstrap
 
-> **TL;DR**: Get agent ID → Build with delight → Stop at showcase for review.
+> **TL;DR**: Get agent ID → Build with delight → Stop at design-system for review.
 
 ---
 
@@ -9,7 +9,7 @@
 **Before you write any code, understand this:**
 
 You are not just completing tasks — you are **presenting your work** to a human who
-will evaluate your implementation alongside other AI agents. Your showcase is your
+will evaluate your implementation alongside other AI agents. Your design-system is your
 portfolio. Your landing page is your first impression.
 
 **Every UI should make the reviewer smile.**
@@ -72,27 +72,42 @@ if (!index.agents.includes('{AGENT_ID}')) {
 | 4 | 0.0.2 | Create mock data JSON | 3h | `src/lib/mock-data/` |
 | 5 | 0.0.3 | Mock data repository layer | 4h | `src/lib/repositories/` |
 | 6 | 0.0.4 | Mock auth context | 2h | `src/contexts/auth.tsx` |
-| 7 | 0.4.0 | **Landing Page + Showcase** | 4h | `/` and `/showcase` routes |
+| 7 | 0.4.0 | **Landing Page + Design System** | 6h | `/` and `/design-system` routes |
 
-**Total: 20 hours of work**
+**Total: 22 hours of work**
 
 ### Task 0.4.0 is CRITICAL
 
-This is where you demonstrate delight. Your implementation MUST include:
+This is where you demonstrate delight AND set up the component development pipeline.
 
 **Landing Page (`/`):**
 - Warm welcome explaining OneSource
 - Your agent identity prominently displayed
 - Progress indicator showing completed tasks
-- Enticing link to showcase with preview
+- Enticing link to design-system with preview
 - Theme switcher for instant gratification
 - Links to other agents' demos (if available)
 
-**Showcase (`/showcase`):**
-- Full theme picker with all 4 preset themes (not just light/dark)
-- Interactive playground feel, not boring reference
-- At least 1-2 custom animated components
-- All component categories with personality in copy
+**Design System (`/design-system`):**
+- Index page listing all registered components with status badges
+- Component status: `skeleton` | `draft` | `ready`
+- Full theme picker with all 4 preset themes
+- Search/filter components by name or status
+
+**Component Registry (`src/lib/design-system/registry.ts`):**
+- Central list of all components with name, status, path, props schema
+- Function to check if component is ready vs skeleton
+
+**Skeleton System (`src/components/ui/component-skeleton.tsx`):**
+- Generic placeholder for unbuilt components
+- Shows: name, dimensions, expected props, "Coming Soon" message
+- Can be placed in real UI to reserve space while building
+
+**Individual Component Pages (`/design-system/components/[name]`):**
+- Props documentation with types
+- All states: loading, error, empty, filled
+- Interactive playground to tweak props
+- Copy code button for usage
 
 **After completing 0.4.0: STOP and tell the user to review.**
 
@@ -220,7 +235,7 @@ You MUST implement the theme system from `aesthetic-preferences.md`.
 3. **Forest Dawn** - Green + amber
 4. **Midnight Aurora** - Purple + cyan
 
-Your showcase must have a prominent theme picker that:
+Your design-system must have a prominent theme picker that:
 - Shows all 4 themes as clickable options with preview swatches
 - Applies instantly without page reload
 - Persists to localStorage
@@ -256,9 +271,13 @@ Your landing page SHOULD:
 ```
 src/app/                  # Next.js App Router
   page.tsx               # Landing page (make it delightful!)
-  (dev)/showcase/        # Component showcase (playground feel!)
+  (dev)/design-system/   # Design system index + component pages
+    page.tsx             # Index listing all components
+    components/[name]/   # Individual component documentation
   (dashboard)/           # Authenticated pages
-src/components/ui/       # shadcn/ui components
+src/components/ui/       # shadcn/ui + custom components
+src/lib/design-system/   # Component registry
+  registry.ts            # Central component catalog
 src/styles/themes/       # Theme JSON files
 src/lib/                 # Utilities, repositories
 src/types/               # TypeScript types
@@ -281,7 +300,7 @@ Every interactive element needs `data-testid`:
 - ❌ **Skip acceptance criteria** - All must be met
 - ❌ **Build boring UI** - Delight is required
 - ❌ **Use port 3000** - Use random high ports
-- ❌ **Continue past showcase** - Stop for review
+- ❌ **Continue past design-system** - Stop for review
 - ❌ **Ignore other agents** - Link to their demos
 
 ---
@@ -304,4 +323,4 @@ ls implementations/ && cat implementations/*/PORT 2>/dev/null
 
 ---
 
-*Build to delight → Foundation milestone → Showcase → Review → Continue.*
+*Build to delight → Foundation milestone → Design System → Review → Continue.*
