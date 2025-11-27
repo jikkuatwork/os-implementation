@@ -227,24 +227,6 @@ export const MOCK_USERS: MockUserOption[] = [
     organization: 'Horizon Ventures',
   },
   {
-    id: 'user-vc-003',
-    name: 'Emily Roberts',
-    role: 'Analyst',
-    organization: 'Horizon Ventures',
-  },
-  {
-    id: 'user-vc-004',
-    name: 'Michael Torres',
-    role: 'Managing Partner',
-    organization: 'Catalyst Capital',
-  },
-  {
-    id: 'user-acc-001',
-    name: 'Wei Lin',
-    role: 'Partner',
-    organization: 'Antler Singapore',
-  },
-  {
     id: 'user-founder-001',
     name: 'Jordan Lee',
     role: 'Founder',
@@ -255,18 +237,6 @@ export const MOCK_USERS: MockUserOption[] = [
     name: 'Priya Sharma',
     role: 'Founder',
     organization: 'GreenGrid Energy',
-  },
-  {
-    id: 'user-founder-003',
-    name: 'Marcus Johnson',
-    role: 'Founder',
-    organization: 'HealthSync',
-  },
-  {
-    id: 'user-founder-004',
-    name: 'Aisha Patel',
-    role: 'Founder',
-    organization: 'CodeShip Labs',
   },
   {
     id: 'user-admin-001',

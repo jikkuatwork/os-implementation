@@ -172,98 +172,92 @@ export default function DealSubmissionPage({ params }: { params: { fundSlug: str
   const progress = (currentStep / STEPS.length) * 100
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4">
-      <div className="max-w-3xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <Button variant="ghost" onClick={() => router.push('/')} className="mb-4">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Button>
-          <h1 className="text-3xl font-bold mb-2">Submit Your Deal</h1>
-          <p className="text-muted-foreground">
-            Complete the form below to submit your startup for consideration
-          </p>
-        </div>
-
-        {/* Progress */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">
-              Step {currentStep} of {STEPS.length}
-            </span>
-            <Button variant="outline" size="sm" onClick={saveDraft}>
-              Save Draft
-            </Button>
-          </div>
-          <Progress value={progress} className="h-2" />
-          <div className="mt-4 flex justify-between">
-            {STEPS.map((step) => (
-              <div
-                key={step.id}
-                className={`text-xs ${step.id === currentStep ? 'text-foreground font-medium' : 'text-muted-foreground'}`}
-              >
-                {step.name}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Form */}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <Card>
-              <CardHeader>
-                <CardTitle>{STEPS[currentStep - 1].name}</CardTitle>
-                <CardDescription>{STEPS[currentStep - 1].description}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Step 1: Company Basics */}
-                {currentStep === 1 && <Step1Fields form={form} />}
-
-                {/* Step 2: Team */}
-                {currentStep === 2 && <Step2Fields form={form} />}
-
-                {/* Step 3: Funding */}
-                {currentStep === 3 && <Step3Fields form={form} />}
-
-                {/* Step 4: Pitch Deck */}
-                {currentStep === 4 && (
-                  <Step4Fields
-                    form={form}
-                    uploadingFile={uploadingFile}
-                    onFileUpload={handleFileUpload}
-                  />
-                )}
-
-                {/* Step 5: Review */}
-                {currentStep === 5 && <Step5Review form={form} />}
-              </CardContent>
-            </Card>
-
-            {/* Navigation */}
-            <div className="flex justify-between mt-6">
-              <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 1}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Previous
-              </Button>
-
-              {currentStep < STEPS.length ? (
-                <Button type="button" onClick={nextStep}>
-                  Next
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              ) : (
-                <Button type="submit" disabled={submitting}>
-                  {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {submitting ? 'Submitting...' : 'Submit Deal'}
-                  <Check className="ml-2 h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          </form>
-        </Form>
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold">Submit Your Deal</h1>
+        <p className="text-muted-foreground mt-1">
+          Complete the form below to submit your startup for consideration.
+        </p>
       </div>
+
+      {/* Progress */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium">
+            Step {currentStep} of {STEPS.length}
+          </span>
+          <Button variant="outline" size="sm" onClick={saveDraft}>
+            Save Draft
+          </Button>
+        </div>
+        <Progress value={progress} className="h-2" />
+        <div className="mt-4 flex justify-between">
+          {STEPS.map((step) => (
+            <div
+              key={step.id}
+              className={`text-xs ${step.id === currentStep ? 'text-foreground font-medium' : 'text-muted-foreground'}`}
+            >
+              {step.name}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Form */}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <Card>
+            <CardHeader>
+              <CardTitle>{STEPS[currentStep - 1].name}</CardTitle>
+              <CardDescription>{STEPS[currentStep - 1].description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Step 1: Company Basics */}
+              {currentStep === 1 && <Step1Fields form={form} />}
+
+              {/* Step 2: Team */}
+              {currentStep === 2 && <Step2Fields form={form} />}
+
+              {/* Step 3: Funding */}
+              {currentStep === 3 && <Step3Fields form={form} />}
+
+              {/* Step 4: Pitch Deck */}
+              {currentStep === 4 && (
+                <Step4Fields
+                  form={form}
+                  uploadingFile={uploadingFile}
+                  onFileUpload={handleFileUpload}
+                />
+              )}
+
+              {/* Step 5: Review */}
+              {currentStep === 5 && <Step5Review form={form} />}
+            </CardContent>
+          </Card>
+
+          {/* Navigation */}
+          <div className="flex justify-between mt-6">
+            <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 1}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Previous
+            </Button>
+
+            {currentStep < STEPS.length ? (
+              <Button type="button" onClick={nextStep}>
+                Next
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            ) : (
+              <Button type="submit" disabled={submitting}>
+                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {submitting ? 'Submitting...' : 'Submit Deal'}
+                <Check className="ml-2 h-4 w-4" />
+              </Button>
+            )}
+          </div>
+        </form>
+      </Form>
     </div>
   )
 }
