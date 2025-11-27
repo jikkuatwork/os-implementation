@@ -1,5 +1,6 @@
 # CLAUDE.md — OneSource Agent Quick Reference
 
+> **Autonomous Agents**: Read `koder/docs/autonomous-guidelines.md` for non-interactive command strategies.
 > Run `node koder/scripts/status.js` for current state.
 > Run `node koder/scripts/next-tasks.js --phase ui` to find work.
 > **Full docs**: `koder/start.md`
