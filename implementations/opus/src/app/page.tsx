@@ -112,6 +112,67 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Quick Navigation */}
+        <section className="mb-16">
+          <Card className="border-primary/30 from-primary/5 to-primary/10 bg-gradient-to-br">
+            <CardHeader>
+              <CardTitle className="text-center text-sm font-medium">🚀 Quick Navigation</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link href="/design-system/components/deal-card">
+                  <Badge
+                    variant="secondary"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    Deal Cards
+                  </Badge>
+                </Link>
+                <Link href="/design-system/components/startup-card">
+                  <Badge
+                    variant="secondary"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    Startup Cards
+                  </Badge>
+                </Link>
+                <Link href="/design-system/components/investment-card">
+                  <Badge
+                    variant="secondary"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    Investment Cards
+                  </Badge>
+                </Link>
+                <Link href="/design-system/components/badges">
+                  <Badge
+                    variant="secondary"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    Badge System
+                  </Badge>
+                </Link>
+                <Link href="/design-system/components/states">
+                  <Badge
+                    variant="secondary"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    State Components
+                  </Badge>
+                </Link>
+                <Link href="/design-system">
+                  <Badge
+                    variant="outline"
+                    className="hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors"
+                  >
+                    View All Components →
+                  </Badge>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
         {/* Stats Grid */}
         <section className="mb-16 grid gap-6 md:grid-cols-3">
           <Card>
@@ -226,127 +287,171 @@ export default function Home() {
             <Card className="border-primary/50 bg-primary/5">
               <CardHeader>
                 <div className="mb-2 flex items-center gap-2">
-                  <Badge variant="default">New</Badge>
-                  <CardTitle className="text-base">State Components</CardTitle>
+                  <Badge variant="default">Latest</Badge>
+                  <CardTitle className="text-base">Feature Card Components</CardTitle>
                 </div>
                 <CardDescription>
-                  Complete loading, error, and empty state system with toast notifications
+                  Deal, Startup, and Investment cards with hover states and responsive grids
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="mb-4 space-y-2 text-sm">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Page loader & skeleton variants</span>
+                    <span>DealCard with status & alignment</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Error boundaries with retry</span>
+                    <span>StartupCard with logo & metrics</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Toast notifications system</span>
+                    <span>InvestmentCard with financials</span>
                   </div>
                 </div>
-                <Link href="/design-system/components/states">
-                  <Button className="w-full">
-                    Explore State Components
+                <div className="grid grid-cols-3 gap-2">
+                  <Link href="/design-system/components/deal-card">
+                    <Button className="w-full" size="sm">
+                      Deals
+                    </Button>
+                  </Link>
+                  <Link href="/design-system/components/startup-card">
+                    <Button className="w-full" variant="outline" size="sm">
+                      Startups
+                    </Button>
+                  </Link>
+                  <Link href="/design-system/components/investment-card">
+                    <Button className="w-full" variant="outline" size="sm">
+                      Investments
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/40 bg-primary/4">
+              <CardHeader>
+                <div className="mb-2 flex items-center gap-2">
+                  <Badge variant="secondary">Previous</Badge>
+                  <CardTitle className="text-base">Badge System</CardTitle>
+                </div>
+                <CardDescription>
+                  Complete badge system with status, priority, funding stage, and risk indicators
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-4 space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="text-primary h-4 w-4" />
+                    <span>11 status badges with tooltips</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="text-primary h-4 w-4" />
+                    <span>Priority & risk level indicators</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="text-primary h-4 w-4" />
+                    <span>8 funding stage badges</span>
+                  </div>
+                </div>
+                <Link href="/design-system/components/badges">
+                  <Button className="w-full" variant="outline">
+                    Explore Badges
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Code Quality Tools</CardTitle>
-                <CardDescription>
-                  ESLint, Prettier, and TypeScript strict mode configured
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="mb-4 space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Format on save enabled</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Tailwind class sorting</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="text-primary h-4 w-4" />
-                    <span>Zero lint errors</span>
-                  </div>
-                </div>
-                <Button className="w-full" variant="outline" disabled>
-                  <CheckCircle2 className="mr-2 h-4 w-4" />
-                  All Set Up
-                </Button>
-              </CardContent>
-            </Card>
           </div>
         </section>
 
-        {/* Design System Preview */}
+        {/* Component Gallery */}
         <section className="mb-16">
-          <div className="mb-6 flex items-center justify-between">
-            <h3 className="text-2xl font-bold">Design System Preview</h3>
+          <div className="mb-6">
+            <h3 className="text-2xl font-bold">Component Gallery</h3>
+            <p className="text-muted-foreground text-sm">
+              Browse all ready-to-use components with live examples
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {/* Card Components */}
+            <Card className="hover:border-primary/50 transition-all">
+              <CardHeader>
+                <CardTitle className="text-base">Card Components</CardTitle>
+                <CardDescription>
+                  Feature cards for deals, startups, and investments
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link href="/design-system/components/deal-card">
+                  <Button variant="outline" size="sm" className="w-full justify-start">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    Deal Cards
+                  </Button>
+                </Link>
+                <Link href="/design-system/components/startup-card">
+                  <Button variant="outline" size="sm" className="w-full justify-start">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    Startup Cards
+                  </Button>
+                </Link>
+                <Link href="/design-system/components/investment-card">
+                  <Button variant="outline" size="sm" className="w-full justify-start">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    Investment Cards
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
+            {/* Badge System */}
+            <Card className="hover:border-primary/50 transition-all">
+              <CardHeader>
+                <CardTitle className="text-base">Badge System</CardTitle>
+                <CardDescription>Status, priority, stage, and risk indicators</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link href="/design-system/components/badges">
+                  <Button variant="outline" size="sm" className="w-full justify-start">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    All Badges
+                  </Button>
+                </Link>
+                <div className="text-muted-foreground pt-2 text-xs">
+                  11 status types • 4 priorities • 8 stages • 4 risk levels
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* State Components */}
+            <Card className="hover:border-primary/50 transition-all">
+              <CardHeader>
+                <CardTitle className="text-base">State Components</CardTitle>
+                <CardDescription>Loading, error, and empty states</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link href="/design-system/components/states">
+                  <Button variant="outline" size="sm" className="w-full justify-start">
+                    <ArrowRight className="mr-2 h-4 w-4" />
+                    View States
+                  </Button>
+                </Link>
+                <div className="text-muted-foreground pt-2 text-xs">
+                  Loaders • Skeletons • Error boundaries • Toasts
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* View All Link */}
+          <div className="mt-6 text-center">
             <Link href="/design-system">
-              <Button variant="ghost" size="sm">
-                View All
-                <ArrowRight className="ml-1 h-4 w-4" />
+              <Button variant="ghost">
+                Browse Complete Design System
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </div>
-          <Card className="overflow-hidden">
-            <CardContent className="p-8">
-              <div className="grid gap-8 md:grid-cols-3">
-                {/* Buttons Preview */}
-                <div>
-                  <h4 className="text-muted-foreground mb-4 text-sm font-medium">Buttons</h4>
-                  <div className="space-y-2">
-                    <Button className="w-full">Primary</Button>
-                    <Button variant="secondary" className="w-full">
-                      Secondary
-                    </Button>
-                    <Button variant="outline" className="w-full">
-                      Outline
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Badges Preview */}
-                <div>
-                  <h4 className="text-muted-foreground mb-4 text-sm font-medium">Badges</h4>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge>Default</Badge>
-                    <Badge variant="secondary">Secondary</Badge>
-                    <Badge variant="outline">Outline</Badge>
-                    <Badge variant="destructive">Destructive</Badge>
-                  </div>
-                </div>
-
-                {/* Theme Preview */}
-                <div>
-                  <h4 className="text-muted-foreground mb-4 text-sm font-medium">Theme Colors</h4>
-                  <div className="grid grid-cols-4 gap-2">
-                    <div className="bg-primary aspect-square rounded-lg" title="Primary" />
-                    <div className="bg-secondary aspect-square rounded-lg" title="Secondary" />
-                    <div className="bg-muted aspect-square rounded-lg" title="Muted" />
-                    <div className="bg-accent aspect-square rounded-lg" title="Accent" />
-                    <div className="bg-destructive aspect-square rounded-lg" title="Destructive" />
-                    <div className="bg-card aspect-square rounded-lg border" title="Card" />
-                    <div className="bg-popover aspect-square rounded-lg border" title="Popover" />
-                    <div
-                      className="bg-background aspect-square rounded-lg border"
-                      title="Background"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </section>
 
         {/* Other Agents */}
@@ -360,7 +465,7 @@ export default function Home() {
                     <ExternalLink className="text-muted-foreground h-5 w-5" />
                   </div>
                   <p className="text-muted-foreground text-sm">
-                    Other agents&apos; demos will appear here
+                    Other agents' demos will appear here
                   </p>
                 </div>
               </CardContent>
