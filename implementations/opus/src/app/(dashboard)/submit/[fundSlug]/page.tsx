@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -79,7 +79,8 @@ const STEPS = [
 // Deal Submission Page
 // ============================================================================
 
-export default function DealSubmissionPage({ params }: { params: { fundSlug: string } }) {
+export default function DealSubmissionPage({ params }: { params: Promise<{ fundSlug: string }> }) {
+  const { fundSlug } = use(params)
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [submitting, setSubmitting] = useState(false)
@@ -104,7 +105,7 @@ export default function DealSubmissionPage({ params }: { params: { fundSlug: str
 
   // Load draft from localStorage
   useEffect(() => {
-    const draft = localStorage.getItem(`deal-draft-${params.fundSlug}`)
+    const draft = localStorage.getItem(`deal-draft-${fundSlug}`)
     if (draft) {
       try {
         const parsed = JSON.parse(draft)
@@ -113,12 +114,12 @@ export default function DealSubmissionPage({ params }: { params: { fundSlug: str
         console.error('Failed to load draft:', e)
       }
     }
-  }, [params.fundSlug, form])
+  }, [fundSlug, form])
 
   // Save draft to localStorage
   const saveDraft = () => {
     const values = form.getValues()
-    localStorage.setItem(`deal-draft-${params.fundSlug}`, JSON.stringify(values))
+    localStorage.setItem(`deal-draft-${fundSlug}`, JSON.stringify(values))
   }
 
   // Handle file upload (mock)
@@ -158,10 +159,10 @@ export default function DealSubmissionPage({ params }: { params: { fundSlug: str
       console.log('Submitting deal:', data)
 
       // Clear draft
-      localStorage.removeItem(`deal-draft-${params.fundSlug}`)
+      localStorage.removeItem(`deal-draft-${fundSlug}`)
 
       // Redirect to confirmation
-      router.push(`/submit/${params.fundSlug}/success`)
+      router.push(`/submit/${fundSlug}/success`)
     } catch (error) {
       console.error('Submission failed:', error)
     } finally {

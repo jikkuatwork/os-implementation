@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
@@ -80,7 +80,8 @@ function formatCurrency(amount: number): string {
 // Deal Detail Page
 // ============================================================================
 
-export default function DealDetailPage({ params }: { params: { id: string } }) {
+export default function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const router = useRouter()
   const { user } = useAuth()
   const [deal, setDeal] = useState<DealWithRelations | null>(null)
@@ -94,12 +95,12 @@ export default function DealDetailPage({ params }: { params: { id: string } }) {
     async function loadDeal() {
       try {
         setLoading(true)
-        const data = await dealsRepository.getByIdWithRelations(params.id)
+        const data = await dealsRepository.getByIdWithRelations(id)
         setDeal(data)
         // Load comments and tags
         const [commentsData, tagsData] = await Promise.all([
-          dealsRepository.getComments(params.id),
-          dealsRepository.getTags(params.id),
+          dealsRepository.getComments(id),
+          dealsRepository.getTags(id),
         ])
         setComments(commentsData)
         setTags(tagsData)
@@ -111,7 +112,7 @@ export default function DealDetailPage({ params }: { params: { id: string } }) {
     }
 
     loadDeal()
-  }, [params.id])
+  }, [id])
 
   // Handle status change
   const handleStatusChange = async (newStatus: DealStatus, notes: string) => {
@@ -121,7 +122,7 @@ export default function DealDetailPage({ params }: { params: { id: string } }) {
       await dealsRepository.updateStatus(deal.id, newStatus, notes)
 
       // Reload deal to get updated data
-      const updatedDeal = await dealsRepository.getByIdWithRelations(params.id)
+      const updatedDeal = await dealsRepository.getByIdWithRelations(id)
       setDeal(updatedDeal)
     } catch (error) {
       console.error('Failed to update status:', error)
