@@ -297,6 +297,6 @@ export default function StatesPage() {
 }
 
 // Component that throws an error for demonstration
-function ErrorComponent() {
+function ErrorComponent(): React.ReactElement {
   throw new Error('This is a demonstration error')
 }

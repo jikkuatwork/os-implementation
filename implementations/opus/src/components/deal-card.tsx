@@ -53,9 +53,9 @@ export function DealCard({ deal, onViewDetails, className, featured }: DealCardP
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h3 className="group-hover:text-primary truncate text-lg font-semibold transition-colors">
-              {deal.title}
+              {deal.startup_name}
             </h3>
-            <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">{deal.description}</p>
+            <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">{deal.one_liner}</p>
           </div>
           <StatusBadge status={deal.status} />
         </div>
@@ -65,12 +65,14 @@ export function DealCard({ deal, onViewDetails, className, featured }: DealCardP
         <div className="grid grid-cols-2 gap-3">
           <div className="flex items-center gap-2 text-sm">
             <DollarSign className="text-muted-foreground h-4 w-4" />
-            <span className="font-medium">{formatAmount(deal.amount_seeking)}</span>
+            <span className="font-medium">
+              {deal.target_amount ? formatAmount(deal.target_amount) : 'N/A'}
+            </span>
             <span className="text-muted-foreground">seeking</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <Building2 className="text-muted-foreground h-4 w-4" />
-            <span className="truncate">{FUNDING_STAGE_LABELS[deal.funding_stage]}</span>
+            <span className="truncate">{FUNDING_STAGE_LABELS[deal.current_stage]}</span>
           </div>
         </div>
 
@@ -81,21 +83,8 @@ export function DealCard({ deal, onViewDetails, className, featured }: DealCardP
           </div>
         )}
 
-        {/* Tags */}
-        {deal.tags && deal.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {deal.tags.slice(0, 3).map((tag) => (
-              <Badge key={tag} variant="secondary" className="text-xs">
-                {tag}
-              </Badge>
-            ))}
-            {deal.tags.length > 3 && (
-              <Badge variant="outline" className="text-xs">
-                +{deal.tags.length - 3}
-              </Badge>
-            )}
-          </div>
-        )}
+        {/* Tags - Note: Tags are fetched separately via dealsRepository.getTags() */}
+        {/* TODO: Implement tags display when DealCard is updated to accept tags prop */}
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t pt-2">

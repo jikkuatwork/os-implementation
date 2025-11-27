@@ -60,7 +60,10 @@ export default function DesignSystemPage() {
     {
       accessorKey: 'target_amount',
       header: 'Amount',
-      cell: ({ row }) => `$${(row.original.target_amount / 1000000).toFixed(1)}M`,
+      cell: ({ row }) =>
+        row.original.target_amount
+          ? `$${(row.original.target_amount / 1000000).toFixed(1)}M`
+          : 'N/A',
     },
   ]
 

@@ -35,7 +35,7 @@ const formSchema = z.object({
   email: z.string().email('Invalid email address'),
   bio: z.string().max(500, 'Bio must be less than 500 characters'),
   role: z.string().min(1, 'Please select a role'),
-  subscribe: z.boolean().default(false),
+  subscribe: z.boolean(),
 })
 
 export default function FormFieldPage() {

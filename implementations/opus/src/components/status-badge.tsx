@@ -29,11 +29,15 @@ const STATUS_CONFIG: Record<
     className: string
   }
 > = {
+  draft: {
+    icon: FileText,
+    className: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
+  },
   submitted: {
     icon: Circle,
     className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   },
-  screening: {
+  new: {
     icon: FileSearch,
     className: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   },
@@ -41,27 +45,27 @@ const STATUS_CONFIG: Record<
     icon: Clock,
     className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   },
+  pass: {
+    icon: ThumbsUp,
+    className: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400',
+  },
   meeting_scheduled: {
     icon: Users,
     className: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   },
-  due_diligence: {
+  partner_review: {
     icon: FileText,
     className: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
   },
-  partner_review: {
-    icon: ThumbsUp,
-    className: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400',
-  },
-  term_sheet: {
-    icon: FileText,
+  due_diligence: {
+    icon: FileSearch,
     className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
   },
-  closed_won: {
+  investment: {
     icon: CheckCircle2,
     className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
   },
-  closed_lost: {
+  rejected: {
     icon: XCircle,
     className: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   },
