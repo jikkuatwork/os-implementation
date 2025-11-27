@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { cn } from '@/lib/utils'
 import {
   LayoutDashboard,
   FileText,
@@ -10,115 +10,103 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Separator } from "@/components/ui/separator";
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Separator } from '@/components/ui/separator'
 
 // ============================================================================
 // Navigation Items
 // ============================================================================
 
 export interface NavItem {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  testId: string;
+  label: string
+  href: string
+  icon: React.ComponentType<{ className?: string }>
+  testId: string
 }
 
 export const mainNavItems: NavItem[] = [
   {
-    label: "Dashboard",
-    href: "/dashboard",
+    label: 'Dashboard',
+    href: '/dashboard',
     icon: LayoutDashboard,
-    testId: "nav-dashboard",
+    testId: 'nav-dashboard',
   },
   {
-    label: "Deals",
-    href: "/deals",
+    label: 'Deals',
+    href: '/deals',
     icon: FileText,
-    testId: "nav-deals",
+    testId: 'nav-deals',
   },
   {
-    label: "Portfolio",
-    href: "/portfolio",
+    label: 'Portfolio',
+    href: '/portfolio',
     icon: Briefcase,
-    testId: "nav-portfolio",
+    testId: 'nav-portfolio',
   },
   {
-    label: "Settings",
-    href: "/settings",
+    label: 'Settings',
+    href: '/settings',
     icon: Settings,
-    testId: "nav-settings",
+    testId: 'nav-settings',
   },
-];
+]
 
 // ============================================================================
 // Sidebar Component
 // ============================================================================
 
 interface SidebarProps {
-  collapsed?: boolean;
-  onCollapsedChange?: (collapsed: boolean) => void;
+  collapsed?: boolean
+  onCollapsedChange?: (collapsed: boolean) => void
 }
 
 export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) {
-  const pathname = usePathname();
+  const pathname = usePathname()
 
   return (
     <TooltipProvider delayDuration={0}>
       <aside
         data-testid="sidebar"
         className={cn(
-          "flex flex-col border-r bg-muted/30 transition-all duration-300",
-          collapsed ? "w-16" : "w-64"
+          'bg-muted/30 flex flex-col border-r transition-all duration-300',
+          collapsed ? 'w-16' : 'w-64'
         )}
       >
         {/* Logo Section */}
-        <div className="flex h-14 items-center border-b px-4 shrink-0">
-          <Link
-            href="/"
-            className="flex items-center gap-2"
-            data-testid="sidebar-logo"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
+        <div className="flex h-14 shrink-0 items-center border-b px-4">
+          <Link href="/" className="flex items-center gap-2" data-testid="sidebar-logo">
+            <div className="bg-primary text-primary-foreground flex h-8 w-8 items-center justify-center rounded-lg font-bold">
               O
             </div>
-            {!collapsed && (
-              <span className="font-semibold text-lg">OneSource</span>
-            )}
+            {!collapsed && <span className="text-lg font-semibold">OneSource</span>}
           </Link>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-2 space-y-1 overflow-auto">
+        <nav className="flex-1 space-y-1 overflow-auto p-2">
           {mainNavItems.map((item) => {
-            const isActive = pathname === item.href ||
-                            (item.href !== "/dashboard" && pathname.startsWith(item.href));
-            const Icon = item.icon;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== '/dashboard' && pathname.startsWith(item.href))
+            const Icon = item.icon
 
             const linkContent = (
               <Link
                 href={item.href}
                 data-testid={item.testId}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  "hover:bg-accent hover:text-accent-foreground",
-                  isActive
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground",
-                  collapsed && "justify-center px-2"
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'hover:bg-accent hover:text-accent-foreground',
+                  isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
+                  collapsed && 'justify-center px-2'
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 {!collapsed && <span>{item.label}</span>}
               </Link>
-            );
+            )
 
             if (collapsed) {
               return (
@@ -128,41 +116,39 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
                     {item.label}
                   </TooltipContent>
                 </Tooltip>
-              );
+              )
             }
 
-            return <div key={item.href}>{linkContent}</div>;
+            return <div key={item.href}>{linkContent}</div>
           })}
         </nav>
 
         {/* Collapse Button */}
         <Separator />
-        <div className="p-2 shrink-0">
+        <div className="shrink-0 p-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onCollapsedChange?.(!collapsed)}
-                className={cn("w-full", collapsed ? "px-2" : "justify-start")}
+                className={cn('w-full', collapsed ? 'px-2' : 'justify-start')}
                 data-testid="sidebar-collapse-btn"
               >
                 {collapsed ? (
                   <ChevronRight className="h-4 w-4" />
                 ) : (
                   <>
-                    <ChevronLeft className="h-4 w-4 mr-2" />
+                    <ChevronLeft className="mr-2 h-4 w-4" />
                     <span>Collapse</span>
                   </>
                 )}
               </Button>
             </TooltipTrigger>
-            {collapsed && (
-              <TooltipContent side="right">Expand sidebar</TooltipContent>
-            )}
+            {collapsed && <TooltipContent side="right">Expand sidebar</TooltipContent>}
           </Tooltip>
         </div>
       </aside>
     </TooltipProvider>
-  );
+  )
 }

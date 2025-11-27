@@ -9,6 +9,6 @@ export {
   useCurrentOrganization,
   useCurrentRole,
   MOCK_USERS,
-} from "./auth";
+} from './auth'
 
-export type { AuthUser, AuthContextValue, MockUserOption } from "./auth";
+export type { AuthUser, AuthContextValue, MockUserOption } from './auth'

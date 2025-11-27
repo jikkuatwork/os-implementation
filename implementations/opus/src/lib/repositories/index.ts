@@ -6,32 +6,19 @@
  * from mock data to Supabase in the backend phase.
  */
 
-export {
-  organizationsRepository,
-  getVCFunds,
-  getStartups,
-  getAccelerators,
-} from "./organizations";
+export { organizationsRepository, getVCFunds, getStartups, getAccelerators } from './organizations'
 
-export {
-  usersRepository,
-  isUserInOrganization,
-  isUserAdmin,
-  isUserPartner,
-} from "./users";
+export { usersRepository, isUserInOrganization, isUserAdmin, isUserPartner } from './users'
 
 export {
   dealsRepository,
   getActiveDealsByFund,
   getNewDealsForReview,
   getHighAlignmentDeals,
-} from "./deals";
-export type { DealsFilters, DealsSortOptions } from "./deals";
+} from './deals'
+export type { DealsFilters, DealsSortOptions } from './deals'
 
-export {
-  investmentsRepository,
-  getPortfolioStats,
-} from "./investments";
-export type { PortfolioStats } from "./investments";
+export { investmentsRepository, getPortfolioStats } from './investments'
+export type { PortfolioStats } from './investments'
 
-export { notificationsRepository } from "./notifications";
+export { notificationsRepository } from './notifications'

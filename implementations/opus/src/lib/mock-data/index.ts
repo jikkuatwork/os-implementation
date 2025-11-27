@@ -6,11 +6,7 @@
  */
 
 // Organizations
-export {
-  mockOrganizations,
-  getOrganizationById,
-  getOrganizationsByType,
-} from "./organizations";
+export { mockOrganizations, getOrganizationById, getOrganizationsByType } from './organizations'
 
 // Users
 export {
@@ -19,7 +15,7 @@ export {
   getUserProfileById,
   getMembersByOrganization,
   getUserOrganizations,
-} from "./users";
+} from './users'
 
 // Deals
 export {
@@ -36,7 +32,7 @@ export {
   getCommentsByDeal,
   getTagsByDeal,
   getStatusHistoryByDeal,
-} from "./deals";
+} from './deals'
 
 // Investments
 export {
@@ -47,7 +43,7 @@ export {
   getInvestmentsByFund,
   getInvestmentsByStartup,
   getRoundsByStartup,
-} from "./investments";
+} from './investments'
 
 // Notifications
 export {
@@ -55,7 +51,7 @@ export {
   getNotificationsByUser,
   getUnreadNotificationsByUser,
   getUnreadCount,
-} from "./notifications";
+} from './notifications'
 
 // Re-export types for convenience
 export type {
@@ -71,4 +67,4 @@ export type {
   InvestmentRound,
   InvestorProfile,
   Notification,
-} from "@/types/database";
+} from '@/types/database'

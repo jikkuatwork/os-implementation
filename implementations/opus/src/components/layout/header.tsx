@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useAuth, MOCK_USERS } from "@/contexts/auth";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { useAuth, MOCK_USERS } from '@/contexts/auth'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,38 +13,35 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { MobileSidebar } from "./mobile-sidebar";
-import { LogOut, Settings, User, Users } from "lucide-react";
+} from '@/components/ui/dropdown-menu'
+import { ThemeToggle } from '@/components/theme-toggle'
+import { MobileSidebar } from './mobile-sidebar'
+import { LogOut, Settings, User, Users } from 'lucide-react'
 
 // ============================================================================
 // Header Component
 // ============================================================================
 
 interface HeaderProps {
-  mobileMenuOpen?: boolean;
-  onMobileMenuOpenChange?: (open: boolean) => void;
+  mobileMenuOpen?: boolean
+  onMobileMenuOpenChange?: (open: boolean) => void
 }
 
 export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) {
-  const { user, logout, login, isAuthenticated } = useAuth();
+  const { user, logout, login, isAuthenticated } = useAuth()
 
   const initials = user?.profile
-    ? `${user.profile.first_name?.[0] || ""}${user.profile.last_name?.[0] || ""}`
-    : "?";
+    ? `${user.profile.first_name?.[0] || ''}${user.profile.last_name?.[0] || ''}`
+    : '?'
 
   return (
     <header
-      className="flex h-14 items-center justify-between border-b bg-background px-4 shrink-0"
+      className="bg-background flex h-14 shrink-0 items-center justify-between border-b px-4"
       data-testid="header"
     >
       {/* Left side - Mobile menu + breadcrumb area */}
       <div className="flex items-center gap-2">
-        <MobileSidebar
-          open={mobileMenuOpen}
-          onOpenChange={onMobileMenuOpenChange}
-        />
+        <MobileSidebar open={mobileMenuOpen} onOpenChange={onMobileMenuOpenChange} />
         {/* Future: Breadcrumbs can go here */}
       </div>
 
@@ -70,10 +67,10 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
             <DropdownMenuContent align="end" className="w-56" data-testid="user-menu">
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">
+                  <p className="text-sm leading-none font-medium">
                     {user.profile.first_name} {user.profile.last_name}
                   </p>
-                  <p className="text-xs leading-none text-muted-foreground">
+                  <p className="text-muted-foreground text-xs leading-none">
                     {user.currentOrganization.name}
                   </p>
                 </div>
@@ -95,7 +92,7 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
                     >
                       <div className="flex flex-col">
                         <span className="font-medium">{mockUser.name}</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-muted-foreground text-xs">
                           {mockUser.role} @ {mockUser.organization}
                         </span>
                       </div>
@@ -135,5 +132,5 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
         )}
       </div>
     </header>
-  );
+  )
 }

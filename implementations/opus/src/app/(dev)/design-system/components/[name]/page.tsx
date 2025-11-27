@@ -1,26 +1,16 @@
-"use client";
+'use client'
 
-import { useParams } from "next/navigation";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
-import {
-  ArrowLeft,
-  Sun,
-  Moon,
-  Layers,
-  Copy,
-  Check,
-  Code,
-  Eye,
-  AlertTriangle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { useTheme } from 'next-themes'
+import { ArrowLeft, Sun, Moon, Layers, Copy, Check, Code, Eye, AlertTriangle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -28,48 +18,52 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table'
 import {
   getComponentBySlug,
   type ComponentMeta,
   type ComponentStatus,
-} from "@/lib/design-system/registry";
-import { ComponentSkeleton } from "@/components/ui/component-skeleton";
+} from '@/lib/design-system/registry'
+import { ComponentSkeleton } from '@/components/ui/component-skeleton'
 
-const STATUS_BADGES: Record<ComponentStatus, { variant: "default" | "secondary" | "outline"; label: string }> = {
-  ready: { variant: "default", label: "Ready" },
-  draft: { variant: "secondary", label: "Draft" },
-  skeleton: { variant: "outline", label: "Planned" },
-};
+const STATUS_BADGES: Record<
+  ComponentStatus,
+  { variant: 'default' | 'secondary' | 'outline'; label: string }
+> = {
+  ready: { variant: 'default', label: 'Ready' },
+  draft: { variant: 'secondary', label: 'Draft' },
+  skeleton: { variant: 'outline', label: 'Planned' },
+}
 
 export default function ComponentPage() {
-  const params = useParams();
-  const slug = params.name as string;
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
+  const params = useParams()
+  const slug = params.name as string
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [activeTab, setActiveTab] = useState<'preview' | 'code'>('preview')
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true)
+  }, [])
 
-  const component = getComponentBySlug(slug);
+  const component = getComponentBySlug(slug)
 
   const copyImport = () => {
-    if (!component) return;
-    navigator.clipboard.writeText(`import { ${component.name} } from "${component.path}"`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+    if (!component) return
+    navigator.clipboard.writeText(`import { ${component.name} } from "${component.path}"`)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   if (!component) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="bg-background flex min-h-screen items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
-            <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-warning" />
-            <h2 className="text-xl font-bold mb-2">Component Not Found</h2>
+            <AlertTriangle className="text-warning mx-auto mb-4 h-12 w-12" />
+            <h2 className="mb-2 text-xl font-bold">Component Not Found</h2>
             <p className="text-muted-foreground mb-4">
               The component &quot;{slug}&quot; doesn&apos;t exist in the registry.
             </p>
@@ -79,14 +73,14 @@ export default function ComponentPage() {
           </CardContent>
         </Card>
       </div>
-    );
+    )
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background min-h-screen">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <header className="bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <Link href="/design-system">
               <Button variant="ghost" size="icon">
@@ -94,12 +88,12 @@ export default function ComponentPage() {
               </Button>
             </Link>
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
-                <Layers className="h-5 w-5 text-primary-foreground" />
+              <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-lg">
+                <Layers className="text-primary-foreground h-5 w-5" />
               </div>
               <div>
-                <h1 className="font-bold text-lg">{component.name}</h1>
-                <p className="text-xs text-muted-foreground">Component</p>
+                <h1 className="text-lg font-bold">{component.name}</h1>
+                <p className="text-muted-foreground text-xs">Component</p>
               </div>
             </div>
           </div>
@@ -111,11 +105,11 @@ export default function ComponentPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 data-testid="theme-toggle"
               >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <Sun className="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                <Moon className="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
                 <span className="sr-only">Toggle theme</span>
               </Button>
             )}
@@ -123,24 +117,24 @@ export default function ComponentPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
+      <main className="mx-auto max-w-6xl px-6 py-8">
         {/* Description */}
         <section className="mb-8">
-          <p className="text-lg text-muted-foreground">{component.description}</p>
-          <div className="flex items-center gap-4 mt-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-lg">{component.description}</p>
+          <div className="mt-4 flex items-center gap-4">
+            <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <Code className="h-4 w-4" />
-              <code className="bg-muted px-2 py-1 rounded">{component.path}</code>
+              <code className="bg-muted rounded px-2 py-1">{component.path}</code>
             </div>
             <Button variant="outline" size="sm" onClick={copyImport}>
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 mr-1" />
+                  <Check className="mr-1 h-4 w-4" />
                   Copied!
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 mr-1" />
+                  <Copy className="mr-1 h-4 w-4" />
                   Copy Import
                 </>
               )}
@@ -150,28 +144,28 @@ export default function ComponentPage() {
 
         {/* Preview / Code Tabs */}
         <section className="mb-8">
-          <div className="flex gap-2 mb-4">
+          <div className="mb-4 flex gap-2">
             <Button
-              variant={activeTab === "preview" ? "secondary" : "ghost"}
+              variant={activeTab === 'preview' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setActiveTab("preview")}
+              onClick={() => setActiveTab('preview')}
             >
-              <Eye className="h-4 w-4 mr-1" />
+              <Eye className="mr-1 h-4 w-4" />
               Preview
             </Button>
             <Button
-              variant={activeTab === "code" ? "secondary" : "ghost"}
+              variant={activeTab === 'code' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setActiveTab("code")}
+              onClick={() => setActiveTab('code')}
             >
-              <Code className="h-4 w-4 mr-1" />
+              <Code className="mr-1 h-4 w-4" />
               Code
             </Button>
           </div>
 
           <Card>
             <CardContent className="p-6">
-              {activeTab === "preview" ? (
+              {activeTab === 'preview' ? (
                 <ComponentPreview component={component} />
               ) : (
                 <ComponentCode component={component} />
@@ -183,7 +177,7 @@ export default function ComponentPage() {
         {/* Props Documentation */}
         {component.props && component.props.length > 0 && (
           <section className="mb-8">
-            <h3 className="text-xl font-semibold mb-4">Props</h3>
+            <h3 className="mb-4 text-xl font-semibold">Props</h3>
             <Card>
               <Table>
                 <TableHeader>
@@ -198,10 +192,8 @@ export default function ComponentPage() {
                 <TableBody>
                   {component.props.map((prop) => (
                     <TableRow key={prop.name}>
-                      <TableCell className="font-mono text-sm">
-                        {prop.name}
-                      </TableCell>
-                      <TableCell className="font-mono text-sm text-primary/80">
+                      <TableCell className="font-mono text-sm">{prop.name}</TableCell>
+                      <TableCell className="text-primary/80 font-mono text-sm">
                         {prop.type}
                       </TableCell>
                       <TableCell>
@@ -213,10 +205,8 @@ export default function ComponentPage() {
                           <span className="text-muted-foreground">Optional</span>
                         )}
                       </TableCell>
-                      <TableCell className="font-mono text-sm">
-                        {prop.default || "-"}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="font-mono text-sm">{prop.default || '-'}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm">
                         {prop.description}
                       </TableCell>
                     </TableRow>
@@ -228,10 +218,10 @@ export default function ComponentPage() {
         )}
 
         {/* States */}
-        {component.status === "ready" && (
+        {component.status === 'ready' && (
           <section className="mb-8">
-            <h3 className="text-xl font-semibold mb-4">States</h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <h3 className="mb-4 text-xl font-semibold">States</h3>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm">Default</CardTitle>
@@ -270,25 +260,25 @@ export default function ComponentPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-8 mt-16">
-        <div className="max-w-6xl mx-auto px-6 text-center text-sm text-muted-foreground">
+      <footer className="mt-16 border-t py-8">
+        <div className="text-muted-foreground mx-auto max-w-6xl px-6 text-center text-sm">
           <p>
             OneSource Design System &bull; Built by <strong>opus</strong>
           </p>
         </div>
       </footer>
     </div>
-  );
+  )
 }
 
 // Component Preview based on type
 function ComponentPreview({ component }: { component: ComponentMeta }) {
-  if (component.status === "skeleton") {
-    return <ComponentSkeleton component={component} />;
+  if (component.status === 'skeleton') {
+    return <ComponentSkeleton component={component} />
   }
 
   switch (component.slug) {
-    case "button":
+    case 'button':
       return (
         <div className="flex flex-wrap gap-4">
           <Button>Default</Button>
@@ -298,9 +288,9 @@ function ComponentPreview({ component }: { component: ComponentMeta }) {
           <Button variant="destructive">Destructive</Button>
           <Button variant="link">Link</Button>
         </div>
-      );
+      )
 
-    case "badge":
+    case 'badge':
       return (
         <div className="flex flex-wrap gap-2">
           <Badge>Default</Badge>
@@ -308,49 +298,49 @@ function ComponentPreview({ component }: { component: ComponentMeta }) {
           <Badge variant="outline">Outline</Badge>
           <Badge variant="destructive">Destructive</Badge>
         </div>
-      );
+      )
 
-    case "input":
+    case 'input':
       return (
         <div className="max-w-sm space-y-4">
           <Input placeholder="Enter text..." />
           <Input placeholder="Disabled" disabled />
           <Input placeholder="With value" defaultValue="Hello World" />
         </div>
-      );
+      )
 
-    case "label":
+    case 'label':
       return (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="example">Email Address</Label>
           <Input id="example" placeholder="email@example.com" />
         </div>
-      );
+      )
 
-    case "skeleton":
+    case 'skeleton':
       return (
         <div className="space-y-4">
           <Skeleton className="h-4 w-[250px]" />
           <Skeleton className="h-4 w-[200px]" />
           <Skeleton className="h-20 w-full" />
         </div>
-      );
+      )
 
-    case "card":
+    case 'card':
       return (
         <Card className="max-w-sm">
           <CardHeader>
             <CardTitle>Card Title</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               This is the card content. Cards are used to group related content.
             </p>
           </CardContent>
         </Card>
-      );
+      )
 
-    case "table":
+    case 'table':
       return (
         <Table>
           <TableHeader>
@@ -363,25 +353,29 @@ function ComponentPreview({ component }: { component: ComponentMeta }) {
           <TableBody>
             <TableRow>
               <TableCell>NeuralFlow AI</TableCell>
-              <TableCell><Badge>Reviewing</Badge></TableCell>
+              <TableCell>
+                <Badge>Reviewing</Badge>
+              </TableCell>
               <TableCell>$8M</TableCell>
             </TableRow>
             <TableRow>
               <TableCell>GreenGrid</TableCell>
-              <TableCell><Badge variant="secondary">Meeting</Badge></TableCell>
+              <TableCell>
+                <Badge variant="secondary">Meeting</Badge>
+              </TableCell>
               <TableCell>$3M</TableCell>
             </TableRow>
           </TableBody>
         </Table>
-      );
+      )
 
     default:
       return (
-        <div className="text-center py-8 text-muted-foreground">
+        <div className="text-muted-foreground py-8 text-center">
           <p>Preview not available for this component.</p>
-          <p className="text-sm mt-1">Check the component file for usage examples.</p>
+          <p className="mt-1 text-sm">Check the component file for usage examples.</p>
         </div>
-      );
+      )
   }
 }
 
@@ -416,17 +410,19 @@ function ComponentCode({ component }: { component: ComponentMeta }) {
     Content goes here
   </CardContent>
 </Card>`,
-  };
+  }
 
-  const code = codeSnippets[component.slug] || `import { ${component.name} } from "${component.path}"
+  const code =
+    codeSnippets[component.slug] ||
+    `import { ${component.name} } from "${component.path}"
 
-// Usage example not available`;
+// Usage example not available`
 
   return (
-    <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm">
+    <pre className="bg-muted overflow-x-auto rounded-lg p-4 text-sm">
       <code>{code}</code>
     </pre>
-  );
+  )
 }
 
 // Component State Preview
@@ -434,39 +430,39 @@ function ComponentStatePreview({
   component,
   state,
 }: {
-  component: ComponentMeta;
-  state: "default" | "loading" | "disabled" | "error";
+  component: ComponentMeta
+  state: 'default' | 'loading' | 'disabled' | 'error'
 }) {
-  if (component.slug === "button") {
+  if (component.slug === 'button') {
     switch (state) {
-      case "loading":
-        return <Button disabled>Loading...</Button>;
-      case "disabled":
-        return <Button disabled>Disabled</Button>;
-      case "error":
-        return <Button variant="destructive">Error</Button>;
+      case 'loading':
+        return <Button disabled>Loading...</Button>
+      case 'disabled':
+        return <Button disabled>Disabled</Button>
+      case 'error':
+        return <Button variant="destructive">Error</Button>
       default:
-        return <Button>Button</Button>;
+        return <Button>Button</Button>
     }
   }
 
-  if (component.slug === "input") {
+  if (component.slug === 'input') {
     switch (state) {
-      case "loading":
-        return <Skeleton className="h-10 w-full" />;
-      case "disabled":
-        return <Input disabled placeholder="Disabled" />;
-      case "error":
-        return <Input className="border-destructive" placeholder="Error state" />;
+      case 'loading':
+        return <Skeleton className="h-10 w-full" />
+      case 'disabled':
+        return <Input disabled placeholder="Disabled" />
+      case 'error':
+        return <Input className="border-destructive" placeholder="Error state" />
       default:
-        return <Input placeholder="Default" />;
+        return <Input placeholder="Default" />
     }
   }
 
   // Generic state preview
   return (
-    <div className="h-10 flex items-center justify-center text-sm text-muted-foreground">
+    <div className="text-muted-foreground flex h-10 items-center justify-center text-sm">
       {state}
     </div>
-  );
+  )
 }

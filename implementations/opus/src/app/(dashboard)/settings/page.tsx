@@ -1,51 +1,49 @@
-"use client";
+'use client'
 
-import { useAuth } from "@/contexts/auth";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Settings, User, Building2, Bell, Shield } from "lucide-react";
+import { useAuth } from '@/contexts/auth'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Settings, User, Building2, Bell, Shield } from 'lucide-react'
 
 // ============================================================================
 // Settings Page
 // ============================================================================
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user } = useAuth()
 
   const settingsSections = [
     {
-      title: "Profile",
-      description: "Manage your personal information",
+      title: 'Profile',
+      description: 'Manage your personal information',
       icon: User,
-      testId: "settings-profile",
+      testId: 'settings-profile',
     },
     {
-      title: "Organization",
-      description: "Team and organization settings",
+      title: 'Organization',
+      description: 'Team and organization settings',
       icon: Building2,
-      testId: "settings-org",
+      testId: 'settings-org',
     },
     {
-      title: "Notifications",
-      description: "Email and alert preferences",
+      title: 'Notifications',
+      description: 'Email and alert preferences',
       icon: Bell,
-      testId: "settings-notifications",
+      testId: 'settings-notifications',
     },
     {
-      title: "Security",
-      description: "Password and authentication",
+      title: 'Security',
+      description: 'Password and authentication',
       icon: Shield,
-      testId: "settings-security",
+      testId: 'settings-security',
     },
-  ];
+  ]
 
   return (
     <div className="space-y-6" data-testid="settings-page">
       <div>
         <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-1">
-          Manage your account and preferences.
-        </p>
+        <p className="text-muted-foreground mt-1">Manage your account and preferences.</p>
       </div>
 
       {/* Current User Info */}
@@ -72,7 +70,7 @@ export default function SettingsPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Role</span>
-                <Badge variant="secondary">{user.currentRole.replace(/_/g, " ")}</Badge>
+                <Badge variant="secondary">{user.currentRole.replace(/_/g, ' ')}</Badge>
               </div>
             </div>
           </CardContent>
@@ -82,11 +80,11 @@ export default function SettingsPage() {
       {/* Settings Sections */}
       <div className="grid gap-4 md:grid-cols-2">
         {settingsSections.map((section) => {
-          const Icon = section.icon;
+          const Icon = section.icon
           return (
             <Card
               key={section.title}
-              className="cursor-pointer hover:border-primary transition-colors"
+              className="hover:border-primary cursor-pointer transition-colors"
               data-testid={section.testId}
             >
               <CardHeader>
@@ -97,9 +95,9 @@ export default function SettingsPage() {
                 <CardDescription>{section.description}</CardDescription>
               </CardHeader>
             </Card>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }
