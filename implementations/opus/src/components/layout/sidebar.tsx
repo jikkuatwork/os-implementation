@@ -66,6 +66,12 @@ export const startupNavItems: NavItem[] = [
     testId: 'nav-my-deals',
   },
   {
+    label: 'Analytics',
+    href: '/my-deals/analytics',
+    icon: LayoutDashboard,
+    testId: 'nav-analytics',
+  },
+  {
     label: 'Submit Deal',
     href: '/submit/horizon-ventures',
     icon: Upload,

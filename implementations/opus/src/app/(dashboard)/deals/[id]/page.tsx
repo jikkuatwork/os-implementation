@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { StatusChangeDialog } from '@/components/deals/status-change-dialog'
 import { DealComments } from '@/components/deals/deal-comments'
 import { DealTags } from '@/components/deals/deal-tags'
+import { PitchDeckViewer } from '@/components/deals/pitch-deck-viewer'
 import { dealsRepository } from '@/lib/repositories/deals'
 import { formatDate, formatRelativeTime } from '@/lib/utils'
 import { useAuth } from '@/contexts/auth'
@@ -459,22 +460,50 @@ export default function DealDetailPage({ params }: { params: { id: string } }) {
 
         {/* Pitch Deck Tab */}
         <TabsContent value="pitch-deck">
-          <Card>
-            <CardHeader>
-              <CardTitle>Pitch Deck</CardTitle>
-              <CardDescription>Company presentation and slides</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Pitch Deck Viewer Coming Soon</h3>
-                <p className="text-sm text-muted-foreground max-w-md">
-                  PDF viewer will be available in the next iteration. For now, you can download
-                  pitch decks from the documents section.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          {(() => {
+            const pitchDeckDoc = deal.documents?.find((doc) => doc.file_type === 'pitch_deck')
+            return (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Pitch Deck</CardTitle>
+                  <CardDescription>Company presentation and slides</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {pitchDeckDoc ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">
+                            View the full pitch deck presentation with all slides and details.
+                          </p>
+                        </div>
+                        <PitchDeckViewer pitchDeckUrl={pitchDeckDoc.file_url} startupName={deal.startup_name} />
+                      </div>
+                      <Separator />
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Document Type:</span>
+                          <span className="ml-2 font-medium">PDF Presentation</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Last Updated:</span>
+                          <span className="ml-2 font-medium">{formatDate(pitchDeckDoc.uploaded_at)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-center">
+                      <FileText className="h-12 w-12 text-muted-foreground mb-4" />
+                      <h3 className="text-lg font-semibold mb-2">No Pitch Deck Available</h3>
+                      <p className="text-sm text-muted-foreground max-w-md">
+                        The startup hasn't uploaded a pitch deck yet. Contact them to request one.
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
+          })()}
         </TabsContent>
 
         {/* Questionnaire Tab */}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Dashboard - Onesource</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-white text-black min-h-screen">
+    <!-- Top Navigation -->
+    <nav class="border-b-2 border-black">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-8">
+                    <a href="index.html" class="text-xl font-bold">Onesource</a>
+                    <span class="text-sm text-gray-500" id="companyName">PayFlow</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">Sarah Chen</span>
+                    <a href="index.html" class="text-sm text-gray-600 hover:text-black">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-8 py-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
+                <p class="text-gray-600">Track your key metrics and keep investors updated</p>
+            </div>
+            <a href="s4-update.html" class="bg-black text-white px-6 py-3 font-medium hover:bg-gray-800 transition">
+                New Update
+            </a>
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="mb-8">
+            <h2 class="text-xl font-semibold mb-4">Key Metrics</h2>
+            <div class="grid grid-cols-4 gap-6">
+                <div class="border-2 border-black p-6">
+                    <div class="text-3xl font-bold mb-2">$250K</div>
+                    <div class="text-sm text-gray-600 mb-2">Monthly Recurring Revenue</div>
+                    <div class="text-xs text-green-600">↑ 25% from last month</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">450</div>
+                    <div class="text-sm text-gray-600 mb-2">Active Customers</div>
+                    <div class="text-xs text-green-600">↑ 15% from last month</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">$120K</div>
+                    <div class="text-sm text-gray-600 mb-2">Customer Acquisition Cost</div>
+                    <div class="text-xs text-red-600">↑ 8% from last month</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">18mo</div>
+                    <div class="text-sm text-gray-600 mb-2">Runway Remaining</div>
+                    <div class="text-xs text-gray-600">At current burn</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- More Metrics -->
+        <div class="mb-8">
+            <div class="grid grid-cols-4 gap-6">
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">$850K</div>
+                    <div class="text-sm text-gray-600 mb-2">Lifetime Value</div>
+                    <div class="text-xs text-gray-600">LTV/CAC: 7.1x</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">95%</div>
+                    <div class="text-sm text-gray-600 mb-2">Net Revenue Retention</div>
+                    <div class="text-xs text-gray-600">Last 12 months</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">32</div>
+                    <div class="text-sm text-gray-600 mb-2">Team Size</div>
+                    <div class="text-xs text-green-600">+5 this quarter</div>
+                </div>
+                <div class="border border-gray-300 p-6">
+                    <div class="text-3xl font-bold mb-2">$180K</div>
+                    <div class="text-sm text-gray-600 mb-2">Monthly Burn</div>
+                    <div class="text-xs text-gray-600">↓ 5% from last month</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="col-span-2 space-y-8">
+                <!-- Revenue Growth Chart Placeholder -->
+                <section>
+                    <h2 class="text-xl font-semibold mb-4">Revenue Growth</h2>
+                    <div class="border-2 border-gray-300 p-8">
+                        <div class="flex items-end justify-between h-48 space-x-2">
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 40%"></div>
+                                <div class="text-xs mt-2 text-gray-600">Jul</div>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 50%"></div>
+                                <div class="text-xs mt-2 text-gray-600">Aug</div>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 60%"></div>
+                                <div class="text-xs mt-2 text-gray-600">Sep</div>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 70%"></div>
+                                <div class="text-xs mt-2 text-gray-600">Oct</div>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 80%"></div>
+                                <div class="text-xs mt-2 text-gray-600">Nov</div>
+                            </div>
+                            <div class="flex flex-col items-center flex-1">
+                                <div class="w-full bg-black" style="height: 100%"></div>
+                                <div class="text-xs mt-2 text-gray-600 font-semibold">Dec</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Updates -->
+                <section>
+                    <h2 class="text-xl font-semibold mb-4">Recent Updates Sent</h2>
+                    <div class="space-y-4">
+                        <div class="border-2 border-gray-300 p-6 hover:border-black transition cursor-pointer">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="font-semibold">December 2024 Update</div>
+                                <div class="text-sm text-gray-600">Jan 5, 2025</div>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">
+                                Strong finish to 2024! We hit $250K MRR, grew our customer base to 450, and expanded the team.
+                                Q1 2025 focus: enterprise segment and launching new features...
+                            </p>
+                            <div class="flex items-center text-xs text-gray-600">
+                                <span>Sent to 8 investors</span>
+                                <span class="mx-2">•</span>
+                                <span>6 views</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-gray-300 p-6 hover:border-black transition cursor-pointer">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="font-semibold">November 2024 Update</div>
+                                <div class="text-sm text-gray-600">Dec 3, 2024</div>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">
+                                Continued momentum with 20% MoM growth. Closed 2 major enterprise deals.
+                                Preparing for Series B fundraise in Q1 2025...
+                            </p>
+                            <div class="flex items-center text-xs text-gray-600">
+                                <span>Sent to 8 investors</span>
+                                <span class="mx-2">•</span>
+                                <span>8 views</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-gray-300 p-6 hover:border-black transition cursor-pointer">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="font-semibold">October 2024 Update</div>
+                                <div class="text-sm text-gray-600">Nov 2, 2024</div>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">
+                                Great quarter! Revenue up 28%, launched new enterprise features, and hired VP of Sales...
+                            </p>
+                            <div class="flex items-center text-xs text-gray-600">
+                                <span>Sent to 8 investors</span>
+                                <span class="mx-2">•</span>
+                                <span>8 views</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-span-1">
+                <div class="sticky top-8 space-y-6">
+                    <!-- Quick Actions -->
+                    <div class="border-2 border-black p-6">
+                        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <a href="s4-update.html" class="block w-full bg-black text-white py-2 px-4 text-sm font-medium text-center hover:bg-gray-800">
+                                Send New Update
+                            </a>
+                            <button class="w-full border-2 border-black py-2 px-4 text-sm font-medium hover:bg-gray-100">
+                                Update Metrics
+                            </button>
+                            <button class="w-full border-2 border-black py-2 px-4 text-sm font-medium hover:bg-gray-100">
+                                View Investors
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Investor Visibility -->
+                    <div class="border border-gray-300 p-6 bg-gray-50">
+                        <h3 class="text-sm font-semibold mb-3">Investor Visibility</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center justify-between">
+                                <span>Accel Fund</span>
+                                <span class="text-xs text-gray-600">Full access</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Y Combinator</span>
+                                <span class="text-xs text-gray-600">Full access</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Individual Angels (5)</span>
+                                <span class="text-xs text-gray-600">Basic metrics</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Help -->
+                    <div class="border border-gray-300 p-6">
+                        <h3 class="text-sm font-semibold mb-3">Need Help?</h3>
+                        <p class="text-xs text-gray-600 mb-3">
+                            Learn how to make the most of your investor updates and dashboard.
+                        </p>
+                        <a href="#" class="text-xs text-black underline">View Documentation</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

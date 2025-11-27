@@ -1,0 +1,549 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, TrendingUp, TrendingDown, Edit, Send, Users, ArrowUpRight } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/contexts/auth'
+import { dealsRepository } from '@/lib/repositories/deals'
+import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
+import { SendUpdateDialog } from '@/components/startup/send-update-dialog'
+import { UpdateMetricsDialog } from '@/components/startup/update-metrics-dialog'
+import type { Deal } from '@/types/database'
+
+// ============================================================================
+// Mock Data for Startup KPIs
+// ============================================================================
+
+const mockMetrics = {
+  mrr: { value: 250000, change: 25, trend: 'up' as const },
+  customers: { value: 450, change: 15, trend: 'up' as const },
+  cac: { value: 120, change: 8, trend: 'down' as const }, // down is bad for CAC
+  runway: { value: 18, change: 0, trend: 'neutral' as const },
+  ltv: { value: 850000, change: 0, trend: 'neutral' as const },
+  nrr: { value: 95, change: 0, trend: 'neutral' as const },
+  teamSize: { value: 32, change: 5, trend: 'up' as const },
+  burn: { value: 180000, change: -5, trend: 'up' as const }, // down is good for burn
+}
+
+const revenueData = [
+  { month: 'Jul', revenue: 160 },
+  { month: 'Aug', revenue: 180 },
+  { month: 'Sep', revenue: 200 },
+  { month: 'Oct', revenue: 220 },
+  { month: 'Nov', revenue: 240 },
+  { month: 'Dec', revenue: 250 },
+]
+
+const customerGrowthData = [
+  { month: 'Jul', customers: 390, target: 380 },
+  { month: 'Aug', customers: 405, target: 400 },
+  { month: 'Sep', customers: 420, target: 415 },
+  { month: 'Oct', customers: 435, target: 430 },
+  { month: 'Nov', customers: 445, target: 445 },
+  { month: 'Dec', customers: 450, target: 460 },
+]
+
+// Sparkline data for metric cards
+const mrrTrendData = [
+  { value: 200 },
+  { value: 210 },
+  { value: 205 },
+  { value: 220 },
+  { value: 240 },
+  { value: 250 },
+]
+
+const customersTrendData = [
+  { value: 390 },
+  { value: 405 },
+  { value: 420 },
+  { value: 435 },
+  { value: 445 },
+  { value: 450 },
+]
+
+const teamSizeTrendData = [
+  { value: 27 },
+  { value: 28 },
+  { value: 29 },
+  { value: 30 },
+  { value: 31 },
+  { value: 32 },
+]
+
+const burnTrendData = [
+  { value: 195 },
+  { value: 190 },
+  { value: 188 },
+  { value: 185 },
+  { value: 182 },
+  { value: 180 },
+]
+
+const mockUpdates = [
+  {
+    id: '1',
+    title: 'December 2024 Update',
+    date: 'Jan 5, 2025',
+    preview: 'Strong finish to 2024! We hit $250K MRR, grew our customer base to 450, and expanded the team. Q1 2025 focus: enterprise segment and launching new features...',
+    recipients: 8,
+    views: 6,
+  },
+  {
+    id: '2',
+    title: 'November 2024 Update',
+    date: 'Dec 3, 2024',
+    preview: 'Continued momentum with 20% MoM growth. Closed 2 major enterprise deals. Preparing for Series B fundraise in Q1 2025...',
+    recipients: 8,
+    views: 8,
+  },
+  {
+    id: '3',
+    title: 'October 2024 Update',
+    date: 'Nov 2, 2024',
+    preview: 'Great quarter! Revenue up 28%, launched new enterprise features, and hired VP of Sales...',
+    recipients: 8,
+    views: 8,
+  },
+]
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
+
+function formatCurrency(value: number): string {
+  if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`
+  if (value >= 1000) return `$${(value / 1000).toFixed(0)}K`
+  return `$${value}`
+}
+
+function formatNumber(value: number): string {
+  return value.toLocaleString()
+}
+
+// ============================================================================
+// Metric Card Component
+// ============================================================================
+
+interface MetricCardProps {
+  title: string
+  value: string
+  subtitle: string
+  change?: number
+  trend?: 'up' | 'down' | 'neutral'
+  highlighted?: boolean
+  isPercentage?: boolean
+  sparklineData?: Array<{ value: number }>
+}
+
+function MetricCard({ title, value, subtitle, change, trend, highlighted, isPercentage, sparklineData }: MetricCardProps) {
+  const getTrendColor = () => {
+    if (!change || trend === 'neutral') return 'text-muted-foreground'
+
+    // For metrics where increase is good
+    if (title.includes('Revenue') || title.includes('Customers') || title.includes('LTV') || title.includes('Retention') || title.includes('Team')) {
+      return trend === 'up' ? 'text-green-600' : 'text-red-600'
+    }
+
+    // For metrics where decrease is good (CAC, Burn)
+    if (title.includes('Cost') || title.includes('Burn')) {
+      return trend === 'down' ? 'text-green-600' : 'text-red-600'
+    }
+
+    return trend === 'up' ? 'text-green-600' : 'text-red-600'
+  }
+
+  const getTrendIcon = () => {
+    if (!change || trend === 'neutral') return null
+    return trend === 'up' ? '↑' : '↓'
+  }
+
+  const getSparklineColor = () => {
+    if (!trend || trend === 'neutral') return 'hsl(var(--primary))'
+
+    // For metrics where increase is good
+    if (title.includes('Revenue') || title.includes('Customers') || title.includes('LTV') || title.includes('Retention') || title.includes('Team')) {
+      return trend === 'up' ? 'hsl(142, 76%, 36%)' : 'hsl(0, 84%, 60%)'
+    }
+
+    // For metrics where decrease is good (CAC, Burn)
+    if (title.includes('Cost') || title.includes('Burn')) {
+      return trend === 'down' ? 'hsl(142, 76%, 36%)' : 'hsl(0, 84%, 60%)'
+    }
+
+    return trend === 'up' ? 'hsl(142, 76%, 36%)' : 'hsl(0, 84%, 60%)'
+  }
+
+  return (
+    <Card className={`${highlighted ? 'border-2 border-primary' : 'border'}`}>
+      <CardContent className="pt-6">
+        <div className="flex items-start justify-between mb-2">
+          <div className="text-3xl font-bold">{value}</div>
+          {sparklineData && (
+            <div className="h-12 w-24 -mt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={sparklineData}>
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke={getSparklineColor()}
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+        <div className="text-sm text-muted-foreground mb-2">{title}</div>
+        {change !== undefined && (
+          <div className={`text-xs ${getTrendColor()}`}>
+            {getTrendIcon()} {Math.abs(change)}% {subtitle}
+          </div>
+        )}
+        {change === undefined && (
+          <div className="text-xs text-muted-foreground">{subtitle}</div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+// ============================================================================
+// Main Dashboard Page
+// ============================================================================
+
+export default function StartupDashboardPage() {
+  const router = useRouter()
+  const { user, isFounder } = useAuth()
+  const [deals, setDeals] = useState<Deal[]>([])
+  const [loading, setLoading] = useState(true)
+
+  // Redirect non-founders
+  useEffect(() => {
+    if (!isFounder && user) {
+      router.replace('/dashboard')
+    }
+  }, [isFounder, user, router])
+
+  // Load deals
+  useEffect(() => {
+    async function loadDeals() {
+      if (!user?.profile.default_organization_id) {
+        setLoading(false)
+        return
+      }
+
+      try {
+        setLoading(true)
+        const data = await dealsRepository.getByStartup(user.profile.default_organization_id)
+        setDeals(data)
+      } catch (error) {
+        console.error('Failed to load deals:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadDeals()
+  }, [user])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-8 pb-12" data-testid="startup-dashboard">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
+          <p className="text-muted-foreground">Track your key metrics and keep investors updated</p>
+        </div>
+        <SendUpdateDialog />
+      </div>
+
+      {/* Key Metrics Grid */}
+      <div>
+        <h2 className="text-xl font-semibold mb-4">Key Metrics</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <MetricCard
+            title="Monthly Recurring Revenue"
+            value={formatCurrency(mockMetrics.mrr.value)}
+            subtitle="from last month"
+            change={mockMetrics.mrr.change}
+            trend={mockMetrics.mrr.trend}
+            highlighted
+            sparklineData={mrrTrendData}
+          />
+          <MetricCard
+            title="Active Customers"
+            value={formatNumber(mockMetrics.customers.value)}
+            subtitle="from last month"
+            change={mockMetrics.customers.change}
+            trend={mockMetrics.customers.trend}
+            sparklineData={customersTrendData}
+          />
+          <MetricCard
+            title="Customer Acquisition Cost"
+            value={formatCurrency(mockMetrics.cac.value)}
+            subtitle="from last month"
+            change={mockMetrics.cac.change}
+            trend="up"
+          />
+          <MetricCard
+            title="Runway Remaining"
+            value={`${mockMetrics.runway.value}mo`}
+            subtitle="At current burn"
+          />
+        </div>
+      </div>
+
+      {/* More Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <MetricCard
+          title="Lifetime Value"
+          value={formatCurrency(mockMetrics.ltv.value)}
+          subtitle="LTV/CAC: 7.1x"
+        />
+        <MetricCard
+          title="Net Revenue Retention"
+          value={`${mockMetrics.nrr.value}%`}
+          subtitle="Last 12 months"
+        />
+        <MetricCard
+          title="Team Size"
+          value={formatNumber(mockMetrics.teamSize.value)}
+          subtitle="this quarter"
+          change={mockMetrics.teamSize.change}
+          trend={mockMetrics.teamSize.trend}
+          sparklineData={teamSizeTrendData}
+        />
+        <MetricCard
+          title="Monthly Burn"
+          value={formatCurrency(mockMetrics.burn.value)}
+          subtitle="from last month"
+          change={Math.abs(mockMetrics.burn.change)}
+          trend="down"
+          sparklineData={burnTrendData}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Main Content */}
+        <div className="lg:col-span-2 space-y-8">
+          {/* Revenue Growth Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Revenue Growth</CardTitle>
+              <CardDescription>Monthly recurring revenue trend</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={revenueData}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="month"
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                    tickFormatter={(value) => `$${value}K`}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [`$${value}K`, 'MRR']}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px',
+                    }}
+                  />
+                  <Bar
+                    dataKey="revenue"
+                    fill="hsl(var(--primary))"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Customer Growth Chart */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Customer Growth</CardTitle>
+              <CardDescription>Active customers vs target growth</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={customerGrowthData}>
+                  <defs>
+                    <linearGradient id="colorCustomers" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="month"
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis
+                    className="text-xs"
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--background))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '6px',
+                    }}
+                  />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey="customers"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill="url(#colorCustomers)"
+                    name="Actual Customers"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="target"
+                    stroke="hsl(var(--muted-foreground))"
+                    strokeWidth={2}
+                    strokeDasharray="5 5"
+                    fillOpacity={1}
+                    fill="url(#colorTarget)"
+                    name="Target"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Recent Updates */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Updates Sent</CardTitle>
+              <CardDescription>Communication history with your investors</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {mockUpdates.map((update, index) => (
+                  <Card
+                    key={update.id}
+                    className={`${index === 0 ? 'border-2' : 'border'} hover:border-primary transition-colors cursor-pointer`}
+                  >
+                    <CardContent className="pt-6">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="font-semibold">{update.title}</div>
+                        <div className="text-sm text-muted-foreground">{update.date}</div>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        {update.preview}
+                      </p>
+                      <div className="flex items-center text-xs text-muted-foreground gap-3">
+                        <span>Sent to {update.recipients} investors</span>
+                        <span>•</span>
+                        <span>{update.views} views</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Sidebar */}
+        <div className="lg:col-span-1">
+          <div className="sticky top-8 space-y-6">
+            {/* Quick Actions */}
+            <Card className="border-2 border-primary">
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <SendUpdateDialog>
+                  <Button className="w-full gap-2">
+                    <Send className="h-4 w-4" />
+                    Send New Update
+                  </Button>
+                </SendUpdateDialog>
+                <UpdateMetricsDialog>
+                  <Button variant="outline" className="w-full gap-2">
+                    <Edit className="h-4 w-4" />
+                    Update Metrics
+                  </Button>
+                </UpdateMetricsDialog>
+                <Button variant="outline" className="w-full gap-2">
+                  <Users className="h-4 w-4" />
+                  View Investors
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Investor Visibility */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Investor Visibility</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span>Horizon Ventures</span>
+                    <Badge variant="secondary">Full access</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Catalyst Capital</span>
+                    <Badge variant="secondary">Full access</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Angels (3)</span>
+                    <Badge variant="outline">Basic metrics</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Help */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Need Help?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Learn how to make the most of your investor updates and dashboard.
+                </p>
+                <Button variant="link" className="p-0 h-auto text-sm">
+                  View Documentation
+                  <ArrowUpRight className="ml-1 h-3 w-3" />
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

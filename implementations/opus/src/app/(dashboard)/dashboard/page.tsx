@@ -11,6 +11,7 @@ import { FileText, Briefcase, TrendingUp, Users, ArrowRight, Building2 } from 'l
 import { dealsRepository } from '@/lib/repositories/deals'
 import { investmentsRepository } from '@/lib/repositories/investments'
 import { formatRelativeTime } from '@/lib/utils'
+import { DealMetricsCharts } from '@/components/analytics/deal-metrics-charts'
 import type { Deal, DealStatus, FundingStage } from '@/types/database'
 
 // ============================================================================
@@ -216,6 +217,15 @@ export default function DashboardPage() {
             </Card>
           )
         })}
+      </div>
+
+      {/* Analytics Charts */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-xl font-semibold">Pipeline Analytics</h2>
+          <p className="text-sm text-muted-foreground">Visual insights into your deal flow</p>
+        </div>
+        <DealMetricsCharts deals={deals} />
       </div>
 
       {/* Recent Activity Section */}

@@ -7,9 +7,11 @@ import { FileText, Building2, Plus } from 'lucide-react'
 import { DataTable, DataTableColumnHeader } from '@/components/ui/data-table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { useAuth } from '@/contexts/auth'
 import { dealsRepository } from '@/lib/repositories/deals'
 import { formatDate } from '@/lib/utils'
+import { BarChart3, ArrowRight } from 'lucide-react'
 import type { Deal, DealStatus, FundingStage } from '@/types/database'
 
 // ============================================================================
@@ -206,6 +208,30 @@ export default function MyDealsPage() {
           </Button>
         </div>
       </div>
+
+      {/* Analytics Card */}
+      {deals.length > 0 && (
+        <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background hover:shadow-lg transition-all cursor-pointer group" onClick={() => router.push('/my-deals/analytics')}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-primary/10 rounded-xl group-hover:scale-110 transition-transform">
+                  <BarChart3 className="h-8 w-8 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold mb-1">View Your Analytics</h3>
+                  <p className="text-muted-foreground">
+                    Track your progress, success rate, and fundraising journey
+                  </p>
+                </div>
+              </div>
+              <Button variant="ghost" size="icon" className="group-hover:translate-x-1 transition-transform">
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Deals Table */}
       <DataTable
