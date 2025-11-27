@@ -19,17 +19,17 @@ interface DealMetricsChartsProps {
 // ============================================================================
 
 const STATUS_COLORS: Record<DealStatus, string> = {
-  draft: '#94a3b8',
-  submitted: '#64748b',
-  new: '#3b82f6',
-  reviewing: '#8b5cf6',
-  pass: '#6b7280',
-  meeting_scheduled: '#f59e0b',
-  partner_review: '#ec4899',
-  due_diligence: '#10b981',
-  investment: '#22c55e',
-  rejected: '#ef4444',
-  archived: '#9ca3af',
+  draft: 'hsl(var(--muted))',
+  submitted: 'hsl(var(--muted-foreground))',
+  new: 'hsl(var(--foreground))',
+  reviewing: 'hsl(var(--foreground) / 0.8)',
+  pass: 'hsl(var(--muted))',
+  meeting_scheduled: 'hsl(var(--foreground) / 0.7)',
+  partner_review: 'hsl(var(--foreground) / 0.9)',
+  due_diligence: 'hsl(var(--foreground))',
+  investment: 'hsl(var(--foreground))',
+  rejected: 'hsl(var(--muted))',
+  archived: 'hsl(var(--muted) / 0.5)',
 }
 
 const STATUS_LABELS: Record<DealStatus, string> = {
@@ -84,28 +84,41 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
     })
 
     const total = buckets.high + buckets.medium + buckets.low + buckets.veryLow
+    // Monochrome colors: Darkest for High, Lightest for Very Low
     return [
-      { label: 'High (80+)', count: buckets.high, percentage: (buckets.high / total) * 100, color: '#22c55e' },
-      { label: 'Medium (60-79)', count: buckets.medium, percentage: (buckets.medium / total) * 100, color: '#f59e0b' },
-      { label: 'Low (40-59)', count: buckets.low, percentage: (buckets.low / total) * 100, color: '#ef4444' },
-      { label: 'Very Low (<40)', count: buckets.veryLow, percentage: (buckets.veryLow / total) * 100, color: '#dc2626' },
+      { label: 'High (80+)', count: buckets.high, percentage: (buckets.high / total) * 100, color: 'hsl(var(--foreground))' },
+      { label: 'Medium (60-79)', count: buckets.medium, percentage: (buckets.medium / total) * 100, color: 'hsl(var(--foreground) / 0.7)' },
+      { label: 'Low (40-59)', count: buckets.low, percentage: (buckets.low / total) * 100, color: 'hsl(var(--foreground) / 0.4)' },
+      { label: 'Very Low (<40)', count: buckets.veryLow, percentage: (buckets.veryLow / total) * 100, color: 'hsl(var(--foreground) / 0.2)' },
     ].filter((bucket) => bucket.count > 0)
   }, [deals])
 
-  // Calculate monthly deal flow
+  // Calculate monthly deal flow - Fixed to show last 6 months even if empty
   const monthlyFlow = useMemo(() => {
-    const monthCounts: Record<string, number> = {}
+    const months: { label: string; count: number; key: string }[] = []
+    const today = new Date()
+    
+    // Generate last 6 months keys
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth() - i, 1)
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+      const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
+      months.push({ label, count: 0, key })
+    }
+
+    // Count deals per month
     deals.forEach((deal) => {
       if (!deal.submitted_at) return
       const date = new Date(deal.submitted_at)
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-      monthCounts[monthKey] = (monthCounts[monthKey] || 0) + 1
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+      
+      const monthObj = months.find(m => m.key === key)
+      if (monthObj) {
+        monthObj.count++
+      }
     })
 
-    return Object.entries(monthCounts)
-      .map(([month, count]) => ({ month, count }))
-      .sort((a, b) => a.month.localeCompare(b.month))
-      .slice(-6) // Last 6 months
+    return months
   }, [deals])
 
   const maxMonthlyCount = Math.max(...monthlyFlow.map((m) => m.count), 1)
@@ -115,6 +128,11 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
     if (monthlyFlow.length < 2) return { direction: 'neutral' as const, percentage: 0 }
     const recent = monthlyFlow[monthlyFlow.length - 1].count
     const previous = monthlyFlow[monthlyFlow.length - 2].count
+    
+    if (previous === 0) {
+        return recent > 0 ? { direction: 'up' as const, percentage: 100 } : { direction: 'neutral' as const, percentage: 0 }
+    }
+
     const change = ((recent - previous) / previous) * 100
 
     if (change > 5) return { direction: 'up' as const, percentage: Math.round(change) }
@@ -127,7 +145,7 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {/* Status Distribution */}
-      <Card data-testid="status-distribution-chart">
+      <Card data-testid="status-distribution-chart" className="border-foreground/10 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">Pipeline Status</CardTitle>
           <CardDescription>Distribution of deals by current status</CardDescription>
@@ -156,7 +174,7 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
       </Card>
 
       {/* Alignment Score Distribution */}
-      <Card data-testid="alignment-distribution-chart">
+      <Card data-testid="alignment-distribution-chart" className="border-foreground/10 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg">Alignment Scores</CardTitle>
           <CardDescription>How well deals match your thesis</CardDescription>
@@ -185,7 +203,7 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
       </Card>
 
       {/* Monthly Deal Flow */}
-      <Card className="md:col-span-2" data-testid="monthly-flow-chart">
+      <Card className="md:col-span-2 border-foreground/10 shadow-sm" data-testid="monthly-flow-chart">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -193,7 +211,7 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
               <CardDescription>Submissions over the last 6 months</CardDescription>
             </div>
             {trend.direction !== 'neutral' && (
-              <Badge variant={trend.direction === 'up' ? 'default' : 'destructive'} className="gap-1">
+              <Badge variant={trend.direction === 'up' ? 'default' : 'secondary'} className="gap-1">
                 {trend.direction === 'up' ? (
                   <TrendingUp className="h-3 w-3" />
                 ) : (
@@ -205,27 +223,25 @@ export function DealMetricsCharts({ deals }: DealMetricsChartsProps) {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex items-end justify-between gap-2 h-48">
+          <div className="flex items-end justify-between gap-4 h-48 px-2">
             {monthlyFlow.map((month) => {
               const heightPercentage = (month.count / maxMonthlyCount) * 100
-              const monthLabel = new Date(month.month + '-01').toLocaleDateString('en-US', {
-                month: 'short',
-                year: '2-digit',
-              })
-
+              
               return (
                 <div
-                  key={month.month}
-                  className="flex-1 flex flex-col items-center gap-2"
-                  data-testid={`month-bar-${month.month}`}
+                  key={month.key}
+                  className="flex-1 flex flex-col items-center gap-2 group"
+                  data-testid={`month-bar-${month.key}`}
                 >
-                  <span className="text-xs font-medium">{month.count}</span>
+                  <span className="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                    {month.count}
+                  </span>
                   <div
-                    className="w-full bg-primary rounded-t transition-all duration-500 hover:opacity-80 cursor-pointer"
-                    style={{ height: `${heightPercentage}%` }}
-                    title={`${monthLabel}: ${month.count} deals`}
+                    className="w-full bg-foreground/90 rounded-sm transition-all duration-500 hover:bg-foreground hover:shadow-md cursor-pointer relative"
+                    style={{ height: `${heightPercentage || 2}%` }}
+                    title={`${month.label}: ${month.count} deals`}
                   />
-                  <span className="text-xs text-muted-foreground">{monthLabel}</span>
+                  <span className="text-xs text-muted-foreground">{month.label}</span>
                 </div>
               )
             })}

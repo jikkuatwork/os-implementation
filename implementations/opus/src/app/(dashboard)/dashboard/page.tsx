@@ -20,18 +20,18 @@ import type { Deal, DealStatus, FundingStage } from '@/types/database'
 
 const STATUS_CONFIG: Record<
   DealStatus,
-  { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }
+  { label: string; variant: 'default' | 'secondary' | 'outline' }
 > = {
   draft: { label: 'Draft', variant: 'outline' },
-  submitted: { label: 'Submitted', variant: 'secondary' },
+  submitted: { label: 'Submitted', variant: 'outline' },
   new: { label: 'New', variant: 'default' },
-  reviewing: { label: 'Reviewing', variant: 'default' },
-  pass: { label: 'Pass', variant: 'secondary' },
-  meeting_scheduled: { label: 'Meeting Scheduled', variant: 'default' },
-  partner_review: { label: 'Partner Review', variant: 'default' },
+  reviewing: { label: 'Reviewing', variant: 'secondary' },
+  pass: { label: 'Pass', variant: 'outline' },
+  meeting_scheduled: { label: 'Meeting Scheduled', variant: 'secondary' },
+  partner_review: { label: 'Partner Review', variant: 'secondary' },
   due_diligence: { label: 'Due Diligence', variant: 'default' },
   investment: { label: 'Investment', variant: 'default' },
-  rejected: { label: 'Rejected', variant: 'destructive' },
+  rejected: { label: 'Rejected', variant: 'outline' },
   archived: { label: 'Archived', variant: 'outline' },
 }
 
@@ -192,10 +192,10 @@ export default function DashboardPage() {
     <div className="space-y-8" data-testid="dashboard-page">
       {/* Welcome Header */}
       <div>
-        <h1 className="text-2xl font-bold" data-testid="dashboard-welcome">
+        <h1 className="text-3xl font-bold tracking-tight" data-testid="dashboard-welcome">
           Welcome back, {user?.profile.first_name || 'there'}!
         </h1>
-        <p className="text-muted-foreground mt-1">
+        <p className="text-muted-foreground mt-1 text-lg">
           Here&apos;s what&apos;s happening with your deal flow today.
         </p>
       </div>
@@ -205,14 +205,14 @@ export default function DashboardPage() {
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
-            <Card key={stat.title} data-testid={stat.testId}>
+            <Card key={stat.title} data-testid={stat.testId} className="border-foreground/10 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                <Icon className="text-muted-foreground h-4 w-4" />
+                <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
+                <Icon className="text-foreground/70 h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-muted-foreground text-xs">{stat.description}</p>
+                <div className="text-3xl font-bold tracking-tight">{stat.value}</div>
+                <p className="text-muted-foreground text-xs mt-1">{stat.description}</p>
               </CardContent>
             </Card>
           )
@@ -221,20 +221,20 @@ export default function DashboardPage() {
 
       {/* Analytics Charts */}
       <div>
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold">Pipeline Analytics</h2>
-          <p className="text-sm text-muted-foreground">Visual insights into your deal flow</p>
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold tracking-tight">Pipeline Analytics</h2>
+          <p className="text-muted-foreground">Visual insights into your deal flow</p>
         </div>
         <DealMetricsCharts deals={deals} />
       </div>
 
       {/* Recent Activity Section */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {/* Recent Deals */}
-        <Card data-testid="recent-deals-card">
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card data-testid="recent-deals-card" className="border-foreground/10 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <CardTitle>Recent Deals</CardTitle>
+              <CardTitle className="text-xl">Recent Deals</CardTitle>
               <CardDescription>Latest submissions to review</CardDescription>
             </div>
             <Button
@@ -242,6 +242,7 @@ export default function DashboardPage() {
               size="sm"
               onClick={() => router.push('/deals')}
               data-testid="view-all-deals-btn"
+              className="text-muted-foreground hover:text-foreground"
             >
               View All
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -249,18 +250,20 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             {recentDeals.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-1">
                 {recentDeals.map((deal) => (
                   <div
                     key={deal.id}
-                    className="hover:bg-accent flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-colors"
+                    className="group hover:bg-muted/50 flex cursor-pointer items-center justify-between rounded-lg p-3 transition-colors -mx-3"
                     onClick={() => router.push(`/deals/${deal.id}`)}
                     data-testid={`recent-deal-${deal.id}`}
                   >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <Building2 className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                      <div className="bg-muted p-2 rounded-md group-hover:bg-background transition-colors border border-transparent group-hover:border-border">
+                        <Building2 className="h-5 w-5 text-foreground" />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium truncate">{deal.startup_name}</p>
+                        <p className="font-semibold truncate">{deal.startup_name}</p>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <span>{STAGE_LABELS[deal.current_stage]}</span>
                           {deal.submitted_at && (
@@ -290,22 +293,22 @@ export default function DashboardPage() {
         </Card>
 
         {/* Quick Actions */}
-        <Card data-testid="quick-actions-card">
+        <Card data-testid="quick-actions-card" className="border-foreground/10 shadow-sm">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle className="text-xl">Quick Actions</CardTitle>
             <CardDescription>Filter deals by status</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
+            <div className="space-y-1">
               {quickActions.map((action) => (
                 <div
                   key={action.label}
-                  className="hover:bg-accent flex cursor-pointer items-center justify-between rounded-lg border p-3 transition-colors"
+                  className="hover:bg-muted/50 flex cursor-pointer items-center justify-between rounded-lg p-3 transition-colors -mx-3"
                   onClick={() => router.push(`/deals?status=${action.status}`)}
                   data-testid={`quick-action-${action.status}`}
                 >
                   <span className="text-sm font-medium">{action.label}</span>
-                  <Badge variant={action.count > 0 ? 'default' : 'secondary'}>
+                  <Badge variant={action.count > 0 ? 'default' : 'secondary'} className="rounded-full px-2 min-w-[24px] justify-center">
                     {action.count}
                   </Badge>
                 </div>
@@ -313,7 +316,7 @@ export default function DashboardPage() {
             </div>
             <Button
               variant="outline"
-              className="w-full mt-4"
+              className="w-full mt-6"
               onClick={() => router.push('/deals')}
               data-testid="view-all-deals-btn-2"
             >

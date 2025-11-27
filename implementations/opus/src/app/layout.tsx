@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'OneSource | opus',
-  description: 'VC Deal Flow Platform - Built by Agent opus',
+  title: 'Onesource | Wireframe',
+  description: 'VC Deal Flow Platform',
 }
 
 export default function RootLayout({

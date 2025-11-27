@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import Image from 'next/image'
 import {
   LayoutDashboard,
   FileText,
@@ -113,10 +114,21 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
         {/* Logo Section */}
         <div className="flex h-14 shrink-0 items-center border-b px-4">
           <Link href="/" className="flex items-center gap-2" data-testid="sidebar-logo">
-            <div className="bg-primary text-primary-foreground flex h-8 w-8 items-center justify-center rounded-lg font-bold">
-              O
+            <div className="h-8 w-8 relative shrink-0">
+              <Image 
+                src="/logo/black.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="dark:hidden object-contain" 
+              />
+              <Image 
+                src="/logo/white.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="hidden dark:block object-contain" 
+              />
             </div>
-            {!collapsed && <span className="text-lg font-semibold">OneSource</span>}
+            {!collapsed && <span className="text-lg font-semibold">Onesource</span>}
           </Link>
         </div>
 

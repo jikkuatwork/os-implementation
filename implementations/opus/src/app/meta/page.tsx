@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   Sparkles,
   Sun,
@@ -37,12 +38,22 @@ export default function Home() {
       <header className="bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-lg">
-              <Sparkles className="text-primary-foreground h-5 w-5" />
+            <div className="h-8 w-8 relative">
+              <Image 
+                src="/logo/black.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="dark:hidden object-contain" 
+              />
+              <Image 
+                src="/logo/white.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="hidden dark:block object-contain" 
+              />
             </div>
             <div>
-              <h1 className="text-lg font-bold">OneSource</h1>
-              <p className="text-muted-foreground text-xs">by opus</p>
+              <h1 className="text-lg font-bold">Onesource | Wireframe</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">

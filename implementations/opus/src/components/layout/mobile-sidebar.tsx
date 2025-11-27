@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { Menu } from 'lucide-react'
@@ -36,10 +37,21 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
       <SheetContent side="left" className="w-64 p-0" data-testid="mobile-sidebar">
         <SheetHeader className="flex h-14 flex-row items-center border-b px-4">
           <Link href="/" className="flex items-center gap-2" onClick={() => onOpenChange?.(false)}>
-            <div className="bg-primary text-primary-foreground flex h-8 w-8 items-center justify-center rounded-lg font-bold">
-              O
+            <div className="h-8 w-8 relative shrink-0">
+              <Image 
+                src="/logo/black.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="dark:hidden object-contain" 
+              />
+              <Image 
+                src="/logo/white.svg" 
+                alt="Onesource Logo" 
+                fill
+                className="hidden dark:block object-contain" 
+              />
             </div>
-            <SheetTitle className="text-lg font-semibold">OneSource</SheetTitle>
+            <SheetTitle className="text-lg font-semibold">Onesource</SheetTitle>
           </Link>
         </SheetHeader>
 

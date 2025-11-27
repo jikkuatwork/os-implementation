@@ -5,6 +5,7 @@ import { AuthProvider } from '@/contexts/auth'
 import { Sidebar } from '@/components/layout/sidebar'
 import { Header } from '@/components/layout/header'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Toaster } from 'sonner'
 
 // ============================================================================
 // Dashboard Layout
@@ -93,6 +94,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </main>
       </div>
+      <Toaster />
     </AuthProvider>
   )
 }
