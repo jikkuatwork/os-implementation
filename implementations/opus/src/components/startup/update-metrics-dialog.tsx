@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,37 +13,62 @@ import { Edit } from 'lucide-react'
 // Update Metrics Dialog
 // ============================================================================
 
-interface UpdateMetricsDialogProps {
-  children?: React.ReactNode
+export interface Metrics {
+  mrr: string
+  customers: string
+  cac: string
+  runway: string
+  ltv: string
+  nrr: string
+  teamSize: string
+  burn: string
 }
 
-export function UpdateMetricsDialog({ children }: UpdateMetricsDialogProps) {
+interface UpdateMetricsDialogProps {
+  children?: React.ReactNode
+  currentMetrics?: Metrics
+  onSave?: (metrics: Metrics) => void
+}
+
+const defaultMetrics: Metrics = {
+  mrr: '250000',
+  customers: '450',
+  cac: '120',
+  runway: '18',
+  ltv: '850000',
+  nrr: '95',
+  teamSize: '32',
+  burn: '180000',
+}
+
+export function UpdateMetricsDialog({ children, currentMetrics, onSave }: UpdateMetricsDialogProps) {
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
   // Form state
-  const [metrics, setMetrics] = useState({
-    mrr: '250000',
-    customers: '450',
-    cac: '120',
-    runway: '18',
-    ltv: '850000',
-    nrr: '95',
-    teamSize: '32',
-    burn: '180000',
-  })
+  const [metrics, setMetrics] = useState<Metrics>(defaultMetrics)
+
+  // Sync with currentMetrics when dialog opens or props change
+  useEffect(() => {
+    if (currentMetrics) {
+      setMetrics(currentMetrics)
+    }
+  }, [currentMetrics, open])
 
   const handleSave = async () => {
     setSaving(true)
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000))
+    
+    if (onSave) {
+      onSave(metrics)
+    }
+    
     setSaving(false)
     setOpen(false)
-    // Show success toast in real app
-    alert('Metrics updated successfully!')
   }
 
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: keyof Metrics, value: string) => {
     setMetrics((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -173,7 +198,7 @@ export function UpdateMetricsDialog({ children }: UpdateMetricsDialogProps) {
                   <Label>LTV/CAC Ratio</Label>
                   <div className="flex items-center h-10 px-3 border rounded-md bg-muted">
                     <span className="font-semibold">
-                      {(parseFloat(metrics.ltv) / parseFloat(metrics.cac)).toFixed(1)}x
+                      {(parseFloat(metrics.ltv || '0') / (parseFloat(metrics.cac) || 1)).toFixed(1)}x
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">Calculated automatically</p>

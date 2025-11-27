@@ -9,23 +9,24 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/auth'
 import { dealsRepository } from '@/lib/repositories/deals'
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
-import { SendUpdateDialog } from '@/components/startup/send-update-dialog'
-import { UpdateMetricsDialog } from '@/components/startup/update-metrics-dialog'
+import { SendUpdateDialog, type Update } from '@/components/startup/send-update-dialog'
+import { UpdateMetricsDialog, type Metrics } from '@/components/startup/update-metrics-dialog'
 import type { Deal } from '@/types/database'
+import { toast } from 'sonner'
 
 // ============================================================================
 // Mock Data for Startup KPIs
 // ============================================================================
 
-const mockMetrics = {
-  mrr: { value: 250000, change: 25, trend: 'up' as const },
-  customers: { value: 450, change: 15, trend: 'up' as const },
-  cac: { value: 120, change: 8, trend: 'down' as const }, // down is bad for CAC
-  runway: { value: 18, change: 0, trend: 'neutral' as const },
-  ltv: { value: 850000, change: 0, trend: 'neutral' as const },
-  nrr: { value: 95, change: 0, trend: 'neutral' as const },
-  teamSize: { value: 32, change: 5, trend: 'up' as const },
-  burn: { value: 180000, change: -5, trend: 'up' as const }, // down is good for burn
+const initialMetrics: Metrics = {
+  mrr: '250000',
+  customers: '450',
+  cac: '120',
+  runway: '18',
+  ltv: '850000',
+  nrr: '95',
+  teamSize: '32',
+  burn: '180000',
 }
 
 const revenueData = [
@@ -83,7 +84,7 @@ const burnTrendData = [
   { value: 180 },
 ]
 
-const mockUpdates = [
+const initialUpdates: Update[] = [
   {
     id: '1',
     title: 'December 2024 Update',
@@ -162,7 +163,7 @@ function MetricCard({ title, value, subtitle, change, trend, highlighted, isPerc
   }
 
   const getSparklineColor = () => {
-    if (!trend || trend === 'neutral') return 'hsl(var(--primary))'
+    if (!trend || trend === 'neutral') return 'hsl(var(--muted-foreground))'
 
     // For metrics where increase is good
     if (title.includes('Revenue') || title.includes('Customers') || title.includes('LTV') || title.includes('Retention') || title.includes('Team')) {
@@ -178,10 +179,10 @@ function MetricCard({ title, value, subtitle, change, trend, highlighted, isPerc
   }
 
   return (
-    <Card className={`${highlighted ? 'border-2 border-primary' : 'border'}`}>
+    <Card className={`${highlighted ? 'border-2 border-foreground/20 shadow-md' : 'border'} transition-all`}>
       <CardContent className="pt-6">
         <div className="flex items-start justify-between mb-2">
-          <div className="text-3xl font-bold">{value}</div>
+          <div className="text-3xl font-bold tracking-tight">{value}</div>
           {sparklineData && (
             <div className="h-12 w-24 -mt-2">
               <ResponsiveContainer width="100%" height="100%">
@@ -198,9 +199,9 @@ function MetricCard({ title, value, subtitle, change, trend, highlighted, isPerc
             </div>
           )}
         </div>
-        <div className="text-sm text-muted-foreground mb-2">{title}</div>
+        <div className="text-sm font-medium text-muted-foreground mb-2">{title}</div>
         {change !== undefined && (
-          <div className={`text-xs ${getTrendColor()}`}>
+          <div className={`text-xs font-medium ${getTrendColor()}`}>
             {getTrendIcon()} {Math.abs(change)}% {subtitle}
           </div>
         )}
@@ -221,6 +222,10 @@ export default function StartupDashboardPage() {
   const { user, isFounder } = useAuth()
   const [deals, setDeals] = useState<Deal[]>([])
   const [loading, setLoading] = useState(true)
+  
+  // Dashboard State
+  const [metrics, setMetrics] = useState<Metrics>(initialMetrics)
+  const [updates, setUpdates] = useState<Update[]>(initialUpdates)
 
   // Redirect non-founders
   useEffect(() => {
@@ -251,6 +256,20 @@ export default function StartupDashboardPage() {
     loadDeals()
   }, [user])
 
+  const handleUpdateMetrics = (newMetrics: Metrics) => {
+    setMetrics(newMetrics)
+    toast.success('Metrics updated successfully', {
+      description: 'Your dashboard has been updated with the latest figures.'
+    })
+  }
+
+  const handleSendUpdate = (newUpdate: Update) => {
+    setUpdates([newUpdate, ...updates])
+    toast.success('Update sent successfully', {
+      description: `Sent to ${newUpdate.recipients} investors.`
+    })
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -267,43 +286,43 @@ export default function StartupDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
+          <h1 className="text-3xl font-bold mb-2 tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">Track your key metrics and keep investors updated</p>
         </div>
-        <SendUpdateDialog />
+        <SendUpdateDialog onSend={handleSendUpdate} />
       </div>
 
       {/* Key Metrics Grid */}
       <div>
-        <h2 className="text-xl font-semibold mb-4">Key Metrics</h2>
+        <h2 className="text-xl font-semibold mb-4 tracking-tight">Key Metrics</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <MetricCard
             title="Monthly Recurring Revenue"
-            value={formatCurrency(mockMetrics.mrr.value)}
+            value={formatCurrency(parseFloat(metrics.mrr))}
             subtitle="from last month"
-            change={mockMetrics.mrr.change}
-            trend={mockMetrics.mrr.trend}
+            change={25}
+            trend="up"
             highlighted
             sparklineData={mrrTrendData}
           />
           <MetricCard
             title="Active Customers"
-            value={formatNumber(mockMetrics.customers.value)}
+            value={formatNumber(parseFloat(metrics.customers))}
             subtitle="from last month"
-            change={mockMetrics.customers.change}
-            trend={mockMetrics.customers.trend}
+            change={15}
+            trend="up"
             sparklineData={customersTrendData}
           />
           <MetricCard
             title="Customer Acquisition Cost"
-            value={formatCurrency(mockMetrics.cac.value)}
+            value={formatCurrency(parseFloat(metrics.cac))}
             subtitle="from last month"
-            change={mockMetrics.cac.change}
-            trend="up"
+            change={8}
+            trend="down"
           />
           <MetricCard
             title="Runway Remaining"
-            value={`${mockMetrics.runway.value}mo`}
+            value={`${metrics.runway}mo`}
             subtitle="At current burn"
           />
         </div>
@@ -313,28 +332,28 @@ export default function StartupDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
           title="Lifetime Value"
-          value={formatCurrency(mockMetrics.ltv.value)}
-          subtitle="LTV/CAC: 7.1x"
+          value={formatCurrency(parseFloat(metrics.ltv))}
+          subtitle={`LTV/CAC: ${(parseFloat(metrics.ltv) / parseFloat(metrics.cac)).toFixed(1)}x`}
         />
         <MetricCard
           title="Net Revenue Retention"
-          value={`${mockMetrics.nrr.value}%`}
+          value={`${metrics.nrr}%`}
           subtitle="Last 12 months"
         />
         <MetricCard
           title="Team Size"
-          value={formatNumber(mockMetrics.teamSize.value)}
+          value={formatNumber(parseFloat(metrics.teamSize))}
           subtitle="this quarter"
-          change={mockMetrics.teamSize.change}
-          trend={mockMetrics.teamSize.trend}
+          change={5}
+          trend="up"
           sparklineData={teamSizeTrendData}
         />
         <MetricCard
           title="Monthly Burn"
-          value={formatCurrency(mockMetrics.burn.value)}
+          value={formatCurrency(parseFloat(metrics.burn))}
           subtitle="from last month"
-          change={Math.abs(mockMetrics.burn.change)}
-          trend="down"
+          change={5}
+          trend="up" 
           sparklineData={burnTrendData}
         />
       </div>
@@ -363,6 +382,7 @@ export default function StartupDashboardPage() {
                     tickFormatter={(value) => `$${value}K`}
                   />
                   <Tooltip
+                    cursor={{ fill: 'hsl(var(--muted)/0.3)' }}
                     formatter={(value: number) => [`$${value}K`, 'MRR']}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--background))',
@@ -370,9 +390,15 @@ export default function StartupDashboardPage() {
                       borderRadius: '6px',
                     }}
                   />
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity={0.8} />
+                      <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity={0.3} />
+                    </linearGradient>
+                  </defs>
                   <Bar
                     dataKey="revenue"
-                    fill="hsl(var(--primary))"
+                    fill="url(#colorRevenue)"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -391,12 +417,8 @@ export default function StartupDashboardPage() {
                 <AreaChart data={customerGrowthData}>
                   <defs>
                     <linearGradient id="colorCustomers" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0} />
+                      <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -420,7 +442,7 @@ export default function StartupDashboardPage() {
                   <Area
                     type="monotone"
                     dataKey="customers"
-                    stroke="hsl(var(--primary))"
+                    stroke="hsl(var(--foreground))"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorCustomers)"
@@ -432,8 +454,7 @@ export default function StartupDashboardPage() {
                     stroke="hsl(var(--muted-foreground))"
                     strokeWidth={2}
                     strokeDasharray="5 5"
-                    fillOpacity={1}
-                    fill="url(#colorTarget)"
+                    fillOpacity={0}
                     name="Target"
                   />
                 </AreaChart>
@@ -449,17 +470,17 @@ export default function StartupDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockUpdates.map((update, index) => (
+                {updates.map((update, index) => (
                   <Card
                     key={update.id}
-                    className={`${index === 0 ? 'border-2' : 'border'} hover:border-primary transition-colors cursor-pointer`}
+                    className={`${index === 0 ? 'border-2 border-foreground/10' : 'border'} hover:border-foreground/30 transition-colors cursor-pointer`}
                   >
                     <CardContent className="pt-6">
                       <div className="flex items-center justify-between mb-3">
                         <div className="font-semibold">{update.title}</div>
                         <div className="text-sm text-muted-foreground">{update.date}</div>
                       </div>
-                      <p className="text-sm text-muted-foreground mb-3">
+                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                         {update.preview}
                       </p>
                       <div className="flex items-center text-xs text-muted-foreground gap-3">
@@ -479,18 +500,18 @@ export default function StartupDashboardPage() {
         <div className="lg:col-span-1">
           <div className="sticky top-8 space-y-6">
             {/* Quick Actions */}
-            <Card className="border-2 border-primary">
+            <Card className="border-2 border-foreground/10">
               <CardHeader>
                 <CardTitle>Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <SendUpdateDialog>
+                <SendUpdateDialog onSend={handleSendUpdate}>
                   <Button className="w-full gap-2">
                     <Send className="h-4 w-4" />
                     Send New Update
                   </Button>
                 </SendUpdateDialog>
-                <UpdateMetricsDialog>
+                <UpdateMetricsDialog currentMetrics={metrics} onSave={handleUpdateMetrics}>
                   <Button variant="outline" className="w-full gap-2">
                     <Edit className="h-4 w-4" />
                     Update Metrics
@@ -535,7 +556,7 @@ export default function StartupDashboardPage() {
                 <p className="text-sm text-muted-foreground mb-3">
                   Learn how to make the most of your investor updates and dashboard.
                 </p>
-                <Button variant="link" className="p-0 h-auto text-sm">
+                <Button variant="link" className="p-0 h-auto text-sm text-foreground font-semibold">
                   View Documentation
                   <ArrowUpRight className="ml-1 h-3 w-3" />
                 </Button>

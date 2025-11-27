@@ -15,8 +15,18 @@ import { Badge } from '@/components/ui/badge'
 // Send Board Update Dialog
 // ============================================================================
 
+export interface Update {
+  id: string
+  title: string
+  date: string
+  preview: string
+  recipients: number
+  views: number
+}
+
 interface SendUpdateDialogProps {
   children?: React.ReactNode
+  onSend?: (update: Update) => void
 }
 
 // Mock investors data
@@ -28,7 +38,7 @@ const MOCK_INVESTORS = [
   { id: '5', name: 'David Park', access: 'Basic metrics', checked: false },
 ]
 
-export function SendUpdateDialog({ children }: SendUpdateDialogProps) {
+export function SendUpdateDialog({ children, onSend }: SendUpdateDialogProps) {
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [preview, setPreview] = useState(false)
@@ -44,10 +54,26 @@ export function SendUpdateDialog({ children }: SendUpdateDialogProps) {
     setSending(true)
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1500))
+    
+    if (onSend) {
+      const newUpdate: Update = {
+        id: Date.now().toString(),
+        title: title,
+        date: new Date().toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        }),
+        preview: content.substring(0, 120) + (content.length > 120 ? '...' : ''),
+        recipients: recipients.length,
+        views: 0,
+      }
+      onSend(newUpdate)
+    }
+
     setSending(false)
     setOpen(false)
-    // Show success message
-    alert(`Update sent to ${recipients.length} investors!`)
+    
     // Reset form
     setTitle('')
     setContent('')
