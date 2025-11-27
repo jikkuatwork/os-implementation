@@ -140,6 +140,59 @@ export const COMPONENT_REGISTRY: ComponentMeta[] = [
       { name: 'htmlFor', type: 'string', required: false, description: 'Associated input ID' },
     ],
   },
+  {
+    name: 'Form Field',
+    slug: 'form-field',
+    status: 'ready',
+    path: '@/components/ui/form',
+    description: 'Integrated form fields with React Hook Form and Zod validation.',
+    category: 'forms',
+    props: [
+      {
+        name: 'control',
+        type: 'Control',
+        required: true,
+        description: 'Form control from useForm',
+      },
+      { name: 'name', type: 'string', required: true, description: 'Field name' },
+      {
+        name: 'render',
+        type: '({ field }) => ReactNode',
+        required: true,
+        description: 'Render function',
+      },
+    ],
+  },
+  {
+    name: 'Multi-Step Form',
+    slug: 'multi-step-form',
+    status: 'ready',
+    path: '@/components/forms/multi-step-form',
+    description: 'Wizard-style form with progress tracking, step validation, and navigation.',
+    category: 'forms',
+    props: [
+      { name: 'steps', type: 'FormStep[]', required: true, description: 'Form steps array' },
+      {
+        name: 'form',
+        type: 'UseFormReturn',
+        required: true,
+        description: 'React Hook Form instance',
+      },
+      {
+        name: 'onSubmit',
+        type: '(data: any) => void | Promise<void>',
+        required: true,
+        description: 'Submit handler',
+      },
+      {
+        name: 'isSubmitting',
+        type: 'boolean',
+        required: false,
+        default: 'false',
+        description: 'Loading state',
+      },
+    ],
+  },
 
   // Feedback
   {
@@ -162,6 +215,38 @@ export const COMPONENT_REGISTRY: ComponentMeta[] = [
     category: 'data',
     props: [],
   },
+  {
+    name: 'Data Table',
+    slug: 'data-table',
+    status: 'ready',
+    path: '@/components/ui/data-table',
+    description: 'Advanced table with sorting, filtering, pagination, and row selection.',
+    category: 'data',
+    props: [
+      {
+        name: 'columns',
+        type: 'ColumnDef[]',
+        required: true,
+        description: 'Column definitions',
+      },
+      { name: 'data', type: 'TData[]', required: true, description: 'Data array' },
+      { name: 'searchKey', type: 'string', required: false, description: 'Column for search' },
+      {
+        name: 'loading',
+        type: 'boolean',
+        required: false,
+        default: 'false',
+        description: 'Show loading state',
+      },
+      {
+        name: 'pageSize',
+        type: 'number',
+        required: false,
+        default: '10',
+        description: 'Initial page size',
+      },
+    ],
+  },
 
   // Overlays
   {
@@ -178,6 +263,54 @@ export const COMPONENT_REGISTRY: ComponentMeta[] = [
         type: '(open: boolean) => void',
         required: false,
         description: 'Callback when open state changes',
+      },
+    ],
+  },
+  {
+    name: 'Alert Dialog',
+    slug: 'alert-dialog',
+    status: 'ready',
+    path: '@/components/ui/alert-dialog',
+    description: 'Alert dialog requiring explicit user action to dismiss.',
+    category: 'overlay',
+    props: [
+      { name: 'open', type: 'boolean', required: false, description: 'Controlled open state' },
+      {
+        name: 'onOpenChange',
+        type: '(open: boolean) => void',
+        required: false,
+        description: 'Callback when open state changes',
+      },
+    ],
+  },
+  {
+    name: 'Modal System',
+    slug: 'modals',
+    status: 'ready',
+    path: '@/components/modals',
+    description:
+      'Complete modal system with confirmation dialogs, form modals, and full-screen modals.',
+    category: 'overlay',
+    props: [
+      { name: 'open', type: 'boolean', required: true, description: 'Open state' },
+      {
+        name: 'onOpenChange',
+        type: '(open: boolean) => void',
+        required: true,
+        description: 'State change handler',
+      },
+      { name: 'title', type: 'string', required: true, description: 'Modal title' },
+      {
+        name: 'variant',
+        type: '"default" | "destructive" | "warning"',
+        required: false,
+        description: 'Confirmation variant',
+      },
+      {
+        name: 'isLoading',
+        type: 'boolean',
+        required: false,
+        description: 'Loading state',
       },
     ],
   },

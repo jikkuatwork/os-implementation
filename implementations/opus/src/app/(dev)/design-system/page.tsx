@@ -1,122 +1,97 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useMemo, useEffect } from 'react'
+import { ArrowLeft, Sun, Moon, Rocket, Sparkle, Trash2, Archive, FileText } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import {
-  Search,
-  Sun,
-  Moon,
-  Sparkles,
-  ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Layers,
-  ArrowRight,
-  Loader2,
-} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
-  COMPONENT_REGISTRY,
-  getStatusCounts,
-  type ComponentStatus,
-} from '@/lib/design-system/registry'
-
-const STATUS_CONFIG: Record<
-  ComponentStatus,
-  { label: string; icon: typeof CheckCircle2; color: string }
-> = {
-  ready: { label: 'Ready', icon: CheckCircle2, color: 'text-primary' },
-  draft: { label: 'Draft', icon: AlertCircle, color: 'text-warning' },
-  skeleton: { label: 'Planned', icon: Clock, color: 'text-muted-foreground' },
-}
+import { EmptyState } from '@/components/ui/empty-state'
+import { PageLoader } from '@/components/ui/page-loader'
+import { DealCard } from '@/components/cards/deal-card'
+import { StartupCard } from '@/components/cards/startup-card'
+import { InvestmentCard } from '@/components/cards/investment-card'
+import { StatusBadge, PriorityBadge, StageBadge, RiskBadge } from '@/components/badges'
+import { DataTable } from '@/components/ui/data-table'
+import { ConfirmationModal } from '@/components/modals'
+import { useEffect, useState } from 'react'
+import { mockDeals } from '@/lib/mock-data/deals'
+import { mockOrganizations } from '@/lib/mock-data/organizations'
+import { mockInvestments } from '@/lib/mock-data/investments'
+import { toast } from 'sonner'
+import type { ColumnDef } from '@tanstack/react-table'
 
 export default function DesignSystemPage() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<ComponentStatus | 'all'>('all')
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 
-  const statusCounts = getStatusCounts()
+  const sampleDeal = mockDeals[0]
+  const sampleStartup = mockOrganizations.find((o) => o.type === 'startup')!
+  const sampleInvestment = mockInvestments[0]
 
-  const filteredComponents = useMemo(() => {
-    return COMPONENT_REGISTRY.filter((component) => {
-      if (searchQuery) {
-        const search = searchQuery.toLowerCase()
-        const matchesName = component.name.toLowerCase().includes(search)
-        const matchesDescription = component.description.toLowerCase().includes(search)
-        if (!matchesName && !matchesDescription) return false
-      }
-      if (statusFilter !== 'all' && component.status !== statusFilter) {
-        return false
-      }
-      return true
-    })
-  }, [searchQuery, statusFilter])
+  // Sample table columns
+  const columns: ColumnDef<(typeof mockDeals)[0]>[] = [
+    {
+      accessorKey: 'startup_name',
+      header: 'Startup',
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    },
+    {
+      accessorKey: 'target_amount',
+      header: 'Amount',
+      cell: ({ row }) => `$${(row.original.target_amount / 1000000).toFixed(1)}M`,
+    },
+  ]
 
   return (
     <div className="bg-background min-h-screen">
       {/* Header */}
       <header className="bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
             <Link href="/">
               <Button variant="ghost" size="icon">
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <div className="flex items-center gap-3">
-              <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-lg">
-                <Layers className="text-primary-foreground h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold">Design System</h1>
-                <p className="text-muted-foreground text-xs">by opus</p>
-              </div>
+            <div>
+              <h1 className="text-lg font-bold">Design System</h1>
+              <p className="text-muted-foreground text-xs">All Components</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm">
+                <Rocket className="mr-2 h-4 w-4" />
+                Launch App
+              </Button>
+            </Link>
             {mounted && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                data-testid="theme-toggle"
               >
                 <Sun className="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
                 <Moon className="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
@@ -127,474 +102,376 @@ export default function DesignSystemPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        {/* Hero */}
-        <section className="mb-8">
-          <h2 className="mb-2 text-3xl font-bold">Component Library</h2>
-          <p className="text-muted-foreground">
-            Live previews of all UI components. Toggle dark mode to see both themes.
-          </p>
-        </section>
-
-        {/* Featured: New State Components */}
-        <section className="mb-8">
-          <Card className="border-primary/50 bg-primary/5">
-            <CardContent className="flex items-center justify-between p-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
-                  <Sparkles className="text-primary-foreground h-6 w-6" />
-                </div>
-                <div>
-                  <div className="mb-1 flex items-center gap-2">
-                    <Badge variant="default">New</Badge>
-                    <h3 className="font-semibold">State Components Collection</h3>
-                  </div>
-                  <p className="text-muted-foreground text-sm">
-                    Complete system for loading, error, and empty states with interactive demos
-                  </p>
-                </div>
-              </div>
-              <Link href="/design-system/components/states">
-                <Button>
-                  Explore
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </section>
-
-        {/* Stats */}
-        <section className="mb-8 grid grid-cols-3 gap-4">
-          <button
-            onClick={() => setStatusFilter(statusFilter === 'ready' ? 'all' : 'ready')}
-            className={`rounded-lg border p-4 text-left transition-colors ${
-              statusFilter === 'ready' ? 'border-primary bg-primary/5' : 'hover:border-primary/50'
-            }`}
-            data-testid="filter-ready"
-          >
-            <div className="mb-1 flex items-center gap-2">
-              <CheckCircle2 className="text-primary h-4 w-4" />
-              <span className="text-sm font-medium">Ready</span>
-            </div>
-            <span className="text-2xl font-bold">{statusCounts.ready}</span>
-          </button>
-          <button
-            onClick={() => setStatusFilter(statusFilter === 'draft' ? 'all' : 'draft')}
-            className={`rounded-lg border p-4 text-left transition-colors ${
-              statusFilter === 'draft'
-                ? 'border-yellow-500 bg-yellow-500/5'
-                : 'hover:border-yellow-500/50'
-            }`}
-            data-testid="filter-draft"
-          >
-            <div className="mb-1 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-yellow-500" />
-              <span className="text-sm font-medium">Draft</span>
-            </div>
-            <span className="text-2xl font-bold">{statusCounts.draft}</span>
-          </button>
-          <button
-            onClick={() => setStatusFilter(statusFilter === 'skeleton' ? 'all' : 'skeleton')}
-            className={`rounded-lg border p-4 text-left transition-colors ${
-              statusFilter === 'skeleton'
-                ? 'border-muted-foreground bg-muted/50'
-                : 'hover:border-muted-foreground/50'
-            }`}
-            data-testid="filter-skeleton"
-          >
-            <div className="mb-1 flex items-center gap-2">
-              <Clock className="text-muted-foreground h-4 w-4" />
-              <span className="text-sm font-medium">Planned</span>
-            </div>
-            <span className="text-2xl font-bold">{statusCounts.skeleton}</span>
-          </button>
-        </section>
-
-        {/* Search */}
-        <section className="mb-8">
-          <div className="relative max-w-md">
-            <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-            <Input
-              placeholder="Search components..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-              data-testid="search-input"
-            />
-          </div>
-        </section>
-
-        {/* Live Component Showcases */}
+      <main className="mx-auto max-w-5xl px-6 py-8">
         <div className="space-y-12">
           {/* Buttons */}
-          {filteredComponents.some((c) => c.slug === 'button') && (
-            <ComponentShowcase
-              title="Button"
-              description="Trigger actions and events with customizable styles."
-              status="ready"
-              slug="button"
-            >
-              <div className="space-y-4">
-                <div className="flex flex-wrap gap-3">
-                  <Button>Primary</Button>
-                  <Button variant="secondary">Secondary</Button>
-                  <Button variant="outline">Outline</Button>
-                  <Button variant="ghost">Ghost</Button>
-                  <Button variant="link">Link</Button>
-                  <Button variant="destructive">Destructive</Button>
+          <section>
+            <SectionHeader
+              title="Buttons"
+              description="Trigger actions with different variants and sizes"
+              isNew={false}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button>Default</Button>
+                    <Button variant="secondary">Secondary</Button>
+                    <Button variant="destructive">Destructive</Button>
+                    <Button variant="outline">Outline</Button>
+                    <Button variant="ghost">Ghost</Button>
+                    <Button variant="link">Link</Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm">Small</Button>
+                    <Button size="default">Default</Button>
+                    <Button size="lg">Large</Button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button size="sm">Small</Button>
-                  <Button size="default">Default</Button>
-                  <Button size="lg">Large</Button>
-                  <Button size="icon">
-                    <Sparkles className="h-4 w-4" />
-                  </Button>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button disabled>Disabled</Button>
-                  <Button disabled>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Loading
-                  </Button>
-                </div>
-              </div>
-            </ComponentShowcase>
-          )}
+              </CardContent>
+            </Card>
+          </section>
 
-          {/* Badge */}
-          {filteredComponents.some((c) => c.slug === 'badge') && (
-            <ComponentShowcase
-              title="Badge"
-              description="Small labels for status, categories, or counts."
-              status="ready"
-              slug="badge"
-            >
-              <div className="flex flex-wrap gap-3">
-                <Badge>Default</Badge>
-                <Badge variant="secondary">Secondary</Badge>
-                <Badge variant="outline">Outline</Badge>
-                <Badge variant="destructive">Destructive</Badge>
-              </div>
-            </ComponentShowcase>
-          )}
-
-          {/* Input */}
-          {filteredComponents.some((c) => c.slug === 'input') && (
-            <ComponentShowcase
-              title="Input"
-              description="Text input field for forms."
-              status="ready"
-              slug="input"
-            >
-              <div className="max-w-sm space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="demo-input">Label</Label>
-                  <Input id="demo-input" placeholder="Enter text..." />
+          {/* Badges */}
+          <section>
+            <SectionHeader
+              title="Badges"
+              description="Status, priority, stage, and risk indicators"
+              isNew={true}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-muted-foreground mb-2 text-sm font-medium">Deal Status</h4>
+                    <div className="flex flex-wrap gap-2">
+                      <StatusBadge status="new" />
+                      <StatusBadge status="reviewing" />
+                      <StatusBadge status="meeting_scheduled" />
+                      <StatusBadge status="partner_review" />
+                      <StatusBadge status="due_diligence" />
+                      <StatusBadge status="investment" />
+                      <StatusBadge status="pass" />
+                      <StatusBadge status="archived" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-muted-foreground mb-2 text-sm font-medium">Priority</h4>
+                    <div className="flex flex-wrap gap-2">
+                      <PriorityBadge priority="critical" />
+                      <PriorityBadge priority="high" />
+                      <PriorityBadge priority="medium" />
+                      <PriorityBadge priority="low" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-muted-foreground mb-2 text-sm font-medium">
+                      Funding Stage
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      <StageBadge stage="pre_seed" />
+                      <StageBadge stage="seed" />
+                      <StageBadge stage="series_a" />
+                      <StageBadge stage="series_b" />
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-muted-foreground mb-2 text-sm font-medium">Risk Level</h4>
+                    <div className="flex flex-wrap gap-2">
+                      <RiskBadge risk="low" />
+                      <RiskBadge risk="medium" />
+                      <RiskBadge risk="high" />
+                      <RiskBadge risk="critical" />
+                    </div>
+                  </div>
                 </div>
-                <Input placeholder="With placeholder" />
-                <Input defaultValue="With default value" />
-                <Input disabled placeholder="Disabled" />
-              </div>
-            </ComponentShowcase>
-          )}
+              </CardContent>
+            </Card>
+          </section>
 
-          {/* Card */}
-          {filteredComponents.some((c) => c.slug === 'card') && (
-            <ComponentShowcase
-              title="Card"
-              description="Container for related content and actions."
-              status="ready"
-              slug="card"
-            >
-              <div className="grid gap-4 md:grid-cols-2">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Card Title</CardTitle>
-                    <CardDescription>Card description goes here</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground text-sm">
-                      Cards group related content and actions together.
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="hover:border-primary cursor-pointer transition-colors">
-                  <CardHeader>
-                    <CardTitle>Interactive Card</CardTitle>
-                    <CardDescription>Click me!</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground text-sm">
-                      Cards can be made interactive with hover states.
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </ComponentShowcase>
-          )}
+          {/* Cards */}
+          <section>
+            <SectionHeader
+              title="Feature Cards"
+              description="Deal, startup, and investment cards"
+              isNew={false}
+            />
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium">Deal Card</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <DealCard deal={sampleDeal} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium">Startup Card</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <StartupCard startup={sampleStartup} teamSize={12} foundingYear={2023} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium">Investment Card</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <InvestmentCard
+                    investment={sampleInvestment}
+                    startupName={sampleDeal.startup_name}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+          </section>
 
-          {/* Skeleton */}
-          {filteredComponents.some((c) => c.slug === 'skeleton') && (
-            <ComponentShowcase
-              title="Skeleton"
-              description="Placeholder loading state for content."
-              status="ready"
-              slug="skeleton"
-            >
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-[250px]" />
-                  <Skeleton className="h-4 w-[200px]" />
-                  <Skeleton className="h-4 w-[150px]" />
-                </div>
-                <div className="flex items-center gap-4">
-                  <Skeleton className="h-12 w-12 rounded-full" />
+          {/* Forms */}
+          <section>
+            <SectionHeader
+              title="Form Components"
+              description="Inputs, selects, textareas, and checkboxes"
+              isNew={true}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
                   <div className="space-y-2">
-                    <Skeleton className="h-4 w-[150px]" />
-                    <Skeleton className="h-4 w-[100px]" />
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" placeholder="you@example.com" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="message">Message</Label>
+                    <Textarea
+                      id="message"
+                      placeholder="Enter your message..."
+                      className="resize-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="role">Role</Label>
+                    <Select>
+                      <SelectTrigger id="role">
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="investor">Investor</SelectItem>
+                        <SelectItem value="founder">Founder</SelectItem>
+                        <SelectItem value="analyst">Analyst</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="terms" />
+                    <Label htmlFor="terms" className="cursor-pointer">
+                      Accept terms and conditions
+                    </Label>
                   </div>
                 </div>
-              </div>
-            </ComponentShowcase>
-          )}
+              </CardContent>
+            </Card>
+          </section>
 
-          {/* Table */}
-          {filteredComponents.some((c) => c.slug === 'table') && (
-            <ComponentShowcase
-              title="Table"
-              description="Display tabular data with headers and rows."
-              status="ready"
-              slug="table"
-            >
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Company</TableHead>
-                    <TableHead>Stage</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell className="font-medium">NeuralFlow AI</TableCell>
-                    <TableCell>Series A</TableCell>
-                    <TableCell>
-                      <Badge>Reviewing</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">$8,000,000</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium">GreenGrid Energy</TableCell>
-                    <TableCell>Seed</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">Meeting</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">$3,000,000</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium">CodeShip Labs</TableCell>
-                    <TableCell>Series A</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">Partner Review</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">$10,000,000</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </ComponentShowcase>
-          )}
-
-          {/* Dialog */}
-          {filteredComponents.some((c) => c.slug === 'dialog') && (
-            <ComponentShowcase
-              title="Dialog"
-              description="Modal dialog for important content or actions."
-              status="ready"
-              slug="dialog"
-            >
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button>Open Dialog</Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Dialog Title</DialogTitle>
-                    <DialogDescription>
-                      This is a modal dialog. It can contain any content and is useful for
-                      confirmations, forms, or displaying important information.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="py-4">
-                    <p className="text-muted-foreground text-sm">
-                      Dialog content goes here. You can add forms, information, or any other
-                      content.
-                    </p>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline">Cancel</Button>
-                    <Button>Confirm</Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </ComponentShowcase>
-          )}
-
-          {/* Dropdown Menu */}
-          {filteredComponents.some((c) => c.slug === 'dropdown-menu') && (
-            <ComponentShowcase
-              title="Dropdown Menu"
-              description="Menu that appears on click with a list of actions."
-              status="ready"
-              slug="dropdown-menu"
-            >
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline">Open Menu</Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>View Details</DropdownMenuItem>
-                  <DropdownMenuItem>Edit</DropdownMenuItem>
-                  <DropdownMenuItem>Share</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </ComponentShowcase>
-          )}
-
-          {/* Theme Toggle */}
-          {filteredComponents.some((c) => c.slug === 'theme-toggle') && (
-            <ComponentShowcase
-              title="Theme Toggle"
-              description="Switch between light and dark modes."
-              status="ready"
-              slug="theme-toggle"
-            >
-              <div className="flex items-center gap-4">
-                {mounted && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() => setTheme('light')}
-                      className={theme === 'light' ? 'border-primary' : ''}
-                    >
-                      <Sun className="mr-2 h-4 w-4" />
-                      Light
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setTheme('dark')}
-                      className={theme === 'dark' ? 'border-primary' : ''}
-                    >
-                      <Moon className="mr-2 h-4 w-4" />
-                      Dark
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setTheme('system')}
-                      className={theme === 'system' ? 'border-primary' : ''}
-                    >
-                      System
-                    </Button>
-                  </>
-                )}
-              </div>
-            </ComponentShowcase>
-          )}
-
-          {/* Planned Components */}
-          {statusFilter !== 'ready' &&
-            filteredComponents.filter((c) => c.status === 'skeleton').length > 0 && (
-              <section>
-                <h3 className="mb-4 flex items-center gap-2 text-xl font-semibold">
-                  <Clock className="text-muted-foreground h-5 w-5" />
-                  Planned Components
-                </h3>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {filteredComponents
-                    .filter((c) => c.status === 'skeleton')
-                    .map((component) => (
-                      <Card key={component.slug} className="border-dashed">
-                        <CardHeader>
-                          <div className="flex items-center justify-between">
-                            <CardTitle className="text-base">{component.name}</CardTitle>
-                            <Badge variant="outline">Planned</Badge>
-                          </div>
-                          <CardDescription>{component.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="bg-muted/30 flex h-20 items-center justify-center rounded-lg border border-dashed">
-                            <span className="text-muted-foreground text-sm">Coming Soon</span>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+          {/* Modals */}
+          <section>
+            <SectionHeader
+              title="Modals & Dialogs"
+              description="Confirmation dialogs and modal interactions"
+              isNew={true}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="destructive" onClick={() => setDeleteModalOpen(true)}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete Item
+                  </Button>
+                  <Button variant="secondary">
+                    <Archive className="mr-2 h-4 w-4" />
+                    Archive Deal
+                  </Button>
+                  <Button variant="outline">
+                    <FileText className="mr-2 h-4 w-4" />
+                    View Document
+                  </Button>
                 </div>
-              </section>
-            )}
+              </CardContent>
+            </Card>
+            <ConfirmationModal
+              open={deleteModalOpen}
+              onOpenChange={setDeleteModalOpen}
+              onConfirm={() => {
+                setDeleteModalOpen(false)
+                toast.success('Item deleted')
+              }}
+              title="Delete Item"
+              description="Are you sure? This action cannot be undone."
+              confirmText="Delete"
+              variant="destructive"
+            />
+          </section>
+
+          {/* Data Table */}
+          <section>
+            <SectionHeader
+              title="Data Table"
+              description="Advanced table with sorting, filtering, and pagination"
+              isNew={true}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <DataTable columns={columns} data={mockDeals.slice(0, 5)} pageSize={5} />
+              </CardContent>
+            </Card>
+          </section>
+
+          {/* Loading States */}
+          <section>
+            <SectionHeader
+              title="Loading States"
+              description="Skeletons and loaders"
+              isNew={false}
+            />
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium">Skeleton</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium">Page Loader</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex h-32 items-center justify-center">
+                    <PageLoader message="Loading data..." fullScreen={false} />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+
+          {/* Empty State */}
+          <section>
+            <SectionHeader
+              title="Empty State"
+              description="Placeholder when no content is available"
+              isNew={false}
+            />
+            <Card>
+              <CardContent className="pt-6">
+                <EmptyState
+                  icon={FileText}
+                  title="No deals yet"
+                  description="Get started by adding your first deal"
+                  actionLabel="Add Deal"
+                  onAction={() => toast.info('Add deal clicked')}
+                />
+              </CardContent>
+            </Card>
+          </section>
+
+          {/* Detail Pages */}
+          <section>
+            <SectionHeader
+              title="Detailed Component Pages"
+              description="Full documentation with code examples"
+              isNew={false}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Link href="/design-system/components/badges">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">Badge System</CardTitle>
+                    <CardDescription>11 status types with variants</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+              <Link href="/design-system/components/form-field">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">Form Fields</CardTitle>
+                    <CardDescription>React Hook Form + Zod</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+              <Link href="/design-system/components/multi-step-form">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">Multi-Step Forms</CardTitle>
+                    <CardDescription>Wizard with progress tracking</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+              <Link href="/design-system/components/modals">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">Modal System</CardTitle>
+                    <CardDescription>Confirmations & full-screen</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+              <Link href="/design-system/components/data-table">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">Data Table</CardTitle>
+                    <CardDescription>Sorting, filtering, selection</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+              <Link href="/design-system/components/states">
+                <Card className="hover:border-primary/50 cursor-pointer transition-all">
+                  <CardHeader>
+                    <CardTitle className="text-base">State Components</CardTitle>
+                    <CardDescription>Loading & error states</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
 
       {/* Footer */}
       <footer className="mt-16 border-t py-8">
-        <div className="text-muted-foreground mx-auto max-w-6xl px-6 text-center text-sm">
-          <p>
-            OneSource Design System &bull; Built by <strong>opus</strong>
-          </p>
+        <div className="text-muted-foreground mx-auto max-w-5xl px-6 text-center text-sm">
+          Built by <strong>opus</strong> for OneSource
         </div>
       </footer>
     </div>
   )
 }
 
-// Component Showcase wrapper
-function ComponentShowcase({
+function SectionHeader({
   title,
   description,
-  status,
-  slug,
-  children,
+  isNew,
 }: {
   title: string
   description: string
-  status: ComponentStatus
-  slug: string
-  children: React.ReactNode
+  isNew: boolean
 }) {
-  const StatusIcon = STATUS_CONFIG[status].icon
-
   return (
-    <section>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-semibold">{title}</h3>
-            <Badge
-              variant={
-                status === 'ready' ? 'default' : status === 'draft' ? 'secondary' : 'outline'
-              }
-            >
-              <StatusIcon className={`mr-1 h-3 w-3 ${STATUS_CONFIG[status].color}`} />
-              {STATUS_CONFIG[status].label}
-            </Badge>
-          </div>
-          <p className="text-muted-foreground mt-1 text-sm">{description}</p>
-        </div>
-        <Link href={`/design-system/components/${slug}`}>
-          <Button variant="ghost" size="sm">
-            View Details
-            <ArrowRight className="ml-1 h-4 w-4" />
-          </Button>
-        </Link>
+    <div className="mb-4 flex items-center gap-2">
+      <div>
+        <h2 className="text-2xl font-bold">{title}</h2>
+        <p className="text-muted-foreground text-sm">{description}</p>
       </div>
-      <Card>
-        <CardContent className="p-6">{children}</CardContent>
-      </Card>
-    </section>
+      {isNew && (
+        <Badge variant="secondary" className="shrink-0">
+          <Sparkle className="mr-1 h-3 w-3" />
+          New
+        </Badge>
+      )}
+    </div>
   )
 }
