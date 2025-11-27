@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/auth'
 import { dealsRepository } from '@/lib/repositories/deals'
-import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
+import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, TooltipProps } from 'recharts'
 import { SendUpdateDialog, type Update } from '@/components/startup/send-update-dialog'
 import { UpdateMetricsDialog, type Metrics } from '@/components/startup/update-metrics-dialog'
 import type { Deal } from '@/types/database'
@@ -123,6 +123,53 @@ function formatCurrency(value: number): string {
 
 function formatNumber(value: number): string {
   return value.toLocaleString()
+}
+
+// ============================================================================
+// Custom Tooltip Components
+// ============================================================================
+
+interface CustomRevenueTooltipProps extends TooltipProps<number, string> {}
+
+function CustomRevenueTooltip({ active, payload, label }: CustomRevenueTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null
+
+  return (
+    <div className="bg-background border border-border rounded-lg shadow-lg p-3">
+      <div className="text-sm font-medium mb-1">{label}</div>
+      <div className="flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full bg-foreground"></div>
+        <span className="text-sm text-muted-foreground">MRR:</span>
+        <span className="text-sm font-semibold">${payload[0].value}K</span>
+      </div>
+    </div>
+  )
+}
+
+interface CustomCustomerTooltipProps extends TooltipProps<number, string> {}
+
+function CustomCustomerTooltip({ active, payload, label }: CustomCustomerTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null
+
+  return (
+    <div className="bg-background border border-border rounded-lg shadow-lg p-3 min-w-[160px]">
+      <div className="text-sm font-medium mb-2">{label}</div>
+      <div className="space-y-1">
+        {payload.map((entry, index) => (
+          <div key={index} className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: entry.color }}
+              ></div>
+              <span className="text-xs text-muted-foreground">{entry.name}:</span>
+            </div>
+            <span className="text-sm font-semibold">{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 // ============================================================================
@@ -382,13 +429,8 @@ export default function StartupDashboardPage() {
                     tickFormatter={(value) => `$${value}K`}
                   />
                   <Tooltip
-                    cursor={{ fill: 'hsl(var(--muted)/0.3)' }}
-                    formatter={(value: number) => [`$${value}K`, 'MRR']}
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '6px',
-                    }}
+                    cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                    content={<CustomRevenueTooltip />}
                   />
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -431,13 +473,7 @@ export default function StartupDashboardPage() {
                     className="text-xs"
                     tick={{ fill: 'hsl(var(--muted-foreground))' }}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '6px',
-                    }}
-                  />
+                  <Tooltip content={<CustomCustomerTooltip />} />
                   <Legend />
                   <Area
                     type="monotone"
