@@ -1,13 +1,26 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Briefcase } from 'lucide-react'
+import { useAuth } from '@/contexts/auth'
 
 // ============================================================================
 // Portfolio Page (Placeholder)
 // ============================================================================
 
 export default function PortfolioPage() {
+  const router = useRouter()
+  const { isFounder } = useAuth()
+
+  // Redirect founders to their deals page
+  useEffect(() => {
+    if (isFounder) {
+      router.replace('/my-deals')
+    }
+  }, [isFounder, router])
+
   return (
     <div className="space-y-6" data-testid="portfolio-page">
       <div>

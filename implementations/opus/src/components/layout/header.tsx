@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { MobileSidebar } from './mobile-sidebar'
+import { NotificationBell } from '@/components/notifications/notification-bell'
 import { LogOut, Settings, User, Users } from 'lucide-react'
 
 // ============================================================================
@@ -45,9 +46,11 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
         {/* Future: Breadcrumbs can go here */}
       </div>
 
-      {/* Right side - Theme toggle + User menu */}
+      {/* Right side - Theme toggle + Notifications + User menu */}
       <div className="flex items-center gap-2">
         <ThemeToggle />
+
+        {isAuthenticated && user && <NotificationBell userId={user.id} />}
 
         {isAuthenticated && user ? (
           <DropdownMenu>
@@ -81,14 +84,18 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger data-testid="switch-user-btn">
                   <Users className="mr-2 h-4 w-4" />
-                  <span>Switch User</span>
+                  <span>Switch User (Demo)</span>
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-56">
-                  {MOCK_USERS.map((mockUser) => (
+                <DropdownMenuSubContent className="w-64 max-h-[400px] overflow-y-auto">
+                  <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
+                    INVESTORS
+                  </DropdownMenuLabel>
+                  {MOCK_USERS.filter((u) => u.id.startsWith('user-vc') || u.id.startsWith('user-acc')).map((mockUser) => (
                     <DropdownMenuItem
                       key={mockUser.id}
                       onClick={() => login(mockUser.id)}
                       data-testid={`switch-user-${mockUser.id}`}
+                      className={user?.id === mockUser.id ? 'bg-accent' : ''}
                     >
                       <div className="flex flex-col">
                         <span className="font-medium">{mockUser.name}</span>
@@ -98,6 +105,51 @@ export function Header({ mobileMenuOpen, onMobileMenuOpenChange }: HeaderProps) 
                       </div>
                     </DropdownMenuItem>
                   ))}
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
+                    STARTUPS
+                  </DropdownMenuLabel>
+                  {MOCK_USERS.filter((u) => u.id.startsWith('user-founder')).map((mockUser) => (
+                    <DropdownMenuItem
+                      key={mockUser.id}
+                      onClick={() => login(mockUser.id)}
+                      data-testid={`switch-user-${mockUser.id}`}
+                      className={user?.id === mockUser.id ? 'bg-accent' : ''}
+                    >
+                      <div className="flex flex-col">
+                        <span className="font-medium">{mockUser.name}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {mockUser.role} @ {mockUser.organization}
+                        </span>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+
+                  {MOCK_USERS.filter((u) => u.id.startsWith('user-admin')).length > 0 && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
+                        ADMIN
+                      </DropdownMenuLabel>
+                      {MOCK_USERS.filter((u) => u.id.startsWith('user-admin')).map((mockUser) => (
+                        <DropdownMenuItem
+                          key={mockUser.id}
+                          onClick={() => login(mockUser.id)}
+                          data-testid={`switch-user-${mockUser.id}`}
+                          className={user?.id === mockUser.id ? 'bg-accent' : ''}
+                        >
+                          <div className="flex flex-col">
+                            <span className="font-medium">{mockUser.name}</span>
+                            <span className="text-muted-foreground text-xs">
+                              {mockUser.role} @ {mockUser.organization}
+                            </span>
+                          </div>
+                        </DropdownMenuItem>
+                      ))}
+                    </>
+                  )}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
 

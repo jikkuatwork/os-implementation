@@ -10,10 +10,13 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  FolderOpen,
+  Upload,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Separator } from '@/components/ui/separator'
+import { useAuth } from '@/contexts/auth'
 
 // ============================================================================
 // Navigation Items
@@ -26,7 +29,8 @@ export interface NavItem {
   testId: string
 }
 
-export const mainNavItems: NavItem[] = [
+// Investor/VC Navigation
+export const investorNavItems: NavItem[] = [
   {
     label: 'Dashboard',
     href: '/dashboard',
@@ -53,6 +57,28 @@ export const mainNavItems: NavItem[] = [
   },
 ]
 
+// Startup/Founder Navigation
+export const startupNavItems: NavItem[] = [
+  {
+    label: 'My Deals',
+    href: '/my-deals',
+    icon: FolderOpen,
+    testId: 'nav-my-deals',
+  },
+  {
+    label: 'Submit Deal',
+    href: '/submit/horizon-ventures',
+    icon: Upload,
+    testId: 'nav-submit-deal',
+  },
+  {
+    label: 'Settings',
+    href: '/settings',
+    icon: Settings,
+    testId: 'nav-settings',
+  },
+]
+
 // ============================================================================
 // Sidebar Component
 // ============================================================================
@@ -64,6 +90,10 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) {
   const pathname = usePathname()
+  const { user, isFounder } = useAuth()
+
+  // Choose navigation items based on user role
+  const navItems = isFounder ? startupNavItems : investorNavItems
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -84,12 +114,25 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
           </Link>
         </div>
 
+        {/* Role Badge */}
+        {!collapsed && user && (
+          <div className="border-b px-4 py-2">
+            <div className="text-xs text-muted-foreground">Logged in as</div>
+            <div className="text-sm font-medium truncate">{user.currentOrganization.name}</div>
+            <div className="text-xs text-muted-foreground capitalize">
+              {isFounder ? 'Startup' : 'Investor'}
+            </div>
+          </div>
+        )}
+
         {/* Navigation */}
         <nav className="flex-1 space-y-1 overflow-auto p-2">
-          {mainNavItems.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
-              (item.href !== '/dashboard' && pathname.startsWith(item.href))
+              (item.href !== '/dashboard' &&
+                item.href !== '/my-deals' &&
+                pathname.startsWith(item.href))
             const Icon = item.icon
 
             const linkContent = (

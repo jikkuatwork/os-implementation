@@ -1,0 +1,72 @@
+{
+  "categories": [
+    {
+      "id": "enterprise_software",
+      "name": "Enterprise Software",
+      "subcategories": ["SaaS", "Infrastructure", "DevOps", "Security", "Analytics"]
+    },
+    {
+      "id": "artificial_intelligence",
+      "name": "Artificial Intelligence",
+      "subcategories": ["Machine Learning", "Computer Vision", "NLP", "AI Infrastructure"]
+    },
+    {
+      "id": "fintech",
+      "name": "Fintech",
+      "subcategories": ["Payments", "Banking", "Insurance", "Wealth Management", "Crypto"]
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare",
+      "subcategories": ["Digital Health", "Biotech", "MedTech", "Pharma", "Diagnostics"]
+    },
+    {
+      "id": "ecommerce",
+      "name": "E-commerce",
+      "subcategories": ["Marketplace", "D2C", "B2B Commerce", "Social Commerce"]
+    },
+    {
+      "id": "consumer",
+      "name": "Consumer",
+      "subcategories": ["Social", "Gaming", "Entertainment", "Food & Beverage", "Fashion"]
+    },
+    {
+      "id": "climate_tech",
+      "name": "Climate Tech",
+      "subcategories": ["Clean Energy", "Carbon Management", "Sustainable Materials", "Circular Economy"]
+    },
+    {
+      "id": "mobility",
+      "name": "Mobility",
+      "subcategories": ["Electric Vehicles", "Autonomous", "Logistics", "Micro-mobility"]
+    },
+    {
+      "id": "real_estate",
+      "name": "Real Estate",
+      "subcategories": ["PropTech", "Construction Tech", "Smart Buildings"]
+    },
+    {
+      "id": "education",
+      "name": "Education",
+      "subcategories": ["EdTech", "Upskilling", "Lifelong Learning", "Corporate Training"]
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "subcategories": ["AgTech", "FoodTech", "Supply Chain", "Vertical Farming"]
+    },
+    {
+      "id": "web3",
+      "name": "Web3",
+      "subcategories": ["Blockchain", "DeFi", "NFT", "DAO"]
+    }
+  ],
+  "geographies": [
+    { "id": "north_america", "name": "North America", "countries": ["USA", "Canada", "Mexico"] },
+    { "id": "south_america", "name": "South America", "countries": ["Brazil", "Argentina", "Chile", "Colombia"] },
+    { "id": "europe", "name": "Europe", "countries": ["UK", "Germany", "France", "Netherlands", "Sweden"] },
+    { "id": "asia_pacific", "name": "Asia Pacific", "countries": ["China", "India", "Singapore", "Australia", "Japan", "South Korea"] },
+    { "id": "middle_east", "name": "Middle East", "countries": ["UAE", "Saudi Arabia", "Israel"] },
+    { "id": "africa", "name": "Africa", "countries": ["South Africa", "Nigeria", "Kenya", "Egypt"] }
+  ]
+}

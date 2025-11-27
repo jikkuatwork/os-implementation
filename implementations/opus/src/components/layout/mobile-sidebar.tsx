@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils'
 import { Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { mainNavItems } from './sidebar'
+import { investorNavItems, startupNavItems } from './sidebar'
+import { useAuth } from '@/contexts/auth'
 
 // ============================================================================
 // Mobile Sidebar (Sheet)
@@ -19,6 +20,10 @@ interface MobileSidebarProps {
 
 export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
   const pathname = usePathname()
+  const { user, isFounder } = useAuth()
+
+  // Choose navigation items based on user role
+  const navItems = isFounder ? startupNavItems : investorNavItems
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -38,11 +43,24 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
           </Link>
         </SheetHeader>
 
+        {/* Role Badge */}
+        {user && (
+          <div className="border-b px-4 py-3">
+            <div className="text-xs text-muted-foreground">Logged in as</div>
+            <div className="text-sm font-medium truncate">{user.currentOrganization.name}</div>
+            <div className="text-xs text-muted-foreground capitalize">
+              {isFounder ? 'Startup' : 'Investor'}
+            </div>
+          </div>
+        )}
+
         <nav className="space-y-1 p-2">
-          {mainNavItems.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
-              (item.href !== '/dashboard' && pathname.startsWith(item.href))
+              (item.href !== '/dashboard' &&
+                item.href !== '/my-deals' &&
+                pathname.startsWith(item.href))
             const Icon = item.icon
 
             return (
